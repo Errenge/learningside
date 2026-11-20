@@ -2,8 +2,15 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
-    # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    # Sessions liegen im Projektverzeichnis (var/sessions), nicht im /tmp des
+    # Containers - so überleben Logins Container-Neubauten und Rebuilds.
+    # Produktion mit mehreren App-Servern: Redis/DB-Handler statt Dateien.
+    session:
+        handler_id: null
+        save_path: '%kernel.project_dir%/var/sessions/%kernel.environment%'
+        cookie_secure: auto
+        cookie_samesite: lax
+        cookie_httponly: true
 
     #esi: true
     #fragments: true

@@ -99,6 +99,10 @@ docker compose exec php php bin/console app:demo:seed
 Idempotent (bestehende Konten bleiben unverändert). Der Befehl verweigert
 sich außerhalb von `dev`/`test` – Demo-Zugangsdaten dürfen nie produktiv sein.
 
+**Schnell-Anmeldung:** Auf der Login-Seite gibt es in `dev`/`test` zusätzlich
+zwei Buttons („Admin (Demo)", „Azubi (Demo)"), die dich ohne Passwort direkt
+anmelden. Auch diese Funktion ist außerhalb von `dev`/`test` nicht erreichbar.
+
 ### Dark Mode
 
 Über den Button rechts in der Navigation lässt sich zwischen **hell und dunkel**
