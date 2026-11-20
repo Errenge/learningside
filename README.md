@@ -85,6 +85,26 @@ Passwort wird verdeckt abgefragt und gegen die Policy geprüft
 (mind. 10 Zeichen, Groß-/Kleinbuchstaben, Sonderzeichen). Weitere Rollen:
 `app:user:promote <email> ROLE_MODERATOR` (bzw. `--remove`).
 
+### Demo-Konten mit Testdaten (nur dev/test)
+
+```powershell
+docker compose exec php php bin/console app:demo:seed
+```
+
+| E-Mail | Passwort | Rolle |
+|---|---|---|
+| `admin@learningside.local` | `Admin!Test2026` | `ROLE_ADMIN` |
+| `azubi@learningside.local` | `Azubi!Test2026` | `ROLE_USER` |
+
+Idempotent (bestehende Konten bleiben unverändert). Der Befehl verweigert
+sich außerhalb von `dev`/`test` – Demo-Zugangsdaten dürfen nie produktiv sein.
+
+### Dark Mode
+
+Über den Button rechts in der Navigation lässt sich zwischen **hell und dunkel**
+wechseln. Die Auswahl wird im Browser gespeichert (`localStorage`), ohne
+gespeicherte Auswahl gilt die Systemeinstellung (`prefers-color-scheme`).
+
 Details und Begründungen: [docs/03-architektur.md](docs/03-architektur.md).
 
 ## Dokumente

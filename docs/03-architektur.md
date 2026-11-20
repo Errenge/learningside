@@ -109,6 +109,13 @@ LearningSide/
   Report. Honeypot/Captcha erst bei Bedarf (Datensparsamkeit!).
 - **Header:** CSP (kein inline-Script außer Stimulus-Nonce falls nötig),
   HSTS in Prod, X-Content-Type-Options, Referrer-Policy.
+- **CSRF:** Symfony-7.4-Skeleton nutzt **stateless CSRF** (Origin-/Referer-Prüfung,
+  Token-IDs `submit`, `authenticate`, `logout`). Bei Betrieb hinter Proxy/Load
+  Balancer müssen `trusted_proxies` und `trusted_hosts` gesetzt sein, sonst
+  schlägt die Prüfung fehl.
+- **Dark Mode:** Umschalter (hell/dunkel) mit `localStorage`-Persistenz und
+  System-Fallback; Initialzustand per Inline-Script im `<head>` (CSP-Nonce in 1f
+  ergänzen).
 - **Secrets:** `.env.local` (gitignored) lokal; Prod via Server-Env.
   `APP_SECRET` und DB-Credentials niemals im Repo.
 
