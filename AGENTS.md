@@ -77,3 +77,9 @@ Inhaltskonzept: `docs/05-inhalte.md` – **Pilot LF5 beschlossen**, LF1–12 ink
 10a–12a gegen KMK-Rahmenlehrplan verifiziert. Weitere Themen: Gerde denkt nach.
 Nächster Schritt: **Phase 1** (Registrierung/Login, Inhalte, MC-Übungen,
 Fortschritt) – Start nach Freigabe durch Gerde.
+
+**Phase 1-Status:** 1a (Auth: Registrierung, E-Mail-Verifizierung, Login mit
+Throttling, Passwort-Reset, Rollen/Admin-Commands) umgesetzt auf
+`feature/phase-1a-auth`. Mails gehen synchron raus (`message_bus: false`).
+Admin anlegen: `docker compose exec php php bin/console app:user:create <email> --admin`.
+Nächster Schritt: 1b (Inhaltsmodell + Lesen).
