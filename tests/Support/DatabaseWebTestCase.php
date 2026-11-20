@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Support;
+
+use App\Entity\User;
+use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Persistence\ManagerRegistry;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
+abstract class DatabaseWebTestCase extends WebTestCase
+{
+    /**
+     * @param array<string, mixed> $options
+     * @param array<string, mixed> $server
+     */
+    protected static function createClient(array $options = [], array $server = []): KernelBrowser
+    {
+        $client = parent::createClient($options, $server);
+
+        // Keep one kernel (and one service container) per test: mailer assertions
+        // read from the message logger listener, which would be recreated on reboot.
+        $client->disableReboot();
+
+        // Every test starts with an empty database and fresh rate limiter counters.
+        self::resetDatabase();
+        self::resetRateLimiters();
+
+        return $client;
+    }
+
+    protected static function resetDatabase(): void
+    {
+        $registry = self::getContainer()->get(ManagerRegistry::class);
+        self::assertInstanceOf(ManagerRegistry::class, $registry);
+
+        $connection = $registry->getConnection();
+        self::assertInstanceOf(Connection::class, $connection);
+        $connection->executeStatement('DELETE FROM reset_password_request');
+        $connection->executeStatement('DELETE FROM app_user');
+    }
+
+    protected static function resetRateLimiters(): void
+    {
+        $cache = self::getContainer()->get('cache.rate_limiter');
+        self::assertInstanceOf(CacheItemPoolInterface::class, $cache);
+        $cache->clear();
+    }
+
+    protected function createUser(string $email, string $password, bool $verified = true): User
+    {
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+
+        $passwordHasher = self::getContainer()->get(UserPasswordHasherInterface::class);
+        self::assertInstanceOf(UserPasswordHasherInterface::class, $passwordHasher);
+
+        $user = new User($email, 'Testnutzer');
+        $user->setPasswordHash($passwordHasher->hashPassword($user, $password));
+
+        if ($verified) {
+            $user->markEmailVerified();
+        }
+
+        $entityManager->persist($user);
+        $entityManager->flush();
+
+        return $user;
+    }
+
+    protected function login(KernelBrowser $client, string $email, string $password): void
+    {
+        $crawler = $client->request('GET', '/login');
+
+        $client->submit($crawler->selectButton('Anmelden')->form([
+            '_username' => $email,
+            '_password' => $password,
+        ]));
+    }
+}

@@ -8,6 +8,23 @@ framework:
     #esi: true
     #fragments: true
 
+    rate_limiter:
+        # Registrierung pro IP-Adresse
+        registration:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 hour'
+        # Erneutes Senden der Bestätigungs-Mail pro Nutzer
+        email_verification_resend:
+            policy: 'sliding_window'
+            limit: 3
+            interval: '1 hour'
+        # Passwort-Reset-Anfragen pro IP-Adresse (der Bundle-Throttle greift zusätzlich pro Nutzer)
+        password_reset_request:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 hour'
+
 when@test:
     framework:
         test: true

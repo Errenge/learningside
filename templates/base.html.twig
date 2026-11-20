@@ -11,9 +11,68 @@
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    <body class="bg-slate-50 text-slate-900 antialiased">
-        <main class="mx-auto w-full max-w-3xl px-4 py-8">
+    <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+        <a
+            href="#main"
+            class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:shadow"
+        >Zum Inhalt springen</a>
+
+        <header class="border-b border-slate-200 bg-white">
+            <nav class="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3" aria-label="Hauptnavigation">
+                <a href="{{ path('app_home') }}" class="text-lg font-bold tracking-tight">LearningSide</a>
+
+                <div class="flex items-center gap-3 text-sm sm:gap-5">
+                    {% if app.user %}
+                        <span class="hidden text-slate-600 sm:inline">{{ app.user.displayName }}</span>
+                        <a class="hover:underline" href="{{ path('app_home') }}">Start</a>
+                        <a class="hover:underline" href="{{ path('app_logout') }}">Abmelden</a>
+                    {% else %}
+                        <a class="hover:underline" href="{{ path('app_login') }}">Anmelden</a>
+                        <a
+                            class="rounded-md bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-700"
+                            href="{{ path('app_register') }}"
+                        >Registrieren</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </header>
+
+        {% if app.user and not app.user.emailVerified %}
+            <div class="border-b border-amber-200 bg-amber-50">
+                <div class="mx-auto w-full max-w-5xl px-4 py-2 text-sm text-amber-900">
+                    Deine E-Mail-Adresse ist noch nicht bestätigt.
+                    <form method="post" action="{{ path('app_resend_verification_email') }}" class="inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('resend_verification_email') }}">
+                        <button type="submit" class="font-medium underline">Bestätigungs-Mail erneut senden</button>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+
+        {% for type, messages in app.flashes %}
+            {% set tone = {
+                success: 'border-emerald-300 bg-emerald-50 text-emerald-900',
+                error: 'border-red-300 bg-red-50 text-red-900',
+                info: 'border-sky-300 bg-sky-50 text-sky-900',
+            }[type]|default('border-slate-300 bg-white text-slate-900') %}
+            <div class="mx-auto mt-4 w-full max-w-5xl space-y-2 px-4">
+                {% for message in messages %}
+                    <div class="rounded-md border px-4 py-3 text-sm {{ tone }}" role="{{ type == 'error' ? 'alert' : 'status' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <main id="main" class="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
             {% block body %}{% endblock %}
         </main>
+
+        <footer class="border-t border-slate-200 bg-white">
+            <div class="mx-auto flex w-full max-w-5xl flex-col gap-1 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:justify-between">
+                <p>© {{ 'now'|date('Y') }} LearningSide – Lernplattform für Azubis</p>
+                <p>Impressum · Datenschutz · Nutzungsbedingungen folgen vor der Veröffentlichung.</p>
+            </div>
+        </footer>
     </body>
 </html>

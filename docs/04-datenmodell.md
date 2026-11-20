@@ -37,6 +37,8 @@
 - `id`, `user` (FK), `exercise` (FK), `answer` (JSON), `score` (0–100)
 - `passed` (bool), `createdAt`
 - Fortschritt = Aggregation: bestanden, wenn mindestens ein Versuch `passed`
+- **`passed` = Score 100** (beschlossen 2026-11-20). Bestandene Aufgaben
+  werden im Übungspool standardmäßig ausgeblendet (wiederholbar auf Wunsch).
 - **Stabile Exercise-UUID** hält Fortschritt bei Inhaltsänderungen zuordenbar;
   wesentliche Inhaltsänderung → alte Versuche bleiben, Aufgabe ggf. neu reviewen
 

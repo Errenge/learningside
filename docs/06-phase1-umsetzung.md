@@ -18,7 +18,10 @@ Gerde vor Veröffentlichung).
 Jedes Increment ist ein eigener Feature-Branch (`feature/phase-1a-auth` …),
 kleine Commits, `composer check` grün vor Merge nach `main` (Regel A2/B6/B7).
 
-### 1a – Auth & Grundlayout
+### 1a – Auth & Grundlayout — **umgesetzt (2026-11-20)**
+
+> Umsetzungsdetails/Abweichungen: siehe „Umsetzungs-Entscheidungen 1a“ am Ende
+> dieses Dokuments. `composer check` grün, 46 Tests / 250 Assertions.
 
 - **User-Entity** (nur Phase-1-Felder laut Datenmodell): `id` (UUID, Symfony Uid),
   `email` (unique), `passwordHash`, `displayName`, `roles` (JSON),
@@ -64,7 +67,8 @@ kleine Commits, `composer check` grün vor Merge nach `main` (Regel A2/B6/B7).
   `source: ai` → Status `submitted` (E28/E29).
 - **Pilot-Content:** `content/fachinformatiker-ae/schule/lf-05/` – KI-Entwurf
   durch die KI-Session, **fachliches Review durch Gerde** vor `published`.
-  Beispiel-Sprache: Entscheidung offen (Vorschlag PHP) – spätestens hier nötig.
+  Beispiel-Sprache: **PHP** (beschlossen 2026-11-20); weitere Sprachen später
+  über ein Sprachfeld je Inhalt (Backlog).
 - **Tests:** Import-Schema (gültig/ungültig/idempotent), Voter-Sichtbarkeit,
   Markdown escaped Raw-HTML.
 - **Abnahme:** LF5-Lektionen nach Import + Review lokal lesbar; Check grün.
@@ -82,8 +86,8 @@ kleine Commits, `composer check` grün vor Merge nach `main` (Regel A2/B6/B7).
   - `mc_single`: richtig = 100, sonst 0.
   - `mc_multiple`: Teilpunkte = (richtig gewählte − falsch gewählte) / Anzahl
     korrekter Optionen, geklemmt auf 0–100.
-  - **`passed` = Score 100** (Vorschlag, siehe Entscheidungen) – transparent
-    in der UI erklärt.
+  - **`passed` = Score 100** (beschlossen 2026-11-20) – transparent in der UI
+    erklärt; bestandene Aufgaben werden markiert und im Pool übersprungen.
 - **Tests:** Scoring (alle Fälle: keine/teilweise/alle richtig, Überwahl),
   Attempt-Persistenz funktional, Erklärung-Pflicht-Validierung.
 - **Abnahme:** MC-Aufgabe beantworten, Score + Erklärung korrekt, Versuch
@@ -137,16 +141,19 @@ kleine Commits, `composer check` grün vor Merge nach `main` (Regel A2/B6/B7).
 Rate-Limiter kommt mit dem Framework-Bundle (kein neues Paket).
 Tailwind/UX/Doctrine sind bereits installiert.
 
-## Entscheidungen zur Bestätigung (Gerde)
+## Entscheidungen (beschlossen 2026-11-20)
 
-1. **Bestanden-Regel MC:** Vorschlag `passed` = 100 % (alle richtig);
-   Teilpunkte bei Multiple Choice nur als Feedback. Alternative: Schwelle
-   z. B. 80 %. (Mastery-Regel ≥ 90 % in Phase 3 bleibt davon unberührt.)
-2. **Passwort-Reset schon in 1a?** Vorschlag: ja (ResetPasswordBundle).
-3. **Passwort-Policy:** mindestens 10 Zeichen, kein Abgleich mit externen
-   Datenbanken (Datensparsamkeit). Einverstanden?
-4. **Beispiel-Sprache für LF5-Inhalte:** Vorschlag PHP (passt zum Stack und
-   deiner Erfahrung). Spätestens für 1b nötig.
+1. **Bestanden-Regel MC:** `passed` = **100 %** (alle richtig). Teilpunkte bei
+   Multiple Choice dienen nur dem Feedback. **Bestandene Aufgaben werden als
+   bestanden markiert und im Übungspool nicht erneut vorgeschlagen**
+   (wiederholbar auf Wunsch – Umsetzung in 1d).
+2. **Passwort-Reset:** bereits in **1a** (ResetPasswordBundle).
+3. **Passwort-Policy:** mind. **10 Zeichen**, **Groß- und Kleinschreibung**
+   und **Sonderzeichen**; kein Abgleich mit externen Datenbanken
+   (Datensparsamkeit).
+4. **Beispiel-Sprache:** **PHP**. Mehrsprachige Inhalte später über ein
+   Sprachfeld je Lektion/Aufgabe (Nutzer wählt die gewünschte Sprache) –
+   Backlog, nicht Phase 1.
 
 ## Content-Pipeline (Phase 1)
 
@@ -165,3 +172,34 @@ eigene Fragen im IHK-Stil mit Musterlösung + Erklärung (D24/E27).
 Gruppen/verwaltete Accounts/Uploads (Phase 2) · UGC-Editor, Voting,
 Moderations-Queue (Phase 2/3) · Freitext-/Karteikarten-/Code-Aufgaben
 (Phase 2/3) · IHK-Katalog, Mastery, AP-Simulation, PWA (Phase 3).
+
+## Umsetzungs-Entscheidungen 1a (2026-11-20)
+
+- **Mails synchron:** `framework.mailer.message_bus: false`. Das Messenger-Recipe
+  routete `SendEmailMessage` sonst nach `async` – ohne Worker kämen
+  Bestätigungs-/Reset-Mails nie an. Asynchron später nur mit Worker.
+- **Login-Throttling:** 5 Fehlversuche / 15 Minuten (Firewall). Zusätzliche
+  Rate-Limits: Registrierung 5/Stunde pro IP, Bestätigungs-Mail erneut senden
+  3/Stunde pro Nutzer, Passwort-Reset 5/Stunde pro IP (+ Bundle-Throttle pro Nutzer).
+- **Passwort-Policy:** eigener Validator `StrongPassword` (≥ 10 Zeichen,
+  Groß-/Kleinbuchstaben, Sonderzeichen) – wiederverwendbar für Registrierung,
+  Reset und späteren Passwortwechsel; unit-getestet.
+- **E-Mail-Verifizierung:** signierter Link (Symfony `UriSigner`, 1 Stunde),
+  idempotent; manipuliert/abgelaufen → Fehlerseite. Unverifizierte dürfen
+  lernen, Schreibrechte (später) erst nach Bestätigung.
+- **Test-Setup:** `.env.test` enthält nur Platzhalter; echte Test-DB-Zugänge
+  stehen in `.env.test.local` (gitignored), weil Symfony `.env.local` in `test`
+  absichtlich ignoriert. `composer test` migriert die Test-DB automatisch.
+- **Admin-Anlage:** `app:user:create <email> [display-name] --admin`
+  (Passwortabfrage verdeckt, Policy wird geprüft, E-Mail gilt als bestätigt);
+  Rollen ändern mit `app:user:promote <email> <role> [--remove]`.
+
+## Backlog (Ideen Gerde, 2026-11-20 – noch nicht eingeplant)
+
+- **Zufalls-Übungsmodus je Bereich:** Pool aus noch nicht bestandenen Aufgaben
+  eines Lernfelds/Themenblocks, zufällige Reihenfolge, „bestanden“ fliegt aus
+  dem Pool. Passt fachlich zu 1d (Fortschritt) – Aufwandsschätzung dort.
+- **Mehrsprachige Beispielsprachen:** Inhalte je Lektion/Aufgabe mit
+  Sprachkennung (z. B. PHP, Python, Java); Azubi wählt die gewünschte Sprache.
+  Auswirkung auf Datenmodell (Feld `language`) – Entscheidung mit ADR, da
+  Inhalte dann mehrfach gepflegt werden müssen.
