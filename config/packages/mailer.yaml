@@ -1,3 +1,7 @@
 framework:
     mailer:
         dsn: '%env(MAILER_DSN)%'
+        # Mails werden synchron versendet (kein Messenger-Worker nötig).
+        # Für asynchrone Zustellung später auf 'messenger.default_bus' umstellen
+        # und einen Worker betreiben.
+        message_bus: false

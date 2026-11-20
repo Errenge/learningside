@@ -27,7 +27,7 @@ jobs:
     env:
       APP_ENV: test
       APP_SECRET: ci-only-secret-not-for-production
-      DATABASE_URL: 'mysql://root:root@127.0.0.1:3306/learningside?serverVersion=11.8-MariaDB&charset=utf8mb4'
+      DATABASE_URL: 'mysql://root:root@127.0.0.1:3306/learningside?charset=utf8mb4'
       MAILER_DSN: 'null://null'
 
     steps:
