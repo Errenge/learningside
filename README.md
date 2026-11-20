@@ -13,13 +13,14 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Phase 0 abgeschlossen (2026-11-20).** Die Planung steht, die technische Basis läuft
-lokal in Docker: Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit.
-`composer check` (Code-Stil, PHPStan max, PHPUnit) ist grün.
+**Phase 1 – 1a (Auth) abgeschlossen (2026-11-20).** Registrierung mit
+E-Mail-Verifizierung, Login mit Throttling, Passwort-Reset, Rollen und
+Admin-Commands laufen; 46 Tests / 250 Assertions grün.
+Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md).
-Nächster Schritt: **Phase 1** – Registrierung/Login, Inhalte, MC-Übungen, Fortschritt.
+Nächster Schritt: **1b – Inhalte lesen** (Profession/Topic/Lesson, Markdown, Seed-Import).
 
 ## Stack
 
@@ -69,6 +70,20 @@ docker compose exec -T php composer check
 - MariaDB vom Host aus: `127.0.0.1:3307`
 - `.env.local` (`APP_SECRET`, `DATABASE_URL`, `MAILER_DSN`) und `.env.docker`
   sind gitignored und müssen lokal angelegt werden – niemals committen.
+- `.env.test.local` (gitignored) enthält die echte Test-DB-URL, weil Symfony
+  `.env.local` im `test`-Environment absichtlich ignoriert.
+- Mails werden **synchron** versendet (`framework.mailer.message_bus: false`),
+  damit Bestätigungs-/Reset-Mails ohne Messenger-Worker in Mailpit landen.
+
+### Erster Admin-Account
+
+```powershell
+docker compose exec php php bin/console app:user:create deine@adresse.de --admin
+```
+
+Passwort wird verdeckt abgefragt und gegen die Policy geprüft
+(mind. 10 Zeichen, Groß-/Kleinbuchstaben, Sonderzeichen). Weitere Rollen:
+`app:user:promote <email> ROLE_MODERATOR` (bzw. `--remove`).
 
 Details und Begründungen: [docs/03-architektur.md](docs/03-architektur.md).
 
