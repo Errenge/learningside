@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+/* Quellverzeichnisse fuer die Utility-Klassenerkennung (Tailwind v4) */
+@source "../../templates";
+@source "../../assets";
