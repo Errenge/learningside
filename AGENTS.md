@@ -1,0 +1,79 @@
+# AGENTS.md – Verbindliche Regeln für KI-Sessions
+
+Du arbeitest an **LearningSide**, einer öffentlichen Lernplattform für Auszubildende
+(Start: Fachinformatiker Anwendungsentwicklung). Projektinhaber: Gerde – er ist
+**Ausbilder** (nicht Azubi) und baut die Plattform primär für seine Azubis;
+er ist inhaltlicher Reviewer und Admin.
+Stack: **Symfony 7.4 LTS (PHP 8.3+), Twig, MariaDB, Symfony UX (Turbo/Stimulus),
+Tailwind CSS**. Inhalte/Doku/UI auf Deutsch, Code/Commits auf Englisch.
+
+## Lies zuerst
+
+- `docs/01-projektplan.md` – Vision, Phasen, MVP-Scope
+- `docs/02-regeln.md` – **verbindliche Regeln (immer einhalten)**
+- `docs/03-architektur.md` – Stack, Struktur, Sicherheitsarchitektur
+- `docs/04-datenmodell.md` – Entities, Content-Workflow, Voting/Moderation, Klassen/Uploads
+- `docs/05-inhalte.md` – inhaltliches Konzept (was gelehrt wird, Pilot, offene Fragen)
+
+## Nicht verhandelbar (Kurzfassung)
+
+1. **Erst planen, dann coden.** Konzept vor Umsetzung; keine Dateien/Code ohne
+   Absprache, wenn der Nutzer ausdrücklich Planungsphase wünscht.
+2. **Sicherheit serverseitig:** Symfony Voters, CSRF, Form-Validierung,
+   Login-Throttling, Rate-Limits. Twig-Autoescaping nie abschalten.
+   Markdown-UGC ohne Raw-HTML rendern. SQL nur über Doctrine mit Parametern.
+3. **Keine Secrets ins Repo** (`.env.local` gitignored). Kein Tracking,
+   Datensparsamkeit (DSGVO), EU-Hosting vor Go-Live, Impressum/Datenschutz/
+   Nutzungsbedingungen vor Öffentlichkeit.
+4. **Keine Original-IHK-Prüfungsfragen oder fremde urheberrechtlich geschützte
+   Inhalte kopieren.** Eigene Fragen im IHK-Stil schreiben.
+5. **KI-Inhalte nie ungeprüft live:** `source: ai` + Status `submitted`,
+   menschliches Review vor `published`. Jede Aufgabe braucht Musterlösung
+   **und Erklärung**.
+6. **Qualität:** `strict_types`, PHPStan max, PHP-CS-Fixer (@Symfony), PHPUnit
+   für Scoring/Voting/Workflow/Voter-Logik. CI muss grün sein. Lockfiles committen,
+   neue Dependencies nur mit Begründung.
+7. **Git-Disziplin:** kleine Commits (`feat:`/`fix:`/`docs:`/`refactor:`/`test:`/
+   `chore:`), `main` immer lauffähig, Features auf Branches.
+8. **Scope respektieren:** MVP = Phase 1 laut Projektplan. UGC-Editor, Voting,
+   Prüfungssimulation erst Phase 2. Nicht ungefragt vorbauen.
+9. Barrierefreiheit (WCAG 2.1 AA anstreben) und Mobile-first bei jeder UI.
+10. Bei Konflikten zwischen diesen Regeln und einer Anfrage: nachfragen statt
+    stillschweigend abweichen.
+11. **Local-first, live-ready:** vorerst komplett lokal, aber Produktivstandard
+    ab Tag 1 (keine Local-only-Abkürzungen). Demo-Seeds nur dev/test.
+12. **Uploads niemals öffentlich:** privater Eingang, Zugriff nur Uploader +
+    Berechtigte (Voter), Storage außerhalb Webroot, EXIF entfernen,
+    Rechte-Bestätigung Pflicht. KI-Verarbeitung von Uploads erst nach
+    Datenschutz-Entscheidung (ADR).
+13. **Verwaltete Schüler-Accounts:** nur Name/Benutzername (keine E-Mail,
+    Minderjährige/Datensparsamkeit), Einmal-Passwort nur einmal anzeigen,
+    Passwortwechsel beim ersten Login serverseitig erzwingen.
+
+## Aktueller Status
+
+Phase 0 abgeschlossen (2026-11-20): Planung steht, technische Basis läuft.
+**Lokale Umgebung: Docker** (php 8.4-fpm-alpine, nginx, mariadb:11.8, mailpit;
+Ports nur auf 127.0.0.1). Auf dem Host nur Docker Desktop + Git – kein PHP,
+Composer, Node oder MariaDB installiert. Symfony 7.4 LTS, Doctrine ORM,
+AssetMapper + Tailwind v4 (symfonycasts/tailwind-bundle), PHPUnit, PHPStan (max),
+PHP-CS-Fixer (@Symfony); `composer check` grün. Git-Repo lokal initialisiert,
+kein Remote. CI-Workflow liegt in `.github/workflows/ci.yml`.
+
+**Befehls-Konvention:** PHP/Composer/Symfony immer im Container ausführen –
+`docker compose exec -T php …` bzw. `docker compose run --rm php …`.
+`APP_ENV` niemals als echte Umgebungsvariable in `docker-compose.yml` setzen
+(überschreibt PHPUnit's `APP_ENV=test`). Test-DB: `learningside_test`.
+
+Beschlossen: Symfony-Stack,
+local-first/live-ready, Gruppen-Verwaltung (Lehrer/Ausbilder, Klasse optional)
++ Upload→Aufgaben-Queue (Phase 2, Umwandlung zunächst manuell),
+Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
+IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
+(Phase 3), **App-Strategie: PWA** auf aktuellem Stack (Phase 3, API-ready).
+Uploads nur für eingeloggte Nutzer; verwaltete Azubi-Accounts:
+lernen + melden + uploaden, kein UGC/Voting.
+Inhaltskonzept: `docs/05-inhalte.md` – **Pilot LF5 beschlossen**, LF1–12 inkl.
+10a–12a gegen KMK-Rahmenlehrplan verifiziert. Weitere Themen: Gerde denkt nach.
+Nächster Schritt: **Phase 1** (Registrierung/Login, Inhalte, MC-Übungen,
+Fortschritt) – Start nach Freigabe durch Gerde.
