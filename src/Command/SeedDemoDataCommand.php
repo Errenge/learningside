@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Dev\DemoAccounts;
 use App\Entity\User;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -24,26 +25,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 )]
 final class SeedDemoDataCommand extends Command
 {
-    /**
-     * Demo-Konten. Nur für dev/test - Passwörter sind absichtlich dokumentiert.
-     *
-     * @var list<array{email: string, name: string, password: string, role: string|null}>
-     */
-    private const array ACCOUNTS = [
-        [
-            'email' => 'admin@learningside.local',
-            'name' => 'Admin (Demo)',
-            'password' => 'Admin!Test2026',
-            'role' => User::ROLE_ADMIN,
-        ],
-        [
-            'email' => 'azubi@learningside.local',
-            'name' => 'Azubi (Demo)',
-            'password' => 'Azubi!Test2026',
-            'role' => null,
-        ],
-    ];
-
     public function __construct(
         private readonly UserRepository $users,
         private readonly EntityManagerInterface $entityManager,
@@ -58,7 +39,7 @@ final class SeedDemoDataCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        if (!\in_array($this->environment, ['dev', 'test'], true)) {
+        if (!DemoAccounts::isAllowedEnvironment($this->environment)) {
             $io->error(\sprintf('Demo data must not be created in the "%s" environment.', $this->environment));
 
             return Command::FAILURE;
@@ -67,7 +48,7 @@ final class SeedDemoDataCommand extends Command
         $rows = [];
         $created = 0;
 
-        foreach (self::ACCOUNTS as $account) {
+        foreach (DemoAccounts::ACCOUNTS as $account) {
             $existing = $this->users->findOneByEmail($account['email']);
 
             if (null !== $existing) {
@@ -96,7 +77,7 @@ final class SeedDemoDataCommand extends Command
         $io->success(\sprintf('%d Demo-Konto/-Konten neu angelegt (%s).', $created, $this->environment));
 
         $io->writeln('<comment>Passwörter (nur dev/test):</comment>');
-        foreach (self::ACCOUNTS as $account) {
+        foreach (DemoAccounts::ACCOUNTS as $account) {
             $io->writeln(\sprintf('  %s  →  %s', $account['email'], $account['password']));
         }
 
