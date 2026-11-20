@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Dev\DemoAccounts;
+use App\Entity\User;
+use App\Repository\UserRepository;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+
+/**
+ * Ein-Klick-Anmeldung für Demo-Konten - ausschließlich in dev/test verfügbar.
+ */
+final class DevLoginController extends AbstractController
+{
+    public function __construct(
+        private readonly Security $security,
+        private readonly UserRepository $users,
+        #[Autowire('%kernel.environment%')]
+        private readonly string $environment,
+    ) {
+    }
+
+    #[Route('/dev/schnell-anmelden', name: 'app_dev_login', methods: ['POST'])]
+    public function login(Request $request): Response
+    {
+        if (!DemoAccounts::isAllowedEnvironment($this->environment)) {
+            throw $this->createNotFoundException();
+        }
+
+        if (!$this->isCsrfTokenValid('dev_quick_login', $request->request->getString('_token'))) {
+            throw new AccessDeniedHttpException('Ungültiges CSRF-Token.');
+        }
+
+        $email = $request->request->getString('email');
+
+        if (!\in_array($email, DemoAccounts::emails(), true)) {
+            throw $this->createNotFoundException('Unbekanntes Demo-Konto.');
+        }
+
+        $user = $this->users->findOneByEmail($email);
+
+        if (!$user instanceof User) {
+            $this->addFlash('error', 'Demo-Konto nicht vorhanden. Bitte zuerst "app:demo:seed" ausführen.');
+
+            return $this->redirectToRoute('app_login');
+        }
+
+        $this->security->login($user, 'form_login', 'main');
+        $this->addFlash('success', \sprintf('Schnell-Anmeldung als %s.', $user->getDisplayName()));
+
+        return $this->redirectToRoute('app_home');
+    }
+}
