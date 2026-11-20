@@ -84,4 +84,8 @@ Throttling, Passwort-Reset, Rollen/Admin-Commands) umgesetzt auf
 Admin anlegen: `docker compose exec php php bin/console app:user:create <email> --admin`.
 Demo-Konten (nur dev/test): `app:demo:seed` (admin@learningside.local / Admin!Test2026).
 Dark Mode ist eingebaut (Umschalter in der Navigation, localStorage + System-Fallback).
-Nächster Schritt: 1b (Inhaltsmodell + Lesen).
+
+**Phase 1-Status:** 1b (Inhaltsmodell Profession/Topic/Lesson, Markdown ohne
+Raw-HTML, Lern-Seiten unter `/lernen`, YAML-Import `app:content:import`,
+Review-Veröffentlichung `app:content:publish`) umgesetzt auf
+`feature/phase-1b-content`. Nächster Schritt: 1c (MC-Übungen, Scoring, Attempts).
