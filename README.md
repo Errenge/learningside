@@ -81,4 +81,5 @@ Details und Begründungen: [docs/03-architektur.md](docs/03-architektur.md).
 | [docs/03-architektur.md](docs/03-architektur.md) | Stack, Docker-Umgebung, Projektstruktur, Sicherheitsarchitektur |
 | [docs/04-datenmodell.md](docs/04-datenmodell.md) | Entities, Content-Workflow, Voting-/Moderationsregeln, Klassen & Uploads |
 | [docs/05-inhalte.md](docs/05-inhalte.md) | Inhaltliches Konzept: Lernfelder, Betriebs-Blöcke, AP-Vorbereitung, Priorisierung |
+| [docs/06-phase1-umsetzung.md](docs/06-phase1-umsetzung.md) | Phase-1-Umsetzungskonzept: Increments 1a–1f, Tests, Abnahme |
 | [AGENTS.md](AGENTS.md) | Verbindliche Regeln für KI-Sessions in diesem Repo |

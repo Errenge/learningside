@@ -109,6 +109,10 @@ auch bei Inhaltsänderungen zuordenbar bleiben.
 - [x] Abnahme: Startseite HTTP 200, DB verbunden, Tailwind/AssetMapper verdrahtet, `composer check` grün (Exit-Code 0)
 
 ### Phase 1 – MVP (öffentlich nutzbar, Inhalte admin-gepflegt) – nächster Schritt
+
+> Umsetzungskonzept: [`docs/06-phase1-umsetzung.md`](06-phase1-umsetzung.md)
+> (Increments 1a–1f, Freigabe ausstehend).
+
 - Registrierung/Login mit E-Mail-Verifizierung, Rollen-Grundgerüst
 - Inhalte lesen: Beruf → Bereich → Lernfeld → Lektion
 - MC-Übungen (Single/Multiple Choice) mit Auswertung + Erklärung
