@@ -13,14 +13,15 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Phase 1 – 1a (Auth) abgeschlossen (2026-11-20).** Registrierung mit
-E-Mail-Verifizierung, Login mit Throttling, Passwort-Reset, Rollen und
-Admin-Commands laufen; 46 Tests / 250 Assertions grün.
+**Phase 1 – 1b (Inhalte lesen) abgeschlossen (2026-11-20).** Registrierung,
+Login, E-Mail-Verifizierung, Passwort-Reset und Rollen laufen; unter `/lernen`
+stehen die ersten LF5-Lektionen (Markdown, Raw-HTML escaped) bereit.
+99 Tests grün.
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md).
-Nächster Schritt: **1b – Inhalte lesen** (Profession/Topic/Lesson, Markdown, Seed-Import).
+Nächster Schritt: **1c – MC-Übungen mit Auswertung und Erklärung**.
 
 ## Stack
 
@@ -74,6 +75,21 @@ docker compose exec -T php composer check
   `.env.local` im `test`-Environment absichtlich ignoriert.
 - Mails werden **synchron** versendet (`framework.mailer.message_bus: false`),
   damit Bestätigungs-/Reset-Mails ohne Messenger-Worker in Mailpit landen.
+
+### Inhalte importieren und prüfen
+
+```powershell
+# YAML-Inhalte aus content/ importieren (neue Lektionen: Status "eingereicht")
+docker compose exec php php bin/console app:content:import content/
+
+# Nach fachlicher Prüfung veröffentlichen (Reviewer wird dokumentiert)
+docker compose exec php php bin/console app:content:publish lf-05 einstieg-oop --reviewer=admin@learningside.local
+```
+
+Inhalte liegen als YAML unter `content/<beruf>/<bereich>/` (Schema siehe
+`docs/04-datenmodell.md`). KI-Entwürfe werden **nie** ungeprüft veröffentlicht
+(Regel E28); jede Änderung an einer veröffentlichten Lektion führt zurück in
+den Review.
 
 ### Erster Admin-Account
 
