@@ -1,0 +1,3 @@
+symfonycasts_tailwind:
+    # Tailwind v4 CLI - wird beim ersten Build nach var/tailwind/ geladen (kein npm noetig)
+    binary_version: 'v4.3.5'
