@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    name: Style, Static Analysis, Tests
+    runs-on: ubuntu-latest
+
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: learningside
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=24
+
+    env:
+      APP_ENV: test
+      APP_SECRET: ci-only-secret-not-for-production
+      DATABASE_URL: 'mysql://root:root@127.0.0.1:3306/learningside?serverVersion=11.8-MariaDB&charset=utf8mb4'
+      MAILER_DSN: 'null://null'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, pdo_mysql, zip, mbstring, opcache
+          coverage: none
+          tools: composer:2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Create test database
+        run: >-
+          mysql -h127.0.0.1 -P3306 -uroot -proot
+          -e "CREATE DATABASE IF NOT EXISTS learningside_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+      - name: Warm dev cache (PHPStan Symfony container)
+        run: php bin/console cache:warmup --env=dev
+
+      - name: Code style (PHP-CS-Fixer)
+        run: composer cs
+
+      - name: Static analysis (PHPStan max)
+        run: composer stan
+
+      - name: Tests (PHPUnit)
+        run: composer test
+
+      - name: Dependency audit
+        run: composer audit
