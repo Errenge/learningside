@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+/* Dark Mode über die Klasse .dark am <html>-Element (umschaltbar). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Quellverzeichnisse fuer die Utility-Klassenerkennung (Tailwind v4) */
 @source "../../templates";
 @source "../../assets";
+
+/* Symfony-Standard-Form-Theme: Fehler und Hilfetexte einheitlich färben. */
+form ul li {
+    color: var(--color-red-700);
+}
+
+.dark form ul li {
+    color: var(--color-red-300);
+}
+
+form [id$="_help"] {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--color-slate-600);
+}
+
+.dark form [id$="_help"] {
+    color: var(--color-slate-400);
+}

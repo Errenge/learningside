@@ -82,4 +82,6 @@ Fortschritt) – Start nach Freigabe durch Gerde.
 Throttling, Passwort-Reset, Rollen/Admin-Commands) umgesetzt auf
 `feature/phase-1a-auth`. Mails gehen synchron raus (`message_bus: false`).
 Admin anlegen: `docker compose exec php php bin/console app:user:create <email> --admin`.
+Demo-Konten (nur dev/test): `app:demo:seed` (admin@learningside.local / Admin!Test2026).
+Dark Mode ist eingebaut (Umschalter in der Navigation, localStorage + System-Fallback).
 Nächster Schritt: 1b (Inhaltsmodell + Lesen).
