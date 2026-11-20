@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LearningSide – Lernplattform für Azubis{% endblock %}
+
+{% block body %}
+    <h1 class="text-3xl font-bold tracking-tight">LearningSide</h1>
+    <p class="mt-2 text-slate-700">
+        Lernplattform für die Ausbildung zum Fachinformatiker für Anwendungsentwicklung.
+    </p>
+
+    <h2 class="mt-8 text-xl font-semibold">Status</h2>
+    <ul class="mt-2 list-disc space-y-1 pl-5 text-slate-700">
+        <li>Phase 0 – Planung abgeschlossen, technische Basis läuft.</li>
+        <li>Nächster Schritt: Phase 1 – Registrierung, Inhalte und Übungen.</li>
+    </ul>
+
+    <p class="mt-8 text-sm text-slate-500">
+        Lokale Entwicklungsumgebung (Docker: Symfony {{ constant('Symfony\\Component\\HttpKernel\\Kernel::VERSION') }},
+        PHP {{ constant('PHP_VERSION') }}).
+    </p>
+{% endblock %}
