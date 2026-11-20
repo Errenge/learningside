@@ -194,6 +194,23 @@ Moderations-Queue (Phase 2/3) · Freitext-/Karteikarten-/Code-Aufgaben
   (Passwortabfrage verdeckt, Policy wird geprüft, E-Mail gilt als bestätigt);
   Rollen ändern mit `app:user:promote <email> <role> [--remove]`.
 
+## Dark Mode & Demo-Daten (2026-11-20)
+
+- **Dark Mode:** Umschalter in der Navigation (hell/dunkel), gespeichert in
+  `localStorage`, sonst Systemeinstellung. Tailwind v4 über
+  `@custom-variant dark (&:where(.dark, .dark *))`; der Zustand wird per
+  Mini-Inline-Script im `<head>` **vor dem ersten Paint** gesetzt (kein
+  helles Aufblitzen). **Für 1f wichtig:** Dieses Inline-Script braucht in der
+  CSP ein Nonce/Hash.
+- **Demo-Daten:** `app:demo:seed` legt zwei verifizierte Testkonten an
+  (`admin@learningside.local` / `Admin!Test2026`,
+  `azubi@learningside.local` / `Azubi!Test2026`), idempotent und **nur in
+  dev/test** (Regel G35). In Produktion verweigert der Befehl.
+- **CSRF-Hinweis:** Das Symfony-7.4-Skelett nutzt **stateless CSRF**
+  (Prüfung über Origin/Referer, Token-IDs `submit`, `authenticate`, `logout`).
+  Hinter einem Reverse-Proxy/HTTPS-Terminator müssen später
+  `trusted_proxies`/`trusted_hosts` korrekt konfiguriert werden.
+
 ## Backlog (Ideen Gerde, 2026-11-20 – noch nicht eingeplant)
 
 - **Zufalls-Übungsmodus je Bereich:** Pool aus noch nicht bestandenen Aufgaben
