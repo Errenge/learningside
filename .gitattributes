@@ -1,0 +1,9 @@
+# Einheitliche Zeilenenden: LF im Repo (Regel: Windows + Container kompatibel)
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.pdf binary
+*.ico binary
