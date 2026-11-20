@@ -210,6 +210,13 @@ Moderations-Queue (Phase 2/3) · Freitext-/Karteikarten-/Code-Aufgaben
   (Prüfung über Origin/Referer, Token-IDs `submit`, `authenticate`, `logout`).
   Hinter einem Reverse-Proxy/HTTPS-Terminator müssen später
   `trusted_proxies`/`trusted_hosts` korrekt konfiguriert werden.
+- **Sessions persistent:** `framework.session.save_path` zeigt auf
+  `var/sessions/<env>` (im Bind-Mount). Vorher lagen PHP-Sessions im `/tmp` des
+  Containers – jeder Container-Neubau (Config-/Image-Änderung) loggte alle aus.
+  Für mehrere App-Server später Redis/DB-Session-Handler.
+- **Schnell-Anmeldung (dev/test):** Ein-Klick-Buttons auf der Login-Seite
+  (`POST /dev/schnell-anmelden`, CSRF + Allowlist aus `App\Dev\DemoAccounts`,
+  in `prod` 404). Gleiche Umgebungsprüfung wie der Demo-Seeder.
 
 ## Backlog (Ideen Gerde, 2026-11-20 – noch nicht eingeplant)
 

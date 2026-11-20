@@ -116,6 +116,8 @@ LearningSide/
 - **Dark Mode:** Umschalter (hell/dunkel) mit `localStorage`-Persistenz und
   System-Fallback; Initialzustand per Inline-Script im `<head>` (CSP-Nonce in 1f
   ergänzen).
+- **Sessions:** `save_path: var/sessions/<env>` (persistent im Bind-Mount).
+  Für Live-Betrieb mit mehreren App-Servern Redis oder DB-Handler einsetzen.
 - **Secrets:** `.env.local` (gitignored) lokal; Prod via Server-Env.
   `APP_SECRET` und DB-Credentials niemals im Repo.
 
