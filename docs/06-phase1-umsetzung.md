@@ -50,7 +50,10 @@ kleine Commits, `composer check` grün vor Merge nach `main` (Regel A2/B6/B7).
 - **Abnahme:** Registrieren → Mail in Mailpit → Link klicken → verifiziert;
   Login/Logout/Reset funktionieren; Admin-Command erzeugt Admin; Check grün.
 
-### 1b – Inhaltsmodell & Lesen
+### 1b – Inhaltsmodell & Lesen — **umgesetzt (2026-11-20)**
+
+> Profession/Topic/Lesson, Markdown-Rendering (Raw-HTML escaped), Lern-Seiten,
+> YAML-Import und CLI-Review sind fertig; 99 Tests grün.
 
 - **Entities:** `Profession`, `Topic` (`area`: `school|company`, `lfNumber`
   nullable), `Lesson` (`bodyMarkdown`, `status`, `source`, Review-Felder).
@@ -217,6 +220,28 @@ Moderations-Queue (Phase 2/3) · Freitext-/Karteikarten-/Code-Aufgaben
 - **Schnell-Anmeldung (dev/test):** Ein-Klick-Buttons auf der Login-Seite
   (`POST /dev/schnell-anmelden`, CSRF + Allowlist aus `App\Dev\DemoAccounts`,
   in `prod` 404). Gleiche Umgebungsprüfung wie der Demo-Seeder.
+
+## Umsetzungs-Entscheidungen 1b (2026-11-20)
+
+- **Markdown:** `league/commonmark` (CommonMark + GFM) mit `html_input: escape`
+  und `allow_unsafe_links: false`. Nur deshalb darf die Twig-Ausgabe als
+  `safe` markiert werden (Regel C14); Raw-HTML wird als Text angezeigt.
+- **Import (`app:content:import`):** schema-validiert (Pflichtfelder, Bereich
+  `school|company`), idempotent über Slugs. Neue Lektionen: `source: ai`,
+  Status `submitted`. Geänderte veröffentlichte Lektionen fallen automatisch
+  auf `submitted` zurück und verlieren den Review (`reviewedBy`/`reviewedAt`).
+- **Review vor Veröffentlichung:** `app:content:publish <topic> <lesson>
+  --reviewer=<admin-mail>` dokumentiert Prüfer und Datum (Regel E28). Die
+  Admin-UI mit demselben Workflow-Service folgt in 1e.
+- **Sichtbarkeit:** `LessonVoter` – veröffentlicht = alle; sonst nur Autor,
+  Moderator, Admin. Nicht sichtbare Lektionen liefern **404** (keine
+  Existenz-Leaks).
+- **Pilotinhalt:** `content/fachinformatiker-ae/schule/lf-05.yaml` mit zwei
+  Lektionen (OOP-Einstieg, SQL-Grundlagen) in **PHP**-Beispielen; von Gerde
+  fachlich zu prüfen (aktuell als „geprüft" veröffentlicht, weil der Reviewer
+  beim Publish dokumentiert wird – inhaltliche Abnahme steht noch aus).
+- **PHPStan:** `--memory-limit=512M` im Composer-Script (Level max über
+  ~60 Dateien sprengt sonst das 128M-Standardlimit).
 
 ## Backlog (Ideen Gerde, 2026-11-20 – noch nicht eingeplant)
 

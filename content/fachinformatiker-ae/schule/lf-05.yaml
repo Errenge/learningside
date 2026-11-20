@@ -1,0 +1,132 @@
+profession:
+  slug: fachinformatiker-ae
+  name: Fachinformatiker/-in für Anwendungsentwicklung
+  description: Lerninhalte für die Ausbildung zur Fachinformatikerin/zum Fachinformatiker für Anwendungsentwicklung – Schule und Betrieb.
+
+area: school
+
+topic:
+  slug: lf-05
+  title: "LF5 – Software zur Verwaltung von Daten anpassen"
+  description: Daten erfassen, speichern und auswerten – von der objektorientierten Struktur bis zur Datenbankabfrage.
+  lfNumber: 5
+  sortOrder: 50
+
+lessons:
+  - slug: einstieg-oop
+    title: "Einstieg in die objektorientierte Programmierung"
+    sortOrder: 10
+    body: |
+      ## Warum objektorientiert?
+
+      Bei kleinen Programmen reichen Variablen und Funktionen. Sobald aber Daten
+      und Verhalten zusammengehören (z. B. ein Konto, das einen Saldo hat und
+      Einzahlungen verarbeitet), hilft **objektorientierte Programmierung (OOP)**:
+      Daten und die dazugehörigen Operationen werden zu einer Einheit gebündelt.
+
+      ## Klasse und Objekt
+
+      - Eine **Klasse** ist der Bauplan (welche Daten und Methoden gibt es?).
+      - Ein **Objekt** ist eine konkrete Ausprägung dieses Bauplans (eine Instanz).
+
+      ```php
+      <?php
+
+      declare(strict_types=1);
+
+      final class Konto
+      {
+          public function __construct(
+              private string $inhaber,
+              private float $saldo = 0.0,
+          ) {
+          }
+
+          public function einzahlung(float $betrag): void
+          {
+              if ($betrag <= 0) {
+                  throw new InvalidArgumentException('Betrag muss positiv sein.');
+              }
+
+              $this->saldo += $betrag;
+          }
+
+          public function getSaldo(): float
+          {
+              return $this->saldo;
+          }
+      }
+
+      $konto = new Konto('Alex');
+      $konto->einzahlung(50.0);
+      echo $konto->getSaldo(); // 50
+      ```
+
+      ## Kapselung (Sichtbarkeit)
+
+      Mit `private` verhindern wir, dass Code von außen den Saldo beliebig
+      verändert. Änderungen laufen nur über die Methode `einzahlung()` – dort
+      können Regeln geprüft werden. Das nennt man **Kapselung**.
+
+      ## Typische Prüfungsfragen
+
+      - Was ist der Unterschied zwischen Klasse und Objekt?
+      - Warum sind Attribute meist `private`?
+      - Was macht ein Konstruktor?
+
+  - slug: sql-grundlagen
+    title: "Datenbanken und SQL-Grundlagen"
+    sortOrder: 20
+    body: |
+      ## Wozu eine relationale Datenbank?
+
+      Daten, die dauerhaft gespeichert und gezielt ausgewertet werden sollen,
+      gehören in eine Datenbank. Eine **relationale Datenbank** organisiert Daten
+      in Tabellen mit Zeilen (Datensätzen) und Spalten (Attributen).
+
+      ## Wichtige Begriffe
+
+      | Begriff | Bedeutung |
+      |---|---|
+      | Tabelle | Sammlung gleichartiger Datensätze |
+      | Primärschlüssel | Spalte, die jeden Datensatz eindeutig identifiziert |
+      | Fremdschlüssel | Verweis auf einen Datensatz einer anderen Tabelle |
+
+      ## Abfragen mit SQL
+
+      ```sql
+      SELECT titel, jahr
+      FROM lektion
+      WHERE status = 'published'
+      ORDER BY jahr DESC;
+      ```
+
+      - `SELECT` wählt Spalten aus,
+      - `WHERE` filtert Zeilen,
+      - `ORDER BY` sortiert das Ergebnis.
+
+      ## Zugriff aus PHP – nur mit Prepared Statements
+
+      ```php
+      <?php
+
+      declare(strict_types=1);
+
+      $pdo = new PDO('mysql:host=db;dbname=learningside;charset=utf8mb4', 'user', 'pass');
+
+      $statement = $pdo->prepare('SELECT titel FROM lektion WHERE status = :status');
+      $statement->execute(['status' => 'published']);
+
+      foreach ($statement->fetchAll(PDO::FETCH_COLUMN) as $titel) {
+          echo $titel, PHP_EOL;
+      }
+      ```
+
+      **Merke:** Werte niemals per String-Verkettung in SQL einsetzen – das öffnet
+      SQL-Injection. Platzhalter (`:status`) übergeben und von PDO binden lassen.
+
+      ## Typische Prüfungsfragen
+
+      - Wozu dient ein Primärschlüssel?
+      - Was ist der Unterschied zwischen `WHERE` und `ORDER BY`?
+      - Warum sind Prepared Statements Pflicht?
