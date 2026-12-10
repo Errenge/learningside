@@ -25,25 +25,25 @@ final class RegistrationFormType extends AbstractType
     {
         $builder
             ->add('email', EmailType::class, [
-                'label' => 'E-Mail-Adresse',
+                'label' => 'registration.form.email_label',
                 'attr' => ['autocomplete' => 'email'],
             ])
             ->add('displayName', TextType::class, [
-                'label' => 'Anzeigename',
+                'label' => 'registration.form.name_label',
                 'attr' => ['autocomplete' => 'nickname'],
             ])
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'first_options' => [
-                    'label' => 'Passwort',
+                    'label' => 'registration.form.password_label',
                     'attr' => ['autocomplete' => 'new-password'],
-                    'help' => 'Mindestens 10 Zeichen, Groß- und Kleinbuchstaben sowie ein Sonderzeichen.',
+                    'help' => 'registration.form.password_help',
                 ],
                 'second_options' => [
-                    'label' => 'Passwort wiederholen',
+                    'label' => 'registration.form.password_repeat_label',
                     'attr' => ['autocomplete' => 'new-password'],
                 ],
-                'invalid_message' => 'Die Passwörter stimmen nicht überein.',
+                'invalid_message' => 'registration.password.mismatch',
             ]);
     }
 

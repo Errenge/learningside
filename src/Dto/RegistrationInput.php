@@ -12,25 +12,25 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(
     fields: ['email'],
     entityClass: User::class,
-    message: 'Diese E-Mail-Adresse ist bereits registriert.',
+    message: 'registration.email.duplicate',
 )]
 final class RegistrationInput
 {
-    #[Assert\NotBlank(message: 'Bitte gib deine E-Mail-Adresse ein.')]
-    #[Assert\Email(message: 'Bitte gib eine gültige E-Mail-Adresse ein.')]
-    #[Assert\Length(max: 180, maxMessage: 'Die E-Mail-Adresse ist zu lang.')]
+    #[Assert\NotBlank(message: 'registration.email.blank')]
+    #[Assert\Email(message: 'registration.email.invalid')]
+    #[Assert\Length(max: 180, maxMessage: 'registration.email.too_long')]
     public string $email = '';
 
-    #[Assert\NotBlank(message: 'Bitte gib einen Anzeigenamen ein.')]
+    #[Assert\NotBlank(message: 'registration.display_name.blank')]
     #[Assert\Length(
         min: 2,
         max: 100,
-        minMessage: 'Der Anzeigename muss mindestens {{ limit }} Zeichen lang sein.',
-        maxMessage: 'Der Anzeigename darf höchstens {{ limit }} Zeichen lang sein.',
+        minMessage: 'registration.display_name.too_short',
+        maxMessage: 'registration.display_name.too_long',
     )]
     public string $displayName = '';
 
-    #[Assert\NotBlank(message: 'Bitte gib ein Passwort ein.')]
+    #[Assert\NotBlank(message: 'registration.password.blank')]
     #[StrongPassword]
     public string $plainPassword = '';
 }
