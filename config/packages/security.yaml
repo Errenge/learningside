@@ -3,9 +3,18 @@ security:
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
-    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
-        users_in_memory: { memory: null }
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+
+    # ROLE_ADMIN kann alles, was Moderator und Ersteller dürfen.
+    # ROLE_MODERATOR und ROLE_CREATOR bleiben getrennt (Moderation != Inhalte erstellen).
+    role_hierarchy:
+        ROLE_CREATOR: [ROLE_USER]
+        ROLE_MODERATOR: [ROLE_USER]
+        ROLE_ADMIN: [ROLE_MODERATOR, ROLE_CREATOR]
 
     firewalls:
         dev:
@@ -14,7 +23,7 @@ security:
             security: false
         main:
             lazy: true
-            provider: users_in_memory
+            provider: app_user_provider
 
     # Note: Only the *first* matching rule is applied
     access_control:
