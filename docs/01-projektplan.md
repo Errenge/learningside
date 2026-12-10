@@ -146,6 +146,8 @@ auch bei Inhaltsänderungen zuordenbar bleiben.
 - Spaced Repetition (Fälligkeiten für Karteikarten)
 - Lehrer-Zuweisungen: Aufgaben mit Frist an Klassen, Auswertungen
 - Weitere Berufe (Redaktionelles Modell steht bereits)
+- **Daily Fact:** täglich ein kurzer Berufs-Fakt auf der Startseite
+  (Konzept: `docs/07-daily-facts.md`)
 - **PWA-Ausbau:** Web-Manifest + Service Worker (installierbar, Startbildschirm),
   Offline-Cache für Lektionen/Aufgaben, Sync-Konzept für Offline-Versuche;
   Push-Benachrichtigungen optional (Datensparsamkeit, iOS-Einschränkungen beachten)

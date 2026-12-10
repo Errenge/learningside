@@ -7,6 +7,20 @@ er ist inhaltlicher Reviewer und Admin.
 Stack: **Symfony 7.4 LTS (PHP 8.3+), Twig, MariaDB, Symfony UX (Turbo/Stimulus),
 Tailwind CSS**. Inhalte/Doku/UI auf Deutsch, Code/Commits auf Englisch.
 
+## Zusammenarbeit (verbindlich ab 2026-12-10)
+
+1. **Block-Freigabe:** Code wird **nur blockweise** geschrieben und vorgelegt.
+   Ein Block = eine zusammenhängende Einheit (z. B. Entity + Repository,
+   Controller + Templates, Migration). Nach dem Block **warten**, bis Gerde
+   freigibt – erst dann der nächste Block. Kein Code ohne Freigabe.
+2. **Kompakt kommunizieren:** kurze Antworten, Stichpunkte/Tabellen, keine
+   Wiederholungen, kein Drumherum. Details nur, wenn gefragt wird.
+3. **Aussagen prüfen:** Aussagen von Gerde sind Arbeitshypothesen, nicht
+   automatisch korrekt. Bei abweichender Einschätzung im Internet recherchieren
+   und mit Quelle begründen – zustimmen oder sachlich widerlegen.
+4. **Widersprechen statt nicken:** Fehler, Risiken und bessere Alternativen
+   klar benennen, auch wenn sie der ursprünglichen Idee widersprechen.
+
 ## Lies zuerst
 
 - `docs/01-projektplan.md` – Vision, Phasen, MVP-Scope
