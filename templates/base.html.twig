@@ -11,8 +11,21 @@
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        <main class="mx-auto w-full max-w-3xl px-4 py-8">
+    <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+        {% for type, messages in app.flashes %}
+            {% set tone = {
+                success: 'border-emerald-300 bg-emerald-50 text-emerald-900',
+                error: 'border-red-300 bg-red-50 text-red-900',
+                info: 'border-sky-300 bg-sky-50 text-sky-900',
+            }[type]|default('border-slate-300 bg-white text-slate-900') %}
+            <div class="mx-auto mt-4 w-full max-w-3xl space-y-2 px-4">
+                {% for message in messages %}
+                    <div class="rounded-md border px-4 py-3 text-sm {{ tone }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ message|trans }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
             {% block body %}{% endblock %}
         </main>
     </body>

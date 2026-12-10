@@ -1,0 +1,14 @@
+registration:
+    email:
+        blank: 'Bitte gib deine E-Mail-Adresse ein.'
+        invalid: 'Bitte gib eine gültige E-Mail-Adresse ein.'
+        too_long: 'Die E-Mail-Adresse ist zu lang.'
+        duplicate: 'Diese E-Mail-Adresse ist bereits registriert.'
+    display_name:
+        blank: 'Bitte gib einen Anzeigenamen ein.'
+        too_short: 'Der Anzeigename muss mindestens {{ limit }} Zeichen lang sein.'
+        too_long: 'Der Anzeigename darf höchstens {{ limit }} Zeichen lang sein.'
+    password:
+        blank: 'Bitte gib ein Passwort ein.'
+        policy: 'Das Passwort muss mindestens 10 Zeichen lang sein und Groß- und Kleinbuchstaben sowie ein Sonderzeichen enthalten.'
+        mismatch: 'Die Passwörter stimmen nicht überein.'

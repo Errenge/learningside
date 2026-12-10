@@ -20,6 +20,9 @@ Tailwind CSS**. Inhalte/Doku/UI auf Deutsch, Code/Commits auf Englisch.
    und mit Quelle begründen – zustimmen oder sachlich widerlegen.
 4. **Widersprechen statt nicken:** Fehler, Risiken und bessere Alternativen
    klar benennen, auch wenn sie der ursprünglichen Idee widersprechen.
+5. **Code-Sprache:** Alles im Code ist Englisch – Bezeichner, Kommentare,
+   Strings (Validierung, Flash, Exceptions), Tests. Deutsche UI-Texte stehen
+   ausschließlich in `translations/*.de.yaml` und werden über Keys geladen.
 
 ## Lies zuerst
 

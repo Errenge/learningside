@@ -1,0 +1,16 @@
+registration:
+    form:
+        email_label: 'E-Mail-Adresse'
+        name_label: 'Anzeigename'
+        password_label: 'Passwort'
+        password_repeat_label: 'Passwort wiederholen'
+        password_help: 'Mindestens 10 Zeichen, Groß- und Kleinbuchstaben sowie ein Sonderzeichen.'
+    flash:
+        verified: 'Deine E-Mail-Adresse wurde bestätigt.'
+        already_verified: 'Deine E-Mail-Adresse war bereits bestätigt.'
+    verification:
+        expired: 'Der Bestätigungslink ist abgelaufen.'
+        invalid: 'Der Bestätigungslink ist ungültig.'
+        user_not_found: 'Zu diesem Link wurde kein Benutzerkonto gefunden.'
+    email:
+        subject: 'Bitte bestätige deine E-Mail-Adresse'

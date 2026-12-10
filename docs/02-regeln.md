@@ -14,7 +14,10 @@ Diese Regeln gelten **immer** – für menschliche und KI-Beiträge gleichermaß
 3. **Entscheidungen dokumentieren.** Architektur-Entscheidungen werden in
    `docs/` festgehalten (kurzes ADR-Format: Kontext → Entscheidung → Konsequenzen).
 4. **Sprachen:** Inhalte, Doku und UI-Texte auf **Deutsch**; Code, Bezeichner,
-   Commits und Kommentare auf **Englisch**.
+   Commits und Kommentare auf **Englisch**. **Auch Strings im Code sind
+   englisch** (Validierungs-/Flash-Meldungen, Exceptions). Angezeigte Texte
+   liegen in `translations/*.de.yaml` (Domains `messages`, `validators`) und
+   werden im Template/Formular über Keys referenziert (`|trans`).
 
 ## B. Code-Qualität
 
