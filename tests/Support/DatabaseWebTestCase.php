@@ -49,6 +49,16 @@ abstract class DatabaseWebTestCase extends WebTestCase
         $cache->clear();
     }
 
+    protected function login(KernelBrowser $client, string $email, string $password): void
+    {
+        $crawler = $client->request('GET', '/login');
+
+        $client->submit($crawler->selectButton('Anmelden')->form([
+            '_username' => $email,
+            '_password' => $password,
+        ]));
+    }
+
     protected function createUser(string $email, string $password, bool $verified = true): User
     {
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);
