@@ -50,6 +50,15 @@ jobs:
           mysql -h127.0.0.1 -P3306 -uroot -proot
           -e "CREATE DATABASE IF NOT EXISTS learningside_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
+      - name: Cache Tailwind CSS binary
+        uses: actions/cache@v4
+        with:
+          path: var/tailwind
+          key: tailwind-${{ runner.os }}-${{ hashFiles('config/packages/tailwind.yaml') }}
+
+      - name: Build Tailwind CSS
+        run: php bin/console tailwind:build
+
       - name: Warm dev cache (PHPStan Symfony container)
         run: php bin/console cache:warmup --env=dev
 
