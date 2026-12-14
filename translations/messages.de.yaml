@@ -1,8 +1,58 @@
+app:
+    name: LearningSide
+
+nav:
+    skip: 'Zum Inhalt springen'
+    start: Start
+    login: Anmelden
+    logout: Abmelden
+    register: Registrieren
+    language: Sprache
+
+home:
+    title: LearningSide
+    subtitle: 'Lernplattform für die Ausbildung zum Fachinformatiker für Anwendungsentwicklung.'
+
+register:
+    title: 'Konto erstellen'
+    intro: 'Nach der Registrierung schicken wir dir eine E-Mail zur Bestätigung deiner Adresse.'
+    submit: Registrieren
+    check:
+        title: 'Fast geschafft'
+        text: 'Wir haben dir eine E-Mail mit einem Bestätigungslink geschickt. Bitte öffne den Link, um dein Konto zu aktivieren.'
+
+verify:
+    error:
+        title: 'Bestätigung nicht möglich'
+
+login:
+    title: Anmelden
+    email: 'E-Mail-Adresse'
+    password: Passwort
+    submit: Anmelden
+    no_account: 'Noch kein Konto?'
+    register: 'Jetzt registrieren'
+    forgot: 'Passwort vergessen?'
+
+reset:
+    request:
+        title: 'Passwort vergessen'
+        intro: 'Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link, mit dem du ein neues Passwort setzen kannst.'
+        submit: 'Link anfordern'
+        back: 'Zurück zur Anmeldung'
+    check:
+        title: 'E-Mail unterwegs'
+        text: 'Falls ein Konto mit dieser E-Mail-Adresse existiert, haben wir dir einen Link zum Zurücksetzen des Passworts geschickt.'
+        lifetime: 'Der Link ist eine Stunde gültig.'
+    reset:
+        title: 'Neues Passwort setzen'
+        submit: 'Passwort speichern'
+
 registration:
     form:
         email_label: 'E-Mail-Adresse'
-        name_label: 'Anzeigename'
-        password_label: 'Passwort'
+        name_label: Anzeigename
+        password_label: Passwort
         password_repeat_label: 'Passwort wiederholen'
         password_help: 'Mindestens 10 Zeichen, Groß- und Kleinbuchstaben sowie ein Sonderzeichen.'
     flash:
@@ -14,3 +64,32 @@ registration:
         user_not_found: 'Zu diesem Link wurde kein Benutzerkonto gefunden.'
     email:
         subject: 'Bitte bestätige deine E-Mail-Adresse'
+
+reset_password:
+    form:
+        email_label: 'E-Mail-Adresse'
+        password_label: 'Neues Passwort'
+        password_repeat_label: 'Neues Passwort wiederholen'
+        password_help: 'Mindestens 10 Zeichen, Groß- und Kleinbuchstaben sowie ein Sonderzeichen.'
+    flash:
+        changed: 'Dein Passwort wurde geändert. Du kannst dich jetzt anmelden.'
+    token:
+        expired: 'Der Link ist abgelaufen. Bitte fordere einen neuen Link an.'
+        invalid: 'Der Link ist ungültig. Bitte fordere einen neuen Link an.'
+    email:
+        subject: 'Passwort zurücksetzen'
+
+email:
+    greeting: 'Hallo %name%,'
+    signature: '— LearningSide'
+    verify:
+        heading: 'Willkommen bei LearningSide'
+        intro: 'bitte bestätige deine E-Mail-Adresse:'
+        button: 'E-Mail-Adresse bestätigen'
+        validity: 'Der Link ist %minutes% Minuten gültig. Du hast dich nicht registriert? Dann ignoriere diese E-Mail.'
+    reset:
+        heading: 'Passwort zurücksetzen'
+        intro: 'du hast ein neues Passwort für dein LearningSide-Konto angefordert.'
+        button: 'Neues Passwort setzen'
+        validity: 'Der Link ist %minutes% Minuten gültig und kann nur einmal verwendet werden.'
+        ignore: 'Du hast nichts angefordert? Dann ignoriere diese E-Mail.'
