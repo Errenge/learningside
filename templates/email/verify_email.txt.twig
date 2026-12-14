@@ -1,10 +1,9 @@
-Hallo {{ user.displayName }},
+{{ 'email.greeting'|trans({'%name%': user.displayName}) }}
 
-bitte bestätige deine E-Mail-Adresse:
+{{ 'email.verify.intro'|trans }}
 
 {{ signedUrl }}
 
-Der Link ist {{ lifetimeMinutes }} Minuten gültig.
-Du hast dich nicht registriert? Dann ignoriere diese E-Mail.
+{{ 'email.verify.validity'|trans({'%minutes%': lifetimeMinutes}) }}
 
-— LearningSide
+{{ 'email.signature'|trans }}

@@ -18,7 +18,7 @@ final class ResetPasswordControllerTest extends DatabaseWebTestCase
         $client = self::createClient();
         $this->requestReset($client, 'unbekannt@example.com');
 
-        self::assertResponseRedirects('/passwort-vergessen/email-pruefen');
+        self::assertResponseRedirects('/forgot-password/check-email');
         self::assertEmailCount(0);
     }
 
@@ -29,7 +29,7 @@ final class ResetPasswordControllerTest extends DatabaseWebTestCase
 
         $this->requestReset($client, 'azubi@example.com');
 
-        self::assertResponseRedirects('/passwort-vergessen/email-pruefen');
+        self::assertResponseRedirects('/forgot-password/check-email');
         self::assertEmailCount(1);
 
         $message = self::getMailerMessage();
@@ -58,7 +58,7 @@ final class ResetPasswordControllerTest extends DatabaseWebTestCase
 
         // Token ist einmalig.
         $client->request('GET', $resetUrl);
-        self::assertResponseRedirects('/passwort-vergessen');
+        self::assertResponseRedirects('/forgot-password');
 
         $client->followRedirect();
         self::assertSelectorTextContains('body', 'invalid');
@@ -90,9 +90,9 @@ final class ResetPasswordControllerTest extends DatabaseWebTestCase
     public function testInvalidTokenRedirectsToRequestPage(): void
     {
         $client = self::createClient();
-        $client->request('GET', '/passwort-zuruecksetzen/ungueltiger-token');
+        $client->request('GET', '/reset-password/ungueltiger-token');
 
-        self::assertResponseRedirects('/passwort-vergessen');
+        self::assertResponseRedirects('/forgot-password');
     }
 
     public function testWeakPasswordIsRejectedAndOldPasswordStillWorks(): void
@@ -124,7 +124,7 @@ final class ResetPasswordControllerTest extends DatabaseWebTestCase
 
     private function requestReset(KernelBrowser $client, string $email): void
     {
-        $crawler = $client->request('GET', '/passwort-vergessen');
+        $crawler = $client->request('GET', '/forgot-password');
 
         $client->submit($crawler->selectButton('Request link')->form([
             'reset_password_request_form[email]' => $email,
@@ -138,7 +138,7 @@ final class ResetPasswordControllerTest extends DatabaseWebTestCase
 
         $body = (string) $message->getTextBody();
 
-        if (1 !== preg_match('#https?://[^\s]+/passwort-zuruecksetzen/[^\s]+#', $body, $matches)) {
+        if (1 !== preg_match('#https?://[^\s]+/reset-password/[^\s]+#', $body, $matches)) {
             self::fail('No reset URL found in the e-mail body.');
         }
 

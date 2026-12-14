@@ -15,9 +15,10 @@ Diese Regeln gelten **immer** – für menschliche und KI-Beiträge gleichermaß
    `docs/` festgehalten (kurzes ADR-Format: Kontext → Entscheidung → Konsequenzen).
 4. **Sprachen:** Inhalte, Doku und UI-Texte auf **Deutsch**; Code, Bezeichner,
    Commits und Kommentare auf **Englisch**. **Auch Strings im Code sind
-   englisch** (Validierungs-/Flash-Meldungen, Exceptions). Angezeigte Texte
-   liegen in `translations/*.de.yaml` (Domains `messages`, `validators`) und
-   werden im Template/Formular über Keys referenziert (`|trans`).
+   englisch** (Validierungs-/Flash-Meldungen, Exceptions) und **Routen/URLs**
+   (`/register`, `/forgot-password`, `/reset-password/{token}`). Angezeigte
+   Texte liegen in `translations/*.{en,de}.yaml` (Domains `messages`,
+   `validators`) und werden über Keys geladen. Standardsprache ist **Englisch**.
 
 ## B. Code-Qualität
 

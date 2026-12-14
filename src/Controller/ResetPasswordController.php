@@ -44,7 +44,7 @@ final class ResetPasswordController extends AbstractController
     ) {
     }
 
-    #[Route('/passwort-vergessen', name: 'app_forgot_password_request', methods: ['GET', 'POST'])]
+    #[Route('/forgot-password', name: 'app_forgot_password_request', methods: ['GET', 'POST'])]
     public function request(Request $httpRequest): Response
     {
         $input = new ResetPasswordRequestInput();
@@ -72,13 +72,13 @@ final class ResetPasswordController extends AbstractController
         ]);
     }
 
-    #[Route('/passwort-vergessen/email-pruefen', name: 'app_check_email', methods: ['GET'])]
+    #[Route('/forgot-password/check-email', name: 'app_check_email', methods: ['GET'])]
     public function checkEmail(): Response
     {
         return $this->render('reset_password/check_email.html.twig');
     }
 
-    #[Route('/passwort-zuruecksetzen/{token}', name: 'app_reset_password', methods: ['GET', 'POST'])]
+    #[Route('/reset-password/{token}', name: 'app_reset_password', methods: ['GET', 'POST'])]
     public function reset(string $token, Request $httpRequest): Response
     {
         try {

@@ -16,7 +16,7 @@ final class SecurityControllerTest extends DatabaseWebTestCase
         $client->request('GET', '/login');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'Anmelden');
+        self::assertSelectorTextContains('h1', 'Log in');
     }
 
     public function testUserCanLogInAndLastLoginIsRecorded(): void
@@ -43,7 +43,7 @@ final class SecurityControllerTest extends DatabaseWebTestCase
         $this->login($client, 'azubi@example.com', 'FalschesPasswort1!');
 
         $client->followRedirect();
-        self::assertSelectorTextContains('body', 'Zugangsdaten');
+        self::assertSelectorTextContains('body', 'Invalid credentials');
 
         $user = $this->findUser('azubi@example.com');
         self::assertNotNull($user);
@@ -63,7 +63,7 @@ final class SecurityControllerTest extends DatabaseWebTestCase
         self::assertResponseRedirects('/');
 
         $client->followRedirect();
-        self::assertSelectorTextContains('body', 'Anmelden');
+        self::assertSelectorTextContains('body', 'Log in');
     }
 
     public function testLoginIsThrottledAfterFiveFailedAttempts(): void
@@ -78,7 +78,7 @@ final class SecurityControllerTest extends DatabaseWebTestCase
         $this->login($client, 'azubi@example.com', 'FalschesPasswort1!');
         $client->followRedirect();
 
-        self::assertSelectorTextContains('body', 'Anmeldeversuche');
+        self::assertSelectorTextContains('body', 'Too many failed login attempts');
     }
 
     public function testLoggedInUserIsRedirectedAwayFromLoginPage(): void

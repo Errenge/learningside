@@ -21,10 +21,10 @@ final class RegistrationControllerTest extends DatabaseWebTestCase
     public function testRegistrationPageIsAccessible(): void
     {
         $client = self::createClient();
-        $client->request('GET', '/registrieren');
+        $client->request('GET', '/register');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'Konto erstellen');
+        self::assertSelectorTextContains('h1', 'Create account');
     }
 
     public function testRegistrationCreatesUnverifiedUserAndSendsEmail(): void
@@ -33,7 +33,7 @@ final class RegistrationControllerTest extends DatabaseWebTestCase
 
         $this->submitRegistration($client, 'azubi@example.com', 'SicheresPasswort1!');
 
-        self::assertResponseRedirects('/registrieren/email-pruefen');
+        self::assertResponseRedirects('/register/check-email');
         self::assertEmailCount(1);
 
         $message = self::getMailerMessage();
@@ -58,7 +58,7 @@ final class RegistrationControllerTest extends DatabaseWebTestCase
         $this->submitRegistration($client, 'azubi@example.com', 'SicheresPasswort1!');
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('body', 'bereits registriert');
+        self::assertSelectorTextContains('body', 'already registered');
         self::assertEmailCount(0);
     }
 
@@ -151,9 +151,9 @@ final class RegistrationControllerTest extends DatabaseWebTestCase
 
     private function submitRegistration(KernelBrowser $client, string $email, string $password): void
     {
-        $crawler = $client->request('GET', '/registrieren');
+        $crawler = $client->request('GET', '/register');
 
-        $client->submit($crawler->selectButton('Registrieren')->form([
+        $client->submit($crawler->selectButton('Register')->form([
             'registration_form[email]' => $email,
             'registration_form[displayName]' => 'Alex Azubi',
             'registration_form[plainPassword][first]' => $password,
@@ -176,7 +176,7 @@ final class RegistrationControllerTest extends DatabaseWebTestCase
 
         $body = (string) $message->getTextBody();
 
-        if (1 !== preg_match('#https?://[^\s]+/email/bestaetigen[^\s]*#', $body, $matches)) {
+        if (1 !== preg_match('#https?://[^\s]+/email/verify[^\s]*#', $body, $matches)) {
             self::fail('No verification URL found in the e-mail body.');
         }
 

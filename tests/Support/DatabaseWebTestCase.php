@@ -53,7 +53,7 @@ abstract class DatabaseWebTestCase extends WebTestCase
     {
         $crawler = $client->request('GET', '/login');
 
-        $client->submit($crawler->selectButton('Anmelden')->form([
+        $client->submit($crawler->selectButton('Log in')->form([
             '_username' => $email,
             '_password' => $password,
         ]));
