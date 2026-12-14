@@ -1,8 +1,8 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LearningSide – Lernplattform für Azubis{% endblock %}
+{% block title %}{{ 'app.name'|trans }}{% endblock %}
 
 {% block body %}
-    <h1 class="text-3xl font-bold tracking-tight">LearningSide</h1>
-    <p class="mt-2 text-slate-700">Lernplattform für die Ausbildung zum Fachinformatiker für Anwendungsentwicklung.</p>
+    <h1 class="text-3xl font-bold tracking-tight">{{ 'home.title'|trans }}</h1>
+    <p class="mt-2 text-slate-700">{{ 'home.subtitle'|trans }}</p>
 {% endblock %}

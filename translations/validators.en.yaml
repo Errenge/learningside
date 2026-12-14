@@ -1,0 +1,21 @@
+registration:
+    email:
+        blank: 'Please enter your e-mail address.'
+        invalid: 'Please enter a valid e-mail address.'
+        too_long: 'The e-mail address is too long.'
+        duplicate: 'This e-mail address is already registered.'
+    display_name:
+        blank: 'Please enter a display name.'
+        too_short: 'The display name must be at least {{ limit }} characters long.'
+        too_long: 'The display name must not be longer than {{ limit }} characters.'
+    password:
+        blank: 'Please enter a password.'
+        policy: 'The password must be at least 10 characters long and contain upper and lower case letters and a special character.'
+        mismatch: 'The passwords do not match.'
+
+reset_password:
+    email:
+        blank: 'Please enter your e-mail address.'
+        invalid: 'Please enter a valid e-mail address.'
+    password:
+        mismatch: 'The passwords do not match.'

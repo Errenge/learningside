@@ -24,6 +24,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class RegistrationController extends AbstractController
 {
@@ -34,6 +35,7 @@ final class RegistrationController extends AbstractController
         private readonly UriSigner $uriSigner,
         private readonly MailerInterface $mailer,
         private readonly RateLimiterFactory $registrationLimiter,
+        private readonly TranslatorInterface $translator,
         #[Autowire('%app.mailer_from%')]
         private readonly string $mailerFrom,
         #[Autowire('%app.verification_link_lifetime%')]
@@ -41,7 +43,7 @@ final class RegistrationController extends AbstractController
     ) {
     }
 
-    #[Route('/registrieren', name: 'app_register', methods: ['GET', 'POST'])]
+    #[Route('/register', name: 'app_register', methods: ['GET', 'POST'])]
     public function register(Request $request): Response
     {
         if ($this->getUser() instanceof User) {
@@ -79,13 +81,13 @@ final class RegistrationController extends AbstractController
         ]);
     }
 
-    #[Route('/registrieren/email-pruefen', name: 'app_registration_check_email', methods: ['GET'])]
+    #[Route('/register/check-email', name: 'app_registration_check_email', methods: ['GET'])]
     public function checkEmail(): Response
     {
         return $this->render('registration/check_email.html.twig');
     }
 
-    #[Route('/email/bestaetigen', name: 'app_verify_email', methods: ['GET'])]
+    #[Route('/email/verify', name: 'app_verify_email', methods: ['GET'])]
     public function verifyEmail(Request $request, UserRepository $users): Response
     {
         try {
@@ -129,7 +131,7 @@ final class RegistrationController extends AbstractController
         $email = (new TemplatedEmail())
             ->from(new Address($this->mailerFrom, 'LearningSide'))
             ->to($user->getEmail())
-            ->subject('registration.email.subject')
+            ->subject($this->translator->trans('registration.email.subject'))
             ->htmlTemplate('email/verify_email.html.twig')
             ->textTemplate('email/verify_email.txt.twig')
             ->context([

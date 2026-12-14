@@ -1,11 +1,8 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}E-Mail bestätigen – LearningSide{% endblock %}
+{% block title %}{{ 'register.check.title'|trans }} – {{ 'app.name'|trans }}{% endblock %}
 
 {% block body %}
-    <h1 class="text-2xl font-bold tracking-tight">Fast geschafft</h1>
-    <p class="mt-4 text-slate-700">
-        Wir haben dir eine E-Mail mit einem Bestätigungslink geschickt. Bitte öffne den Link,
-        um dein Konto zu aktivieren.
-    </p>
+    <h1 class="text-2xl font-bold tracking-tight">{{ 'register.check.title'|trans }}</h1>
+    <p class="mt-4 text-slate-700">{{ 'register.check.text'|trans }}</p>
 {% endblock %}

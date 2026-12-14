@@ -1,0 +1,95 @@
+app:
+    name: LearningSide
+
+nav:
+    skip: 'Skip to content'
+    start: Start
+    login: 'Log in'
+    logout: 'Log out'
+    register: Register
+    language: Language
+
+home:
+    title: LearningSide
+    subtitle: 'Learning platform for IT specialist apprentices.'
+
+register:
+    title: 'Create account'
+    intro: 'We will send you an e-mail to confirm your address.'
+    submit: Register
+    check:
+        title: 'Almost done'
+        text: 'We sent you an e-mail with a confirmation link. Open it to activate your account.'
+
+verify:
+    error:
+        title: 'Confirmation failed'
+
+login:
+    title: 'Log in'
+    email: 'E-mail address'
+    password: Password
+    submit: 'Log in'
+    no_account: 'No account yet?'
+    register: 'Register now'
+    forgot: 'Forgot password?'
+
+reset:
+    request:
+        title: 'Forgot password'
+        intro: 'Enter your e-mail address and we will send you a link to set a new password.'
+        submit: 'Request link'
+        back: 'Back to login'
+    check:
+        title: 'E-mail on its way'
+        text: 'If an account with this address exists, we sent you a link to reset your password.'
+        lifetime: 'The link is valid for one hour.'
+    reset:
+        title: 'Set new password'
+        submit: 'Save password'
+
+registration:
+    form:
+        email_label: 'E-mail address'
+        name_label: 'Display name'
+        password_label: Password
+        password_repeat_label: 'Repeat password'
+        password_help: 'At least 10 characters, upper and lower case letters and a special character.'
+    flash:
+        verified: 'Your e-mail address has been confirmed.'
+        already_verified: 'Your e-mail address was already confirmed.'
+    verification:
+        expired: 'The confirmation link has expired.'
+        invalid: 'The confirmation link is invalid.'
+        user_not_found: 'No user account was found for this link.'
+    email:
+        subject: 'Please confirm your e-mail address'
+
+reset_password:
+    form:
+        email_label: 'E-mail address'
+        password_label: 'New password'
+        password_repeat_label: 'Repeat new password'
+        password_help: 'At least 10 characters, upper and lower case letters and a special character.'
+    flash:
+        changed: 'Your password has been changed. You can log in now.'
+    token:
+        expired: 'The link has expired. Please request a new one.'
+        invalid: 'The link is invalid. Please request a new one.'
+    email:
+        subject: 'Reset your password'
+
+email:
+    greeting: 'Hello %name%,'
+    signature: '— LearningSide'
+    verify:
+        heading: 'Welcome to LearningSide'
+        intro: 'Please confirm your e-mail address:'
+        button: 'Confirm e-mail address'
+        validity: 'The link is valid for %minutes% minutes. Did not register? Ignore this e-mail.'
+    reset:
+        heading: 'Reset password'
+        intro: 'You requested a new password for your LearningSide account.'
+        button: 'Set new password'
+        validity: 'The link is valid for %minutes% minutes and can be used once.'
+        ignore: 'Did not request it? Ignore this e-mail.'

@@ -1,9 +1,9 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Bestätigung fehlgeschlagen – LearningSide{% endblock %}
+{% block title %}{{ 'verify.error.title'|trans }} – {{ 'app.name'|trans }}{% endblock %}
 
 {% block body %}
-    <h1 class="text-2xl font-bold tracking-tight">Bestätigung nicht möglich</h1>
+    <h1 class="text-2xl font-bold tracking-tight">{{ 'verify.error.title'|trans }}</h1>
     <p class="mt-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900" role="alert">
         {{ reason|trans }}
     </p>

@@ -13,10 +13,11 @@
 
 | # | Inhalt | Status |
 |---|---|---|
-| 1 | User-Entity + Repository + Migration + Security-Provider | offen |
-| 2 | Registrierung + E-Mail-Verifizierung (signierter Link) | offen |
-| 3 | Login/Logout + Layout/Navigation + Throttling | offen |
-| 4 | Passwort-Reset | offen |
+| 1 | User-Entity + Repository + Migration + Security-Provider | freigegeben |
+| 2 | Registrierung + E-Mail-Verifizierung (signierter Link) | freigegeben |
+| 3 | Login/Logout + Layout/Navigation + Throttling | freigegeben |
+| 4 | Passwort-Reset | freigegeben |
+| 4b | i18n (EN/DE, Standard EN) + englische Routen | zur Freigabe |
 | 5 | Inhaltsmodell: Profession/Topic/Lesson + Migration | offen |
 | 6 | Markdown-Rendering + Lernseiten (`/lernen`) | offen |
 | 7 | YAML-Import + Publish-Command (Review dokumentiert) | offen |

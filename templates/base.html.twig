@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="{{ app.request.locale }}">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}LearningSide{% endblock %}</title>
+        <title>{% block title %}{{ 'app.name'|trans }}{% endblock %}</title>
         {% block stylesheets %}
             <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
         {% endblock %}
@@ -15,24 +15,32 @@
         <a
             href="#main"
             class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:shadow"
-        >Zum Inhalt springen</a>
+        >{{ 'nav.skip'|trans }}</a>
 
         <header class="border-b border-slate-200 bg-white">
-            <nav class="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-3" aria-label="Hauptnavigation">
-                <a href="{{ path('app_home') }}" class="text-lg font-bold tracking-tight">LearningSide</a>
+            <nav class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3" aria-label="{{ 'nav.language'|trans }}">
+                <a href="{{ path('app_home') }}" class="text-lg font-bold tracking-tight">{{ 'app.name'|trans }}</a>
 
-                <div class="flex items-center gap-3 text-sm sm:gap-5">
+                <div class="flex flex-wrap items-center gap-3 text-sm sm:gap-5">
                     {% if app.user %}
                         <span class="hidden text-slate-600 sm:inline">{{ app.user.displayName }}</span>
-                        <a class="hover:underline" href="{{ path('app_home') }}">Start</a>
-                        <a class="hover:underline" href="{{ path('app_logout') }}">Abmelden</a>
+                        <a class="hover:underline" href="{{ path('app_home') }}">{{ 'nav.start'|trans }}</a>
+                        <a class="hover:underline" href="{{ path('app_logout') }}">{{ 'nav.logout'|trans }}</a>
                     {% else %}
-                        <a class="hover:underline" href="{{ path('app_login') }}">Anmelden</a>
+                        <a class="hover:underline" href="{{ path('app_login') }}">{{ 'nav.login'|trans }}</a>
                         <a
                             class="rounded-md bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-700"
                             href="{{ path('app_register') }}"
-                        >Registrieren</a>
+                        >{{ 'nav.register'|trans }}</a>
                     {% endif %}
+
+                    <span class="flex items-center gap-1 text-xs text-slate-500" aria-label="{{ 'nav.language'|trans }}">
+                        <a href="{{ path('app_locale', {locale: 'de'}) }}" hreflang="de" lang="de"
+                           class="{{ app.request.locale == 'de' ? 'font-semibold text-slate-900 underline' : 'hover:underline' }}">DE</a>
+                        <span aria-hidden="true">/</span>
+                        <a href="{{ path('app_locale', {locale: 'en'}) }}" hreflang="en" lang="en"
+                           class="{{ app.request.locale == 'en' ? 'font-semibold text-slate-900 underline' : 'hover:underline' }}">EN</a>
+                    </span>
                 </div>
             </nav>
         </header>
