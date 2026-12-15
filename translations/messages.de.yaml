@@ -93,3 +93,19 @@ email:
         button: 'Neues Passwort setzen'
         validity: 'Der Link ist %minutes% Minuten gültig und kann nur einmal verwendet werden.'
         ignore: 'Du hast nichts angefordert? Dann ignoriere diese E-Mail.'
+
+content:
+    status:
+        draft: Entwurf
+        submitted: Eingereicht
+        published: Veröffentlicht
+        rejected: Abgelehnt
+        flagged: Gemeldet
+        in_review: 'In Prüfung'
+        archived: Archiviert
+    source:
+        ai: 'KI-entworfen'
+        human: 'Menschlich erstellt'
+    area:
+        school: Schule
+        company: Betrieb
