@@ -4,6 +4,7 @@ app:
 nav:
     skip: 'Skip to content'
     start: Start
+    learn: Learn
     login: 'Log in'
     logout: 'Log out'
     register: Register
@@ -109,3 +110,18 @@ content:
     area:
         school: School
         company: Company
+
+learn:
+    title: Learn
+    intro: 'Choose your profession to get to the learning fields and lessons.'
+    breadcrumb: Breadcrumbs
+    empty: 'No content yet. Content is imported via app:content:import and published after review.'
+    profession:
+        empty: 'No topics have been added for this profession yet.'
+    topic:
+        empty: 'No lessons have been published in this topic yet.'
+        back: '← Back to %topic%'
+    lesson:
+        ai_badge: 'AI-generated'
+        not_published: 'Not published: %status%'
+        reviewed_by: 'Reviewed by %name% on %date%'

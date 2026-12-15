@@ -4,6 +4,7 @@ app:
 nav:
     skip: 'Zum Inhalt springen'
     start: Start
+    learn: Lernen
     login: Anmelden
     logout: Abmelden
     register: Registrieren
@@ -109,3 +110,18 @@ content:
     area:
         school: Schule
         company: Betrieb
+
+learn:
+    title: Lernen
+    intro: 'Wähle deinen Beruf, um zu den Lernfeldern und Lektionen zu gelangen.'
+    breadcrumb: Brotkrümelnavigation
+    empty: 'Es sind noch keine Inhalte vorhanden. Inhalte werden über app:content:import importiert und nach dem Review veröffentlicht.'
+    profession:
+        empty: 'Für diesen Beruf sind noch keine Themen hinterlegt.'
+    topic:
+        empty: 'In diesem Themenblock sind noch keine Lektionen veröffentlicht.'
+        back: '← Zurück zu %topic%'
+    lesson:
+        ai_badge: 'KI-entworfen'
+        not_published: 'Nicht veröffentlicht: %status%'
+        reviewed_by: 'Geprüft von %name% am %date%'

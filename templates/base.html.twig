@@ -22,6 +22,7 @@
                 <a href="{{ path('app_home') }}" class="text-lg font-bold tracking-tight">{{ 'app.name'|trans }}</a>
 
                 <div class="flex flex-wrap items-center gap-3 text-sm sm:gap-5">
+                    <a class="hover:underline" href="{{ path('app_learn') }}">{{ 'nav.learn'|trans }}</a>
                     {% if app.user %}
                         <span class="hidden text-slate-600 sm:inline">{{ app.user.displayName }}</span>
                         <a class="hover:underline" href="{{ path('app_home') }}">{{ 'nav.start'|trans }}</a>
