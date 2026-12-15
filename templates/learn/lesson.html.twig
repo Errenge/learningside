@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ lesson.title }} – {{ 'app.name'|trans }}{% endblock %}
+
+{% block body %}
+    <nav class="text-sm text-slate-500" aria-label="{{ 'learn.breadcrumb'|trans }}">
+        <a class="underline" href="{{ path('app_learn') }}">{{ 'learn.title'|trans }}</a>
+        <span aria-hidden="true"> / </span>
+        <a class="underline" href="{{ path('app_learn_profession', {professionSlug: profession.slug}) }}">{{ profession.name }}</a>
+        <span aria-hidden="true"> / </span>
+        <a class="underline" href="{{ path('app_learn_topic', {professionSlug: profession.slug, topicSlug: topic.slug}) }}">{{ topic.title }}</a>
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page">{{ lesson.title }}</span>
+    </nav>
+
+    <article class="mt-4">
+        <h1 class="text-2xl font-bold tracking-tight">{{ lesson.title }}</h1>
+
+        <p class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            {% if lesson.source.value == 'ai' %}
+                <span class="rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">{{ 'learn.lesson.ai_badge'|trans }}</span>
+            {% endif %}
+            {% if lesson.status.value != 'published' %}
+                <span class="rounded bg-red-100 px-2 py-0.5 font-semibold text-red-900">
+                    {{ 'learn.lesson.not_published'|trans({'%status%': lesson.status.labelKey|trans}) }}
+                </span>
+            {% endif %}
+            {% if lesson.reviewedBy and lesson.reviewedAt %}
+                <span class="text-slate-500">
+                    {{ 'learn.lesson.reviewed_by'|trans({'%name%': lesson.reviewedBy.displayName, '%date%': lesson.reviewedAt|date('d.m.Y')}) }}
+                </span>
+            {% endif %}
+        </p>
+
+        <div class="lesson-content mt-6">
+            {{ lesson.bodyMarkdown|markdown }}
+        </div>
+    </article>
+
+    <p class="mt-10 text-sm">
+        <a class="underline" href="{{ path('app_learn_topic', {professionSlug: profession.slug, topicSlug: topic.slug}) }}">
+            {{ 'learn.topic.back'|trans({'%topic%': topic.title}) }}
+        </a>
+    </p>
+{% endblock %}
