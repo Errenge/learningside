@@ -93,3 +93,19 @@ email:
         button: 'Set new password'
         validity: 'The link is valid for %minutes% minutes and can be used once.'
         ignore: 'Did not request it? Ignore this e-mail.'
+
+content:
+    status:
+        draft: Draft
+        submitted: Submitted
+        published: Published
+        rejected: Rejected
+        flagged: Flagged
+        in_review: 'In review'
+        archived: Archived
+    source:
+        ai: 'AI-generated'
+        human: 'Human-authored'
+    area:
+        school: School
+        company: Company
