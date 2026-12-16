@@ -26,6 +26,20 @@ final class TopicRepository extends ServiceEntityRepository
     }
 
     /**
+     * Finds a topic by slug - the slug must be unique.
+     */
+    public function findOneBySlug(string $slug): ?Topic
+    {
+        $topics = $this->findBy(['slug' => $slug], ['sortOrder' => 'ASC'], 2);
+
+        if (\count($topics) > 1) {
+            throw new \RuntimeException(\sprintf('Topic slug "%s" is not unique. Please pass a unique topic slug.', $slug));
+        }
+
+        return $topics[0] ?? null;
+    }
+
+    /**
      * @return list<Topic>
      */
     public function findForProfessionByArea(Profession $profession, TopicArea $area): array
