@@ -13,20 +13,20 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–9 abgeschlossen (2026-12-17).** Der Anwendungscode wurde
+**Rebuild – Blöcke 1–10 abgeschlossen (2026-12-17).** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
 Inhaltsmodell mit Markdown-Lernseiten unter `/learn`, YAML-Import +
-Review-Veröffentlichung, Daily Fact (`/facts`), Dark Mode, Demo-Konten +
-Quick-Login (nur dev/test).
-`composer check` grün (140 Tests / 974 Assertions).
+Review-Veröffentlichung, Daily Fact (`/facts`), Admin-/Workflow-UI (`/admin`),
+Dark Mode, Demo-Konten + Quick-Login (nur dev/test).
+`composer check` grün (182 Tests / 1591 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Offen:** Block 10 (Admin-/Workflow-UI).
+**Offen:** Aufgaben-Editor (sobald das Übungsmodell existiert) und Phase 1f (Rechtliches/Live-Bereitschaft).
 
 ## Stack
 
@@ -109,6 +109,7 @@ Fakten: `content/facts.yaml`). KI-Entwürfe werden **nie** ungeprüft veröffent
 ### Seiten & Sprachen
 
 - `/learn` – Lerninhalte, `/facts` – Faktenliste, Startseite mit „Fakt des Tages"
+- `/admin` – Admin-/Workflow-UI für `ROLE_MODERATOR`/`ROLE_ADMIN`
 - `/register`, `/login`, `/forgot-password`, `/reset-password/{token}`
 - Oberfläche auf **Englisch** (Standard) und **Deutsch** umschaltbar; die
   Browser-Sprache wird beim ersten Besuch erkannt (`Accept-Language`).
@@ -142,9 +143,18 @@ wechseln. Die Auswahl wird im Browser gespeichert (`localStorage`), ohne
 gespeicherte Auswahl gilt die Systemeinstellung (`prefers-color-scheme`).
 Der Initialzustand wird per Inline-Script im `<head>` vor dem ersten Paint gesetzt.
 
-### Geplant (Block 10)
+### Admin-/Workflow-UI (Block 10)
 
-- **Block 10:** Admin-/Workflow-UI (Inhalte pflegen, Reviews freigeben).
+Unter `/admin` (nur `ROLE_MODERATOR`/`ROLE_ADMIN`, serverseitig über
+`access_control` und `#[IsGranted]` geschützt) lassen sich Berufe, Themen,
+Lektionen und Daily Facts anlegen und bearbeiten. Neue Inhalte starten als
+Entwurf und werden über den Workflow eingereicht, veröffentlicht oder mit
+Pflicht-Begründung abgelehnt (`reviewNote`); Änderungen an veröffentlichten
+Inhalten führen automatisch zurück in den Review. Die CLI-Befehle
+(`app:content:publish`, `app:facts:publish`) nutzen denselben
+`ContentWorkflow`-Service. Abgelehnte Inhalte sind im MVP ein Endstatus
+(Überarbeitung + erneute Einreichung ist ein möglicher Ausbau). Ein
+Aufgaben-Editor folgt, sobald das Übungsmodell im Rebuild vorhanden ist.
 
 Details und Begründungen: [docs/03-architektur.md](docs/03-architektur.md).
 
