@@ -9,7 +9,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class PasswordPolicyInput
 {
-    #[Assert\NotBlank(message: 'Bitte gib ein Passwort ein.')]
+    #[Assert\NotBlank(message: 'common.password.blank')]
     #[StrongPassword]
     public string $plainPassword = '';
 }

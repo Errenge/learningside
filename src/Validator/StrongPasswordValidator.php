@@ -19,7 +19,7 @@ final class StrongPasswordValidator extends ConstraintValidator
             throw new UnexpectedTypeException($constraint, StrongPassword::class);
         }
 
-        // Leere Werte prüft NotBlank.
+        // Empty values are handled by the NotBlank constraint.
         if (null === $value || '' === $value) {
             return;
         }
