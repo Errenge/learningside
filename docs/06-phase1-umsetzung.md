@@ -1,6 +1,12 @@
 # 06 – Phase 1: Umsetzungskonzept (MVP)
 
-> Status: **Vorschlag zur Freigabe** (2026-11-20). Verbindliche Grundlagen:
+> **Hinweis (2026-12-17):** Der ursprüngliche Phase-1-Code wurde archiviert
+> (Branch `archive/phase-1`). Der aktuelle Stand wird blockweise neu aufgebaut
+> und in [`docs/08-rebuild-plan.md`](08-rebuild-plan.md) geführt. Dieses Dokument
+> bleibt als Umsetzungskonzept/Referenz erhalten; einzelne Angaben (Testzahlen,
+> Kommando-Namen) können vom aktuellen Stand abweichen.
+>
+> Ursprünglicher Status: **Vorschlag zur Freigabe** (2026-11-20). Verbindliche Grundlagen:
 > `01-projektplan.md` (Scope), `02-regeln.md` (Regeln), `04-datenmodell.md`
 > (Entities/Workflow). Dieses Konzept konkretisiert die Umsetzung – Scope
 > bleibt strikt Phase 1, nichts wird vorgebaut (Regel A1/Scope-Disziplin).

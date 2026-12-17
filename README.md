@@ -13,15 +13,20 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Phase 1 – 1b (Inhalte lesen) abgeschlossen (2026-11-20).** Registrierung,
-Login, E-Mail-Verifizierung, Passwort-Reset und Rollen laufen; unter `/lernen`
-stehen die ersten LF5-Lektionen (Markdown, Raw-HTML escaped) bereit.
-99 Tests grün.
+**Rebuild – Blöcke 1–8 abgeschlossen (2026-12-17).** Der Anwendungscode wurde
+blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
+(Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
+Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
+Inhaltsmodell mit Markdown-Lernseiten unter `/learn`, YAML-Import +
+Review-Veröffentlichung, Daily Fact (`/facts`).
+`composer check` grün (125 Tests / 840 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
-Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md).
-Nächster Schritt: **1c – MC-Übungen mit Auswertung und Erklärung**.
+Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
+der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
+**Offen:** Block 9 (Dark Mode, Demo-Seed, Quick-Login dev/test) und Block 10
+(Admin-/Workflow-UI).
 
 ## Stack
 
@@ -79,51 +84,36 @@ docker compose exec -T php composer check
 ### Inhalte importieren und prüfen
 
 ```powershell
-# YAML-Inhalte aus content/ importieren (neue Lektionen: Status "eingereicht")
+# Lektionen aus content/ importieren (neue Lektionen: Status "eingereicht")
 docker compose exec php php bin/console app:content:import content/
 
-# Nach fachlicher Prüfung veröffentlichen (Reviewer wird dokumentiert)
-docker compose exec php php bin/console app:content:publish lf-05 einstieg-oop --reviewer=admin@learningside.local
+# Nach fachlicher Prüfung veröffentlichen (Reviewer wird dokumentiert; ROLE_ADMIN/MODERATOR)
+docker compose exec php php bin/console app:content:publish lf-05 einstieg-oop --reviewer=deine@adresse.de
+
+# Daily Facts importieren / veröffentlichen
+docker compose exec php php bin/console app:facts:import content/facts.yaml
+docker compose exec php php bin/console app:facts:publish php-1995 --reviewer=deine@adresse.de
 ```
 
-Inhalte liegen als YAML unter `content/<beruf>/<bereich>/` (Schema siehe
-`docs/04-datenmodell.md`). KI-Entwürfe werden **nie** ungeprüft veröffentlicht
-(Regel E28); jede Änderung an einer veröffentlichten Lektion führt zurück in
-den Review.
+Inhalte liegen als YAML unter `content/` (Lektionen: `content/<beruf>/<bereich>/`,
+Fakten: `content/facts.yaml`). KI-Entwürfe werden **nie** ungeprüft veröffentlicht
+(Regel E28); jede Änderung an veröffentlichten Inhalten führt zurück in den Review.
 
-### Erster Admin-Account
+### Seiten & Sprachen
 
-```powershell
-docker compose exec php php bin/console app:user:create deine@adresse.de --admin
-```
+- `/learn` – Lerninhalte, `/facts` – Faktenliste, Startseite mit „Fakt des Tages"
+- `/register`, `/login`, `/forgot-password`, `/reset-password/{token}`
+- Oberfläche auf **Englisch** (Standard) und **Deutsch** umschaltbar; die
+  Browser-Sprache wird beim ersten Besuch erkannt (`Accept-Language`).
 
-Passwort wird verdeckt abgefragt und gegen die Policy geprüft
-(mind. 10 Zeichen, Groß-/Kleinbuchstaben, Sonderzeichen). Weitere Rollen:
-`app:user:promote <email> ROLE_MODERATOR` (bzw. `--remove`).
+### Geplant (Block 9 / 10)
 
-### Demo-Konten mit Testdaten (nur dev/test)
-
-```powershell
-docker compose exec php php bin/console app:demo:seed
-```
-
-| E-Mail | Passwort | Rolle |
-|---|---|---|
-| `admin@learningside.local` | `Admin!Test2026` | `ROLE_ADMIN` |
-| `azubi@learningside.local` | `Azubi!Test2026` | `ROLE_USER` |
-
-Idempotent (bestehende Konten bleiben unverändert). Der Befehl verweigert
-sich außerhalb von `dev`/`test` – Demo-Zugangsdaten dürfen nie produktiv sein.
-
-**Schnell-Anmeldung:** Auf der Login-Seite gibt es in `dev`/`test` zusätzlich
-zwei Buttons („Admin (Demo)", „Azubi (Demo)"), die dich ohne Passwort direkt
-anmelden. Auch diese Funktion ist außerhalb von `dev`/`test` nicht erreichbar.
-
-### Dark Mode
-
-Über den Button rechts in der Navigation lässt sich zwischen **hell und dunkel**
-wechseln. Die Auswahl wird im Browser gespeichert (`localStorage`), ohne
-gespeicherte Auswahl gilt die Systemeinstellung (`prefers-color-scheme`).
+- **Block 9:** Dark Mode, Demo-Konten (`app:demo:seed`, nur dev/test),
+  Quick-Login auf der Login-Seite (nur dev/test), ggf. Admin-/User-Commands.
+- **Block 10:** Admin-/Workflow-UI (Inhalte pflegen, Reviews freigeben).
+- Bis dahin gibt es noch keine Admin- oder Demo-Commands; ein Reviewer-Konto
+  für `app:content:publish`/`app:facts:publish` muss vorerst manuell in der DB
+  angelegt werden (Rollen `ROLE_ADMIN` bzw. `ROLE_MODERATOR`).
 
 Details und Begründungen: [docs/03-architektur.md](docs/03-architektur.md).
 
@@ -136,5 +126,7 @@ Details und Begründungen: [docs/03-architektur.md](docs/03-architektur.md).
 | [docs/03-architektur.md](docs/03-architektur.md) | Stack, Docker-Umgebung, Projektstruktur, Sicherheitsarchitektur |
 | [docs/04-datenmodell.md](docs/04-datenmodell.md) | Entities, Content-Workflow, Voting-/Moderationsregeln, Klassen & Uploads |
 | [docs/05-inhalte.md](docs/05-inhalte.md) | Inhaltliches Konzept: Lernfelder, Betriebs-Blöcke, AP-Vorbereitung, Priorisierung |
-| [docs/06-phase1-umsetzung.md](docs/06-phase1-umsetzung.md) | Phase-1-Umsetzungskonzept: Increments 1a–1f, Tests, Abnahme |
+| [docs/06-phase1-umsetzung.md](docs/06-phase1-umsetzung.md) | Phase-1-Umsetzungskonzept: Increments 1a–1f, Tests, Abnahme (historisch) |
+| [docs/07-daily-facts.md](docs/07-daily-facts.md) | Daily Fact: Konzept & Umsetzung |
+| [docs/08-rebuild-plan.md](docs/08-rebuild-plan.md) | Rebuild-Plan: Blöcke, Arbeitsweise, Status |
 | [AGENTS.md](AGENTS.md) | Verbindliche Regeln für KI-Sessions in diesem Repo |
