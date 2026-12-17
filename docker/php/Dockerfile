@@ -15,4 +15,7 @@ RUN apk add --no-cache \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+# Local dev speed: opcache validates file timestamps only every 60 seconds.
+COPY opcache.ini /usr/local/etc/php/conf.d/zz-opcache.ini
+
 WORKDIR /app
