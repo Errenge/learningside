@@ -14,7 +14,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * One-click login for demo accounts - only available in dev/test.
@@ -24,7 +23,6 @@ final class DevLoginController extends AbstractController
     public function __construct(
         private readonly Security $security,
         private readonly UserRepository $users,
-        private readonly TranslatorInterface $translator,
         #[Autowire('%kernel.environment%')]
         private readonly string $environment,
     ) {
@@ -56,7 +54,7 @@ final class DevLoginController extends AbstractController
         }
 
         $this->security->login($user, 'form_login', 'main');
-        $this->addFlash('success', $this->translator->trans('dev.quick_login.success', ['%name%' => $user->getDisplayName()]));
+        $this->addFlash('success', 'dev.quick_login.success');
 
         return $this->redirectToRoute('app_home');
     }

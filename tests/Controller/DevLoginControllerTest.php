@@ -15,7 +15,6 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class DevLoginControllerTest extends DatabaseWebTestCase
 {
@@ -53,7 +52,6 @@ final class DevLoginControllerTest extends DatabaseWebTestCase
         $controller = new DevLoginController(
             $this->service(Security::class),
             $this->service(UserRepository::class),
-            $this->service(TranslatorInterface::class),
             'prod',
         );
 
