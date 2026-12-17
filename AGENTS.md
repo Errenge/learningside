@@ -28,7 +28,8 @@ Tailwind CSS**. Inhalte/Doku/UI auf Deutsch, Code/Commits auf Englisch.
    `AGENTS.md` + Doku und prüft die offenen Änderungen (`git status`/`git diff`)
    auf Korrektheit, Sicherheit, Tests und Regelverstöße. Befunde werden behoben
    und erneut geprüft. **Erst wenn der Reviewer zufrieden ist**, wird der Block
-   Gerde zur Freigabe vorgelegt.
+   Gerde zur Freigabe vorgelegt. **Das gilt für jede Änderung** – auch für
+   kleine Fixes/Anpassungen, die Gerde direkt anmerkt.
 7. **Nach der Freigabe:** Branch anlegen, committen (englische Message), pushen,
    Pull Request erstellen (`gh pr create`) und mergen – `main` bleibt grün.
 8. **Inhalts-Prüfung durch zwei Agenten:** Selbst erstellte oder recherchierte
@@ -104,7 +105,7 @@ Blöcken 1–9 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   Azubi!Test2026); Quick-Login-Buttons auf der Login-Seite (`POST /dev/quick-login`).
   Beide Funktionen sind außerhalb von `dev`/`test` gesperrt.
 - **Noch offen:** Block 10 (Admin-/Workflow-UI).
-- **Tests/CI:** `composer check` grün (140 Tests, 967 Assertions); GitHub-Repo
+- **Tests/CI:** `composer check` grün (140 Tests, 969 Assertions); GitHub-Repo
   privat (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 **Befehls-Konvention:** PHP/Composer/Symfony immer im Container –
