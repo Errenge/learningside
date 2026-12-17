@@ -9,6 +9,7 @@ use App\Entity\Topic;
 use App\Enum\TopicArea;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * @extends ServiceEntityRepository<Topic>
@@ -37,6 +38,34 @@ final class TopicRepository extends ServiceEntityRepository
         }
 
         return $topics[0] ?? null;
+    }
+
+    public function findOneById(string $id): ?Topic
+    {
+        try {
+            $uuid = Uuid::fromString($id);
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+
+        return $this->find($uuid);
+    }
+
+    /**
+     * @return list<Topic>
+     */
+    public function findAllForAdmin(): array
+    {
+        $builder = $this->createQueryBuilder('t')
+            ->join('t.profession', 'p')
+            ->orderBy('p.name', 'ASC')
+            ->addOrderBy('t.sortOrder', 'ASC')
+            ->addOrderBy('t.title', 'ASC');
+
+        /** @var list<Topic> $result */
+        $result = $builder->getQuery()->getResult();
+
+        return $result;
     }
 
     /**

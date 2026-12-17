@@ -23,3 +23,39 @@ reset_password:
 common:
     password:
         blank: 'Please enter a password.'
+
+admin:
+    reject:
+        reason_blank: 'Please enter a rejection reason.'
+        reason_too_long: 'The rejection reason must not exceed {{ limit }} characters.'
+    profession:
+        slug_blank: 'Please enter a slug.'
+        slug_invalid: 'The slug must contain only lowercase letters, digits and hyphens (max. 100 characters).'
+        name_blank: 'Please enter a name.'
+        name_too_long: 'The name must not exceed {{ limit }} characters.'
+        description_too_long: 'The description must not exceed {{ limit }} characters.'
+    topic:
+        profession_required: 'Please choose a profession.'
+        slug_blank: 'Please enter a slug.'
+        slug_invalid: 'The slug must contain only lowercase letters, digits and hyphens (max. 100 characters).'
+        title_blank: 'Please enter a title.'
+        title_too_long: 'The title must not exceed {{ limit }} characters.'
+        description_too_long: 'The description must not exceed {{ limit }} characters.'
+        lf_number_invalid: 'The learning field number must be between 1 and 99.'
+        sort_order_invalid: 'The sort order must be zero or positive.'
+    lesson:
+        topic_required: 'Please choose a topic.'
+        slug_blank: 'Please enter a slug.'
+        slug_invalid: 'The slug must contain only lowercase letters, digits and hyphens (max. 120 characters).'
+        title_blank: 'Please enter a title.'
+        title_too_long: 'The title must not exceed {{ limit }} characters.'
+        body_blank: 'Please enter the lesson content.'
+        sort_order_invalid: 'The sort order must be zero or positive.'
+    fact:
+        key_blank: 'Please enter a key.'
+        key_invalid: 'The key must contain 3-80 lowercase letters, digits or hyphens and start with a letter or digit.'
+        text_blank: 'Please enter the fact text.'
+        text_too_long: 'The fact text must not exceed {{ limit }} characters.'
+        source_blank: 'Please enter a source.'
+        source_too_long: 'The source must not exceed {{ limit }} characters.'
+        source_url_invalid: 'The source URL must be a valid http(s) URL (max. 255 characters).'
