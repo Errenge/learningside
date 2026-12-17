@@ -49,8 +49,7 @@
     <p class="mt-6 text-sm">{{ 'login.no_account'|trans }} <a class="underline" href="{{ path('app_register') }}">{{ 'login.register'|trans }}</a></p>
     <p class="mt-2 text-sm"><a class="underline" href="{{ path('app_forgot_password_request') }}">{{ 'login.forgot'|trans }}</a></p>
 
-    {% if app.environment in ['dev', 'test'] %}
-        {% set demoAccounts = constant('App\\Dev\\DemoAccounts::ACCOUNTS') %}
+    {% if demoAccounts is not empty %}
         <div class="mt-8 rounded-md border border-dashed border-slate-300 p-4 dark:border-slate-700">
             <h2 class="text-sm font-semibold">{{ 'dev.quick_login.title'|trans }} <span class="font-normal text-slate-500 dark:text-slate-400">({{ 'dev.quick_login.environment'|trans }})</span></h2>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ 'dev.quick_login.hint'|trans }}</p>
