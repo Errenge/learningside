@@ -4,6 +4,26 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}{{ 'app.name'|trans }}{% endblock %}</title>
+        {# Applies the theme before the first paint (no flash of light theme).
+           Note for phase 1f: this inline script needs a CSP nonce/hash. #}
+        <script>
+            (function () {
+                var stored = null;
+                try {
+                    stored = window.localStorage.getItem('theme');
+                } catch (error) {
+                    // No localStorage access (e.g. private mode) - use the system setting.
+                }
+
+                var prefersDark = window.matchMedia
+                    ? window.matchMedia('(prefers-color-scheme: dark)').matches
+                    : false;
+                var isDark = stored === 'dark' || (stored !== 'light' && prefersDark);
+
+                document.documentElement.classList.toggle('dark', isDark);
+                document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+            })();
+        </script>
         {% block stylesheets %}
             <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
         {% endblock %}
@@ -11,47 +31,67 @@
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+    <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
         <a
             href="#main"
-            class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:shadow"
+            class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:shadow dark:focus:bg-slate-900"
         >{{ 'nav.skip'|trans }}</a>
 
-        <header class="border-b border-slate-200 bg-white">
+        <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
             <nav class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3" aria-label="{{ 'nav.main'|trans }}">
                 <a href="{{ path('app_home') }}" class="text-lg font-bold tracking-tight">{{ 'app.name'|trans }}</a>
 
                 <div class="flex flex-wrap items-center gap-3 text-sm sm:gap-5">
-                    <a class="hover:underline" href="{{ path('app_learn') }}">{{ 'nav.learn'|trans }}</a>
+                    <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_learn') }}">{{ 'nav.learn'|trans }}</a>
                     {% if app.user %}
-                        <span class="hidden text-slate-600 sm:inline">{{ app.user.displayName }}</span>
-                        <a class="hover:underline" href="{{ path('app_home') }}">{{ 'nav.start'|trans }}</a>
+                        <span class="hidden text-slate-600 dark:text-slate-300 sm:inline">{{ app.user.displayName }}</span>
+                        <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_home') }}">{{ 'nav.start'|trans }}</a>
                         <form method="post" action="{{ path('app_logout') }}" class="inline">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
-                            <button type="submit" class="hover:underline">{{ 'nav.logout'|trans }}</button>
+                            <button type="submit" class="text-slate-700 hover:underline dark:text-slate-300">{{ 'nav.logout'|trans }}</button>
                         </form>
                     {% else %}
-                        <a class="hover:underline" href="{{ path('app_login') }}">{{ 'nav.login'|trans }}</a>
+                        <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_login') }}">{{ 'nav.login'|trans }}</a>
                         <a
-                            class="rounded-md bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-700"
+                            class="rounded-md bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
                             href="{{ path('app_register') }}"
                         >{{ 'nav.register'|trans }}</a>
                     {% endif %}
 
-                    <span class="flex items-center gap-1 text-xs text-slate-500" aria-label="{{ 'nav.language'|trans }}">
+                    <span class="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400" aria-label="{{ 'nav.language'|trans }}">
                         <a href="{{ path('app_locale', {locale: 'de'}) }}" hreflang="de" lang="de"
-                           class="{{ app.request.locale == 'de' ? 'font-semibold text-slate-900 underline' : 'hover:underline' }}">DE</a>
+                           class="{{ app.request.locale == 'de' ? 'font-semibold text-slate-900 underline dark:text-slate-100' : 'hover:underline' }}">DE</a>
                         <span aria-hidden="true">/</span>
                         <a href="{{ path('app_locale', {locale: 'en'}) }}" hreflang="en" lang="en"
-                           class="{{ app.request.locale == 'en' ? 'font-semibold text-slate-900 underline' : 'hover:underline' }}">EN</a>
+                           class="{{ app.request.locale == 'en' ? 'font-semibold text-slate-900 underline dark:text-slate-100' : 'hover:underline' }}">EN</a>
                     </span>
+
+                    <button
+                        type="button"
+                        class="rounded-md border border-slate-300 p-2 text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                        data-controller="theme"
+                        data-theme-storage-key-value="theme"
+                        data-action="click->theme#toggle"
+                        data-label-to-dark="{{ 'theme.switch_to_dark'|trans }}"
+                        data-label-to-light="{{ 'theme.switch_to_light'|trans }}"
+                        aria-label="{{ 'theme.switch_to_dark'|trans }}"
+                        title="{{ 'theme.switch_to_dark'|trans }}"
+                    >
+                        <svg data-theme-icon="light" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                        </svg>
+                        <svg data-theme-icon="dark" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
                 </div>
             </nav>
         </header>
 
         {% if app.user and not app.user.emailVerified %}
-            <div class="border-b border-amber-200 bg-amber-50">
-                <div class="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 px-4 py-2 text-sm text-amber-900">
+            <div class="border-b border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950">
+                <div class="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 px-4 py-2 text-sm text-amber-900 dark:text-amber-100">
                     <span>{{ 'registration.resend.text'|trans }}</span>
                     <form method="post" action="{{ path('app_resend_verification_email') }}" class="inline">
                         <input type="hidden" name="_token" value="{{ csrf_token('resend_verification') }}">
@@ -63,10 +103,10 @@
 
         {% for type, messages in app.flashes %}
             {% set tone = {
-                success: 'border-emerald-300 bg-emerald-50 text-emerald-900',
-                error: 'border-red-300 bg-red-50 text-red-900',
-                info: 'border-sky-300 bg-sky-50 text-sky-900',
-            }[type]|default('border-slate-300 bg-white text-slate-900') %}
+                success: 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100',
+                error: 'border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100',
+                info: 'border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-100',
+            }[type]|default('border-slate-300 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100') %}
             <div class="mx-auto mt-4 w-full max-w-3xl space-y-2 px-4">
                 {% for message in messages %}
                     <div class="rounded-md border px-4 py-3 text-sm {{ tone }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ message|trans }}</div>

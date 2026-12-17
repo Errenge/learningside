@@ -140,3 +140,15 @@ facts:
     title: Facts
     intro: 'Short facts about the profession – one new fact every day.'
     empty: 'No facts yet.'
+
+theme:
+    switch_to_dark: 'Switch to dark mode'
+    switch_to_light: 'Switch to light mode'
+
+dev:
+    quick_login:
+        title: 'Quick login'
+        environment: 'dev/test only'
+        hint: 'Signs you in as a demo account without a password.'
+        missing: 'Demo account not available.'
+        success: 'Signed in as %name%.'
