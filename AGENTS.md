@@ -105,7 +105,7 @@ Blöcken 1–9 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   Azubi!Test2026); Quick-Login-Buttons auf der Login-Seite (`POST /dev/quick-login`).
   Beide Funktionen sind außerhalb von `dev`/`test` gesperrt.
 - **Noch offen:** Block 10 (Admin-/Workflow-UI).
-- **Tests/CI:** `composer check` grün (140 Tests, 969 Assertions); GitHub-Repo
+- **Tests/CI:** `composer check` grün (140 Tests, 974 Assertions); GitHub-Repo
   privat (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 **Befehls-Konvention:** PHP/Composer/Symfony immer im Container –
