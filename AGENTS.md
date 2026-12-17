@@ -23,6 +23,20 @@ Tailwind CSS**. Inhalte/Doku/UI auf Deutsch, Code/Commits auf Englisch.
 5. **Code-Sprache:** Alles im Code ist Englisch – Bezeichner, Kommentare,
    Strings (Validierung, Flash, Exceptions), Tests. Deutsche UI-Texte stehen
    ausschließlich in `translations/*.de.yaml` und werden über Keys geladen.
+6. **Review-Agent vor jeder Freigabe:** Ist ein Code-Block fertig, startet die
+   Haupt-Session einen **frischen Review-Agenten mit leerem Kontext**. Er liest
+   `AGENTS.md` + Doku und prüft die offenen Änderungen (`git status`/`git diff`)
+   auf Korrektheit, Sicherheit, Tests und Regelverstöße. Befunde werden behoben
+   und erneut geprüft. **Erst wenn der Reviewer zufrieden ist**, wird der Block
+   Gerde zur Freigabe vorgelegt.
+7. **Nach der Freigabe:** Branch anlegen, committen (englische Message), pushen,
+   Pull Request erstellen (`gh pr create`) und mergen – `main` bleibt grün.
+8. **Inhalts-Prüfung durch zwei Agenten:** Selbst erstellte oder recherchierte
+   Inhalte (Lernstoff, Fakten, Fragen …) werden vor der Vorlage von **zwei
+   unabhängigen Agenten mit frischem Kontext** auf fachliche Richtigkeit und
+   Quellen geprüft. Erst wenn beide OK melden, gehen sie an Gerde.
+   **Bereits geprüfte Inhalte, die unverändert geblieben sind, müssen nicht
+   erneut geprüft werden** – nur geänderte/neue Inhalte werden neu vorgelegt.
 
 ## Lies zuerst
 
