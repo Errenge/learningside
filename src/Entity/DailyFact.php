@@ -52,6 +52,9 @@ class DailyFact
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $reviewedAt = null;
 
+    #[ORM\Column(length: 500, nullable: true)]
+    private ?string $reviewNote = null;
+
     #[ORM\Column]
     private bool $active = true;
 
@@ -173,6 +176,16 @@ class DailyFact
     public function setReviewedAt(?\DateTimeImmutable $reviewedAt): void
     {
         $this->reviewedAt = $reviewedAt;
+    }
+
+    public function getReviewNote(): ?string
+    {
+        return $this->reviewNote;
+    }
+
+    public function setReviewNote(?string $reviewNote): void
+    {
+        $this->reviewNote = $reviewNote;
     }
 
     public function isActive(): bool

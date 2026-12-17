@@ -24,6 +24,8 @@ final class ContentWorkflow
         ContentStatus::InReview,
     ];
 
+    private const int MAX_REVIEW_NOTE_LENGTH = 500;
+
     public function publish(Lesson $lesson, User $reviewer): void
     {
         if (!\in_array($lesson->getStatus(), self::PUBLISHABLE_STATUSES, true)) {
@@ -33,6 +35,7 @@ final class ContentWorkflow
         $lesson->setStatus(ContentStatus::Published);
         $lesson->setReviewedBy($reviewer);
         $lesson->setReviewedAt(new \DateTimeImmutable());
+        $lesson->setReviewNote(null);
     }
 
     public function submitForReview(Lesson $lesson): void
@@ -42,6 +45,9 @@ final class ContentWorkflow
         }
 
         $lesson->setStatus(ContentStatus::Submitted);
+        $lesson->setReviewedBy(null);
+        $lesson->setReviewedAt(null);
+        $lesson->setReviewNote(null);
     }
 
     /**
@@ -56,6 +62,7 @@ final class ContentWorkflow
         $lesson->setStatus(ContentStatus::Submitted);
         $lesson->setReviewedBy(null);
         $lesson->setReviewedAt(null);
+        $lesson->setReviewNote(null);
     }
 
     public function publishFact(DailyFact $fact, User $reviewer): void
@@ -67,6 +74,19 @@ final class ContentWorkflow
         $fact->setStatus(ContentStatus::Published);
         $fact->setReviewedBy($reviewer);
         $fact->setReviewedAt(new \DateTimeImmutable());
+        $fact->setReviewNote(null);
+    }
+
+    public function submitFactForReview(DailyFact $fact): void
+    {
+        if (ContentStatus::Draft !== $fact->getStatus()) {
+            throw new InvalidContentTransitionException(\sprintf('Fact "%s" cannot be submitted from status "%s".', $fact->getKey(), $fact->getStatus()->value));
+        }
+
+        $fact->setStatus(ContentStatus::Submitted);
+        $fact->setReviewedBy(null);
+        $fact->setReviewedAt(null);
+        $fact->setReviewNote(null);
     }
 
     public function requireFactReviewAfterChange(DailyFact $fact): void
@@ -78,5 +98,49 @@ final class ContentWorkflow
         $fact->setStatus(ContentStatus::Submitted);
         $fact->setReviewedBy(null);
         $fact->setReviewedAt(null);
+        $fact->setReviewNote(null);
+    }
+
+    public function reject(Lesson $lesson, User $reviewer, string $reason): void
+    {
+        if (!\in_array($lesson->getStatus(), self::PUBLISHABLE_STATUSES, true)) {
+            throw new InvalidContentTransitionException(\sprintf('Lesson "%s" cannot be rejected from status "%s".', $lesson->getSlug(), $lesson->getStatus()->value));
+        }
+
+        $reason = $this->validateReason($reason);
+
+        $lesson->setStatus(ContentStatus::Rejected);
+        $lesson->setReviewedBy($reviewer);
+        $lesson->setReviewedAt(new \DateTimeImmutable());
+        $lesson->setReviewNote($reason);
+    }
+
+    public function rejectFact(DailyFact $fact, User $reviewer, string $reason): void
+    {
+        if (!\in_array($fact->getStatus(), self::PUBLISHABLE_STATUSES, true)) {
+            throw new InvalidContentTransitionException(\sprintf('Fact "%s" cannot be rejected from status "%s".', $fact->getKey(), $fact->getStatus()->value));
+        }
+
+        $reason = $this->validateReason($reason);
+
+        $fact->setStatus(ContentStatus::Rejected);
+        $fact->setReviewedBy($reviewer);
+        $fact->setReviewedAt(new \DateTimeImmutable());
+        $fact->setReviewNote($reason);
+    }
+
+    private function validateReason(string $reason): string
+    {
+        $reason = trim($reason);
+
+        if ('' === $reason) {
+            throw new \InvalidArgumentException('A rejection reason is required.');
+        }
+
+        if (mb_strlen($reason) > self::MAX_REVIEW_NOTE_LENGTH) {
+            throw new \InvalidArgumentException(\sprintf('The rejection reason must not exceed %d characters.', self::MAX_REVIEW_NOTE_LENGTH));
+        }
+
+        return $reason;
     }
 }
