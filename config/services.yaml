@@ -8,9 +8,9 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     app.mailer_from: 'noreply@learningside.local'
-    # Gültigkeit des E-Mail-Bestätigungslinks in Sekunden (1 Stunde)
+    # Lifetime of the e-mail verification link in seconds (1 hour).
     app.verification_link_lifetime: 3600
-    # Zeitzone für "heute" (Fakt des Tages)
+    # Time zone used to determine "today" (fact of the day).
     app.timezone: 'Europe/Berlin'
 
 services:

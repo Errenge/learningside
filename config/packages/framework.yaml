@@ -2,9 +2,9 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
-    # Sessions liegen im Projektverzeichnis (var/sessions), nicht im /tmp des
-    # Containers - so überleben Logins Container-Neubauten und Rebuilds.
-    # Produktion mit mehreren App-Servern: Redis/DB-Handler statt Dateien.
+    # Sessions are stored inside the project (var/sessions), not in the container's
+    # /tmp - so logins survive container rebuilds.
+    # Production with multiple app servers: use a Redis/DB handler instead of files.
     session:
         handler_id: null
         save_path: '%kernel.project_dir%/var/sessions/%kernel.environment%'
@@ -16,17 +16,17 @@ framework:
     #fragments: true
 
     rate_limiter:
-        # Registrierung pro IP-Adresse
+        # Registrations per IP address.
         registration:
             policy: 'sliding_window'
             limit: 5
             interval: '1 hour'
-        # Erneutes Senden der Bestätigungs-Mail pro Nutzer
+        # Resending the verification e-mail per user.
         email_verification_resend:
             policy: 'sliding_window'
             limit: 3
             interval: '1 hour'
-        # Passwort-Reset-Anfragen pro IP-Adresse (der Bundle-Throttle greift zusätzlich pro Nutzer)
+        # Password reset requests per IP address (bundle throttling applies per user as well).
         password_reset_request:
             policy: 'sliding_window'
             limit: 5

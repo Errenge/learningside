@@ -107,6 +107,31 @@ final class ImportFactsCommandTest extends DatabaseKernelTestCase
         self::assertNull($reloaded->getReviewedBy());
     }
 
+    public function testChangedProfessionOfPublishedFactRequiresNewReview(): void
+    {
+        $entityManager = $this->service(EntityManagerInterface::class);
+        $entityManager->persist(new Profession('other-profession', 'Other'));
+        $entityManager->flush();
+
+        $file = $this->writeFixture('valid.yaml', $this->validYaml());
+        $this->runImport($file);
+
+        $fact = $this->facts()->findOneByKey('php-1995');
+        self::assertInstanceOf(DailyFact::class, $fact);
+        $fact->setStatus(ContentStatus::Published);
+        $entityManager->flush();
+
+        $this->writeFixture('valid.yaml', str_replace('profession: fachinformatiker-ae', 'profession: other-profession', $this->validYaml()));
+        $this->runImport($file);
+
+        $entityManager->clear();
+        $reloaded = $this->facts()->findOneByKey('php-1995');
+        self::assertInstanceOf(DailyFact::class, $reloaded);
+        self::assertSame(ContentStatus::Submitted, $reloaded->getStatus());
+        self::assertNull($reloaded->getReviewedBy());
+        self::assertSame('other-profession', $reloaded->getProfession()?->getSlug());
+    }
+
     public function testRejectsDuplicateKeysWithinImport(): void
     {
         $duplicate = $this->validYaml()."\n  - key: php-1995\n    text: \"Doppelt.\"\n    source: \"PHP.net\"\n";

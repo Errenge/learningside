@@ -160,8 +160,8 @@ final class ImportContentCommand extends Command
     {
         $professionData = $this->requireMap($data, 'profession', $file);
         $profession = $this->upsertProfession(
-            $this->requireString($professionData, 'slug', $file, 'profession'),
-            $this->requireString($professionData, 'name', $file, 'profession'),
+            $this->requireSlug($professionData, 'slug', $file, 'profession', 100),
+            $this->requireString($professionData, 'name', $file, 'profession', 150),
             $this->optionalString($professionData, 'description', $file, 'profession'),
             $stats,
         );
@@ -216,8 +216,8 @@ final class ImportContentCommand extends Command
      */
     private function upsertTopic(Profession $profession, TopicArea $area, array $data, string $file, array &$stats): Topic
     {
-        $slug = $this->requireString($data, 'slug', $file, 'topic');
-        $title = $this->requireString($data, 'title', $file, 'topic');
+        $slug = $this->requireSlug($data, 'slug', $file, 'topic', 100);
+        $title = $this->requireString($data, 'title', $file, 'topic', 200);
 
         $topic = $this->topics->findOneByProfessionAndSlug($profession, $slug);
 
@@ -227,6 +227,7 @@ final class ImportContentCommand extends Command
             ++$stats['topics'];
         } else {
             $topic->setTitle($title);
+            $topic->setArea($area);
         }
 
         $topic->setDescription($this->optionalString($data, 'description', $file, 'topic'));
@@ -242,8 +243,8 @@ final class ImportContentCommand extends Command
      */
     private function upsertLesson(Topic $topic, array $data, string $file, array &$stats): void
     {
-        $slug = $this->requireString($data, 'slug', $file, 'lesson');
-        $title = $this->requireString($data, 'title', $file, 'lesson');
+        $slug = $this->requireSlug($data, 'slug', $file, 'lesson', 120);
+        $title = $this->requireString($data, 'title', $file, 'lesson', 200);
         $body = $this->requireString($data, 'body', $file, 'lesson');
         $sortOrder = $this->optionalInt($data, 'sortOrder', $file, 'lesson') ?? 0;
 
@@ -291,7 +292,7 @@ final class ImportContentCommand extends Command
     /**
      * @param array<array-key, mixed> $data
      */
-    private function requireString(array $data, string $key, string $file, string $scope): string
+    private function requireString(array $data, string $key, string $file, string $scope, ?int $maxLength = null): string
     {
         $value = $data[$key] ?? null;
 
@@ -299,7 +300,27 @@ final class ImportContentCommand extends Command
             throw new \InvalidArgumentException(\sprintf('%s: "%s.%s" must be a non-empty string.', $file, $scope, $key));
         }
 
-        return trim($value);
+        $value = trim($value);
+
+        if (null !== $maxLength && mb_strlen($value) > $maxLength) {
+            throw new \InvalidArgumentException(\sprintf('%s: "%s.%s" must not exceed %d characters.', $file, $scope, $key, $maxLength));
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param array<array-key, mixed> $data
+     */
+    private function requireSlug(array $data, string $key, string $file, string $scope, int $maxLength): string
+    {
+        $value = $this->requireString($data, $key, $file, $scope, $maxLength);
+
+        if (1 !== preg_match('/^[a-z0-9][a-z0-9-]*$/', $value)) {
+            throw new \InvalidArgumentException(\sprintf('%s: "%s.%s" must match [a-z0-9-].', $file, $scope, $key));
+        }
+
+        return $value;
     }
 
     /**

@@ -12,7 +12,7 @@
             <p class="mt-2 text-slate-800">{{ dailyFact.text }}</p>
             <p class="mt-3 text-xs text-slate-500">
                 {{ 'daily_fact.source'|trans({'%source%': dailyFact.source}) }}
-                {% if dailyFact.sourceUrl and (dailyFact.sourceUrl starts with 'https://' or dailyFact.sourceUrl starts with 'http://') %}
+                {% if dailyFact.sourceUrl and ((dailyFact.sourceUrl|lower) starts with 'https://' or (dailyFact.sourceUrl|lower) starts with 'http://') %}
                     – <a class="underline" href="{{ dailyFact.sourceUrl }}" target="_blank" rel="noopener noreferrer">{{ dailyFact.sourceUrl }}</a>
                 {% endif %}
             </p>

@@ -22,7 +22,6 @@ final class ContentWorkflow
     private const array PUBLISHABLE_STATUSES = [
         ContentStatus::Submitted,
         ContentStatus::InReview,
-        ContentStatus::Flagged,
     ];
 
     public function publish(Lesson $lesson, User $reviewer): void

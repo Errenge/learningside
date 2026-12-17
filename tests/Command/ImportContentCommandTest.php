@@ -139,6 +139,48 @@ final class ImportContentCommandTest extends DatabaseKernelTestCase
         self::assertStringContainsString('does not exist', $tester->getDisplay());
     }
 
+    public function testRejectsInvalidSlug(): void
+    {
+        $yaml = str_replace('einstieg-oop', 'Einstieg OOP!', $this->validYaml());
+        $file = $this->writeFixture('invalid-slug.yaml', $yaml);
+
+        $tester = new CommandTester($this->service(ImportContentCommand::class));
+        $exitCode = $tester->execute(['path' => $file]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('lesson.slug', $tester->getDisplay());
+        self::assertStringContainsString('must match', $tester->getDisplay());
+    }
+
+    public function testRejectsTooLongTitle(): void
+    {
+        $yaml = str_replace('"Einstieg in die OOP"', '"'.str_repeat('A', 201).'"', $this->validYaml());
+        $file = $this->writeFixture('long-title.yaml', $yaml);
+
+        $tester = new CommandTester($this->service(ImportContentCommand::class));
+        $exitCode = $tester->execute(['path' => $file]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('lesson.title', $tester->getDisplay());
+        self::assertStringContainsString('must not exceed', $tester->getDisplay());
+    }
+
+    public function testReimportWithDifferentAreaUpdatesSameTopic(): void
+    {
+        $file = $this->writeFixture('valid.yaml', $this->validYaml());
+        $this->runImport($file);
+
+        $this->writeFixture('valid.yaml', str_replace('area: school', 'area: company', $this->validYaml()));
+        $this->runImport($file);
+
+        self::assertSame(1, $this->topicRepository()->count([]));
+        $profession = $this->professionRepository()->findOneBySlug('fachinformatiker-ae');
+        self::assertNotNull($profession);
+        $topic = $this->topicRepository()->findOneByProfessionAndSlug($profession, 'lf-05');
+        self::assertNotNull($topic);
+        self::assertSame(TopicArea::Company, $topic->getArea());
+    }
+
     private function runImport(string $file): void
     {
         $tester = new CommandTester($this->service(ImportContentCommand::class));

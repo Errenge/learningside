@@ -149,6 +149,93 @@ final class RegistrationControllerTest extends DatabaseWebTestCase
         self::assertTrue($this->findUser('azubi@example.com')?->isEmailVerified() ?? false);
     }
 
+    public function testUnverifiedLoggedInUserCanResendVerificationEmail(): void
+    {
+        $client = self::createClient();
+        $this->createUser('azubi@example.com', 'SicheresPasswort1!', false);
+
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+        $client->followRedirect();
+        self::assertEmailCount(0);
+
+        $this->resendVerification($client);
+
+        self::assertResponseRedirects('/');
+        self::assertEmailCount(1);
+
+        $client->followRedirect();
+        self::assertSelectorTextContains('body', 'new confirmation e-mail');
+    }
+
+    public function testResendVerificationEmailIsRateLimited(): void
+    {
+        $client = self::createClient();
+        $this->createUser('azubi@example.com', 'SicheresPasswort1!', false);
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+        $client->followRedirect();
+
+        for ($i = 0; $i < 3; ++$i) {
+            $this->resendVerification($client);
+            self::assertResponseRedirects('/');
+            self::assertEmailCount(1);
+        }
+
+        $this->resendVerification($client);
+
+        self::assertResponseStatusCodeSame(429);
+        self::assertEmailCount(0);
+    }
+
+    public function testVerifiedUserDoesNotGetResendButtonAndNoMail(): void
+    {
+        $client = self::createClient();
+        $this->createUser('azubi@example.com', 'SicheresPasswort1!', false);
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+        $client->followRedirect();
+
+        $crawler = $client->request('GET', '/');
+        $token = (string) $crawler->filter('form[action="/email/resend"] input[name="_token"]')->attr('value');
+
+        $user = $this->findUser('azubi@example.com');
+        self::assertNotNull($user);
+        $user->markEmailVerified();
+        $entityManager = self::getContainer()->get(\Doctrine\ORM\EntityManagerInterface::class);
+        self::assertInstanceOf(\Doctrine\ORM\EntityManagerInterface::class, $entityManager);
+        $entityManager->flush();
+
+        $client->request('POST', '/email/resend', ['_token' => $token]);
+
+        self::assertResponseRedirects('/');
+        self::assertEmailCount(0);
+    }
+
+    public function testResendVerificationEmailRequiresLogin(): void
+    {
+        $client = self::createClient();
+        $client->request('POST', '/email/resend');
+
+        self::assertResponseRedirects('/login');
+    }
+
+    public function testResendVerificationEmailRejectsInvalidCsrfToken(): void
+    {
+        $client = self::createClient();
+        $this->createUser('azubi@example.com', 'SicheresPasswort1!', false);
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+        $client->followRedirect();
+
+        $client->request('POST', '/email/resend', ['_token' => 'invalid']);
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertEmailCount(0);
+    }
+
+    private function resendVerification(KernelBrowser $client): void
+    {
+        $crawler = $client->request('GET', '/');
+        $client->submit($crawler->filter('form[action="/email/resend"]')->form());
+    }
+
     private function submitRegistration(KernelBrowser $client, string $email, string $password): void
     {
         $crawler = $client->request('GET', '/register');

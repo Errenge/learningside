@@ -9,8 +9,8 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
- * Setzt die Sprache: gespeicherte Wahl (Session) vor Browser-Sprache
- * (Accept-Language) vor Standard (Englisch).
+ * Sets the locale: stored choice (session) before browser language
+ * (Accept-Language) before the default (English).
  */
 final class LocaleListener
 {
