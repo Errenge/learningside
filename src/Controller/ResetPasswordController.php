@@ -121,14 +121,14 @@ final class ResetPasswordController extends AbstractController
         $user = $this->users->findOneByEmail($emailAddress);
 
         if (null === $user) {
-            // Keine Auskunft, ob ein Konto existiert (kein User-Enumeration-Leak).
+            // Do not reveal whether an account exists (no user enumeration).
             return;
         }
 
         try {
             $resetToken = $this->resetPasswordHelper->generateResetToken($user);
         } catch (ResetPasswordExceptionInterface) {
-            // Vom Bundle gedrosselt - die UI-Meldung bleibt bewusst allgemein.
+            // Throttled by the bundle - the UI message stays deliberately generic.
             return;
         }
 
