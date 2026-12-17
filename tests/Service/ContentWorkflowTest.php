@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service;
 
+use App\Entity\DailyFact;
 use App\Entity\Lesson;
 use App\Entity\Profession;
 use App\Entity\Topic;
@@ -105,6 +106,38 @@ final class ContentWorkflowTest extends TestCase
         $this->expectException(InvalidContentTransitionException::class);
 
         $this->workflow->submitForReview($lesson);
+    }
+
+    public function testPublishFactRecordsReviewer(): void
+    {
+        $fact = new DailyFact('php-1995', 'Text', 'Source', ContentSource::Ai, ContentStatus::Submitted);
+        $this->workflow->publishFact($fact, $this->reviewer);
+
+        self::assertSame(ContentStatus::Published, $fact->getStatus());
+        self::assertSame($this->reviewer, $fact->getReviewedBy());
+        self::assertNotNull($fact->getReviewedAt());
+    }
+
+    public function testPublishFactFromDraftIsRejected(): void
+    {
+        $fact = new DailyFact('php-1995', 'Text', 'Source', ContentSource::Ai, ContentStatus::Draft);
+
+        $this->expectException(InvalidContentTransitionException::class);
+
+        $this->workflow->publishFact($fact, $this->reviewer);
+    }
+
+    public function testChangeOfPublishedFactRequiresNewReview(): void
+    {
+        $fact = new DailyFact('php-1995', 'Text', 'Source', ContentSource::Ai, ContentStatus::Published);
+        $fact->setReviewedBy($this->reviewer);
+        $fact->setReviewedAt(new \DateTimeImmutable('2026-01-01'));
+
+        $this->workflow->requireFactReviewAfterChange($fact);
+
+        self::assertSame(ContentStatus::Submitted, $fact->getStatus());
+        self::assertNull($fact->getReviewedBy());
+        self::assertNull($fact->getReviewedAt());
     }
 
     private function createLesson(ContentStatus $status): Lesson

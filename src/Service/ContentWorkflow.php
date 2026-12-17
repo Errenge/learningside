@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Entity\DailyFact;
 use App\Entity\Lesson;
 use App\Entity\User;
 use App\Enum\ContentStatus;
@@ -56,5 +57,27 @@ final class ContentWorkflow
         $lesson->setStatus(ContentStatus::Submitted);
         $lesson->setReviewedBy(null);
         $lesson->setReviewedAt(null);
+    }
+
+    public function publishFact(DailyFact $fact, User $reviewer): void
+    {
+        if (!\in_array($fact->getStatus(), self::PUBLISHABLE_STATUSES, true)) {
+            throw new InvalidContentTransitionException(\sprintf('Fact "%s" cannot be published from status "%s".', $fact->getKey(), $fact->getStatus()->value));
+        }
+
+        $fact->setStatus(ContentStatus::Published);
+        $fact->setReviewedBy($reviewer);
+        $fact->setReviewedAt(new \DateTimeImmutable());
+    }
+
+    public function requireFactReviewAfterChange(DailyFact $fact): void
+    {
+        if (ContentStatus::Published !== $fact->getStatus()) {
+            return;
+        }
+
+        $fact->setStatus(ContentStatus::Submitted);
+        $fact->setReviewedBy(null);
+        $fact->setReviewedAt(null);
     }
 }
