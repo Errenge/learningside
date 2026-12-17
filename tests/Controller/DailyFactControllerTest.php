@@ -100,18 +100,30 @@ final class DailyFactControllerTest extends DatabaseWebTestCase
         self::assertStringNotContainsString('javascript:alert(1)', (string) $client->getResponse()->getContent());
     }
 
+    public function testValidSourceUrlIsRenderedAsExternalLink(): void
+    {
+        $client = self::createClient();
+        $this->createFact('with-url', 'Fakt mit Quelle.', ContentStatus::Published, sourceUrl: 'https://example.com/source');
+
+        $client->request('GET', '/');
+
+        self::assertSelectorExists('a[href="https://example.com/source"][rel="noopener noreferrer"]');
+    }
+
     private function createFact(
         string $key,
         string $text,
         ContentStatus $status,
         bool $active = true,
         ?\App\Entity\Profession $profession = null,
+        ?string $sourceUrl = null,
     ): DailyFact {
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
 
         $fact = new DailyFact($key, $text, 'PHP.net', ContentSource::Ai, $status);
         $fact->setActive($active);
+        $fact->setSourceUrl($sourceUrl);
         $fact->setProfession($profession);
         $entityManager->persist($fact);
         $entityManager->flush();
