@@ -23,7 +23,7 @@ abstract class DatabaseWebTestCase extends WebTestCase
     {
         $client = parent::createClient($options, $server);
 
-        // Ein Kernel pro Test: Mailer-Assertions lesen aus dem Message-Logger.
+        // One kernel per test: mailer assertions read from the message logger.
         $client->disableReboot();
 
         self::resetDatabase();

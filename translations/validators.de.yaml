@@ -19,3 +19,7 @@ reset_password:
         invalid: 'Bitte gib eine gültige E-Mail-Adresse ein.'
     password:
         mismatch: 'Die Passwörter stimmen nicht überein.'
+
+common:
+    password:
+        blank: 'Bitte gib ein Passwort ein.'

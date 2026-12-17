@@ -18,7 +18,7 @@
         >{{ 'nav.skip'|trans }}</a>
 
         <header class="border-b border-slate-200 bg-white">
-            <nav class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3" aria-label="{{ 'nav.language'|trans }}">
+            <nav class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3" aria-label="{{ 'nav.main'|trans }}">
                 <a href="{{ path('app_home') }}" class="text-lg font-bold tracking-tight">{{ 'app.name'|trans }}</a>
 
                 <div class="flex flex-wrap items-center gap-3 text-sm sm:gap-5">
@@ -26,7 +26,10 @@
                     {% if app.user %}
                         <span class="hidden text-slate-600 sm:inline">{{ app.user.displayName }}</span>
                         <a class="hover:underline" href="{{ path('app_home') }}">{{ 'nav.start'|trans }}</a>
-                        <a class="hover:underline" href="{{ path('app_logout') }}">{{ 'nav.logout'|trans }}</a>
+                        <form method="post" action="{{ path('app_logout') }}" class="inline">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                            <button type="submit" class="hover:underline">{{ 'nav.logout'|trans }}</button>
+                        </form>
                     {% else %}
                         <a class="hover:underline" href="{{ path('app_login') }}">{{ 'nav.login'|trans }}</a>
                         <a
@@ -45,6 +48,18 @@
                 </div>
             </nav>
         </header>
+
+        {% if app.user and not app.user.emailVerified %}
+            <div class="border-b border-amber-200 bg-amber-50">
+                <div class="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 px-4 py-2 text-sm text-amber-900">
+                    <span>{{ 'registration.resend.text'|trans }}</span>
+                    <form method="post" action="{{ path('app_resend_verification_email') }}" class="inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('resend_verification') }}">
+                        <button type="submit" class="font-medium underline">{{ 'registration.resend.button'|trans }}</button>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
 
         {% for type, messages in app.flashes %}
             {% set tone = {

@@ -47,4 +47,21 @@ final class LocaleControllerTest extends DatabaseWebTestCase
 
         self::assertResponseStatusCodeSame(404);
     }
+
+    public function testRefererRedirectOnlyAllowsSameOrigin(): void
+    {
+        $client = self::createClient();
+
+        // Look-alike host must not be accepted.
+        $client->request('GET', '/locale/de', [], [], ['HTTP_REFERER' => 'http://localhost.evil.example/']);
+        self::assertResponseRedirects('/');
+
+        // Different scheme must not be accepted.
+        $client->request('GET', '/locale/de', [], [], ['HTTP_REFERER' => 'https://localhost/learn']);
+        self::assertResponseRedirects('/');
+
+        // Same origin keeps only path and query.
+        $client->request('GET', '/locale/de', [], [], ['HTTP_REFERER' => 'http://localhost/learn?x=1']);
+        self::assertResponseRedirects('/learn?x=1');
+    }
 }

@@ -58,7 +58,8 @@ final class SecurityControllerTest extends DatabaseWebTestCase
         $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
         $client->followRedirect();
 
-        $client->request('GET', '/logout');
+        $crawler = $client->request('GET', '/');
+        $client->submit($crawler->filter('form[action="/logout"]')->form());
 
         self::assertResponseRedirects('/');
 

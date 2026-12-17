@@ -56,7 +56,7 @@ final class ResetPasswordControllerTest extends DatabaseWebTestCase
 
         self::assertResponseRedirects('/login');
 
-        // Token ist einmalig.
+        // Token is single-use.
         $client->request('GET', $resetUrl);
         self::assertResponseRedirects('/forgot-password');
 
@@ -120,6 +120,19 @@ final class ResetPasswordControllerTest extends DatabaseWebTestCase
         $crawler = $client->request('GET', '/login');
 
         self::assertCount(1, $crawler->selectLink('Forgot password?'));
+    }
+
+    public function testPasswordResetRequestsAreRateLimited(): void
+    {
+        $client = self::createClient();
+
+        for ($i = 0; $i < 5; ++$i) {
+            $this->requestReset($client, 'nobody@example.com');
+        }
+
+        $this->requestReset($client, 'nobody@example.com');
+
+        self::assertResponseStatusCodeSame(429);
     }
 
     private function requestReset(KernelBrowser $client, string $email): void

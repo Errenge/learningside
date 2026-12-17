@@ -33,6 +33,22 @@ final class PublishFactCommandTest extends DatabaseKernelTestCase
         self::assertNotNull($fact->getReviewedAt());
     }
 
+    public function testModeratorCanPublishFact(): void
+    {
+        $moderator = $this->createUser('mod@example.com', 'SicheresPasswort1!');
+        $moderator->addRole(User::ROLE_MODERATOR);
+        $this->service(EntityManagerInterface::class)->flush();
+        $this->createFact('php-1995', ContentStatus::Submitted);
+
+        $tester = new CommandTester($this->service(PublishFactCommand::class));
+        $exitCode = $tester->execute(['key' => 'php-1995', '--reviewer' => 'mod@example.com']);
+
+        self::assertSame(Command::SUCCESS, $exitCode);
+        $fact = $this->findFact('php-1995');
+        self::assertSame(ContentStatus::Published, $fact->getStatus());
+        self::assertSame($moderator, $fact->getReviewedBy());
+    }
+
     public function testRejectsNonAdminReviewer(): void
     {
         $this->createUser('azubi@example.com', 'SicheresPasswort1!');
