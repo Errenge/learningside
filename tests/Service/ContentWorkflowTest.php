@@ -44,14 +44,21 @@ final class ContentWorkflowTest extends TestCase
         self::assertNotNull($lesson->getReviewedAt());
     }
 
-    public function testPublishFromInReviewAndFlaggedIsAllowed(): void
+    public function testPublishFromInReviewIsAllowed(): void
     {
-        foreach ([ContentStatus::InReview, ContentStatus::Flagged] as $status) {
-            $lesson = $this->createLesson($status);
-            $this->workflow->publish($lesson, $this->reviewer);
+        $lesson = $this->createLesson(ContentStatus::InReview);
+        $this->workflow->publish($lesson, $this->reviewer);
 
-            self::assertSame(ContentStatus::Published, $lesson->getStatus());
-        }
+        self::assertSame(ContentStatus::Published, $lesson->getStatus());
+    }
+
+    public function testPublishFromFlaggedIsRejected(): void
+    {
+        $lesson = $this->createLesson(ContentStatus::Flagged);
+
+        $this->expectException(InvalidContentTransitionException::class);
+
+        $this->workflow->publish($lesson, $this->reviewer);
     }
 
     public function testPublishFromDraftOrAlreadyPublishedIsRejected(): void
