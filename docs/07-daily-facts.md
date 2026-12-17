@@ -1,47 +1,77 @@
-# 07 – Daily Fact (Konzept)
+# 07 – Daily Fact (umgesetzt in Block 8)
 
-> Status: **Vorschlag** (2026-12-10). Noch keine Umsetzung.
+> Stand: 2026-12-17. Umsetzung: `DailyFact`-Entity, `DailyFactSelector`,
+> `app:facts:import`, `app:facts:publish`, Startseiten-Karte + `/facts`.
 
 ## Ziel
 
 Jeden Tag ein kurzer, lehrreicher **Fakt zum Beruf** (Start: FIAE) – auf der
 Startseite sichtbar, ohne Zusatzaufwand für Azubis.
 
-## Umfang (Vorschlag)
+## Umfang (umgesetzt)
 
-- **Ein globaler „Fakt des Tages"** pro Beruf (deterministisch aus Datum +
-  Beruf gewählt) – gleicher Fakt für alle, einfach zu prüfen.
-- Optional später: personalisierte Rotation (jeder sieht andere Reihenfolge).
-- Länge: max. ~2 Sätze (100–160 Zeichen), mit Quellenangabe.
+- **Ein globaler „Fakt des Tages" pro Beruf**: deterministisch aus Datum +
+  Beruf-Slug gewählt – gleicher Fakt für alle, jeden Tag ein anderer.
+- Länge: max. 300 Zeichen, Quelle als Kurzangabe **Pflicht**, `sourceUrl`
+  optional (nur `http(s)`).
 - Keine Push-Benachrichtigung (Phase 3, PWA).
 
-## Datenmodell (Vorschlag)
+## Datenmodell
 
-`DailyFact`
-- `id` (UUID), `profession` (FK, nullable = alle Berufe)
-- `text` (string, max. 300), `source` (string, Pflicht: eigene Formulierung,
-  Quelle als Kurzangabe), `sourceUrl` (optional)
-- `status` (ContentStatus: `submitted` → `published`, wie alle Inhalte)
+`DailyFact` (`daily_fact`)
+- `id` (UUID)
+- `fact_key` (string, unique, `[a-z0-9-]`, 3–80) – stabiler Schlüssel für
+  Import/Publish
+- `profession` (FK, nullable = gilt für alle Berufe)
+- `text` (string, max. 300), `source` (string, max. 255),
+  `sourceUrl` (nullable, max. 255)
+- `origin` (ContentSource: `ai` | `human`), `status` (ContentStatus)
 - `createdBy`, `reviewedBy`, `reviewedAt`, `createdAt`
 - `active` (bool)
 
-Auswahl: `hash('crc32b', datum . beruf) % anzahl` über die aktiven,
-veröffentlichten Facts → stabil pro Tag, kein Zufalls-Speicher nötig.
+## Auswahl
 
-## Regeln
+```
+index = hexdec(first 8 hex chars of sha256("YYYY-MM-DD|<professionSlug>")) % Anzahl
+```
 
-- Eigene Formulierungen, keine kopierten Texte (Regel D24); Quelle angeben.
-- KI-Entwürfe: `source: ai`, Status `submitted`, menschliches Review vor
-  `published` (Regel E28).
-- Kein Personenbezug, keine Werbung.
+- Grundmenge: `active = true` **und** `status = published`; Fakten des Berufs
+  **plus** globale Fakten (`profession IS NULL`), sortiert nach `fact_key`.
+- Datum in Zeitzone `app.timezone` (`Europe/Berlin`, `config/services.yaml`).
+- Zeitzone und Beruf-Slug sorgen dafür, dass Fakten pro Tag/Beruf stabil sind
+  und Berufe sich nicht gegenseitig verschieben.
+
+## Verwaltung (CLI)
+
+```powershell
+docker compose exec php php bin/console app:facts:import content/facts.yaml
+docker compose exec php php bin/console app:facts:publish <key> --reviewer=<admin-mail>
+```
+
+- Import ist schema-validiert und idempotent über `fact_key`; neue Fakten sind
+  `submitted` (`origin` aus YAML, Standard `ai`).
+- Änderungen an veröffentlichten Fakten (Text, Quelle, URL, `origin`, Beruf)
+  setzen zurück auf `submitted` und leeren den Review (Regel E28).
+- Publish nur durch `ROLE_ADMIN`/`ROLE_MODERATOR` (über `ContentWorkflow`).
 
 ## Anzeige
 
-- Startseite: kleine Karte „Fakt des Tages" (mit Link „Alle Fakten").
-- `/fakten`: Liste der veröffentlichten Fakten (paginiert).
+- Startseite: Karte „Fakt des Tages" mit Quelle und Link „Alle Fakten".
+- `/facts`: Liste aller aktiven, veröffentlichten Fakten (eigener Beruf +
+  globale). **Keine Paginierung** – bei wachsendem Bestand nachrüsten.
+- Texte über `translations/*.{en,de}.yaml` (`daily_fact.*`, `facts.*`).
 
-## Offene Fragen an Gerde
+## Bewusste MVP-Einschränkung
 
-1. Global pro Beruf oder personalisiert?
-2. Redaktion: nur du (Admin) oder später auch Lehrer/Ausbilder?
-3. Sollen Fakten auch als kleine Quizfrage erscheinen („Wusstest du?")?
+Es gibt noch keine Berufsauswahl: Bei mehreren aktiven Berufen gilt der erste
+aktive Beruf (alphabetisch, `ProfessionRepository::findDefault()`) als
+Standard für Startseite und `/facts`. Fakten anderer Berufe werden dort nicht
+angezeigt. Wird mit einem Berufs-Umschalter später geöffnet.
+
+## Offen / später
+
+1. Personalisierte Rotation statt globalem Fakt.
+2. Redaktion durch Lehrer/Ausbilder (aktuell nur Admin/Moderator per CLI;
+   Admin-UI in Block 10).
+3. Paginierung von `/facts`.
+4. Quiz-Variante („Wusstest du?" mit Antwortoptionen).

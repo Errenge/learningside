@@ -30,4 +30,13 @@ final class ProfessionRepository extends ServiceEntityRepository
     {
         return $this->findBy(['active' => true], ['name' => 'ASC']);
     }
+
+    /**
+     * MVP default: with several active professions the first one (by name) is used
+     * until a profession switcher exists. Documented in docs/07-daily-facts.md.
+     */
+    public function findDefault(): ?Profession
+    {
+        return $this->findActive()[0] ?? null;
+    }
 }

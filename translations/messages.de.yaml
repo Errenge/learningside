@@ -125,3 +125,13 @@ learn:
         ai_badge: 'KI-entworfen'
         not_published: 'Nicht veröffentlicht: %status%'
         reviewed_by: 'Geprüft von %name% am %date%'
+
+daily_fact:
+    title: 'Fakt des Tages'
+    source: 'Quelle: %source%'
+    all: 'Alle Fakten'
+
+facts:
+    title: Fakten
+    intro: 'Kurze Fakten zum Beruf – jeden Tag ein neuer Fakt.'
+    empty: 'Noch keine Fakten vorhanden.'

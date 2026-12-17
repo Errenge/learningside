@@ -1,0 +1,32 @@
+facts:
+  - key: it-berufe-1997
+    profession: fachinformatiker-ae
+    text: "Die vier neuen IT-Ausbildungsberufe – darunter der Fachinformatiker – gibt es seit dem 1. August 1997 in Deutschland."
+    source: "BIBB"
+    origin: ai
+
+  - key: ap1-gewichtung
+    profession: fachinformatiker-ae
+    text: "Die Abschlussprüfung Teil 1 (AP1) findet im vierten Ausbildungshalbjahr statt und zählt 20 Prozent der Gesamtnote."
+    source: "§ 7 Abs. 2, § 16 Abs. 1 FIAusbV"
+    sourceUrl: "https://www.gesetze-im-internet.de/fiausbv/BJNR025000020.html"
+    origin: ai
+
+  - key: lernfelder
+    profession: fachinformatiker-ae
+    text: "Der berufsbezogene Berufsschulunterricht ist in Lernfelder gegliedert: Sie beschreiben berufliche Handlungen statt einzelner Schulfächer."
+    source: "KMK-Rahmenlehrplan (13.12.2019)"
+    origin: ai
+
+  - key: php-1995
+    profession: fachinformatiker-ae
+    text: "PHP wurde 1995 von Rasmus Lerdorf veröffentlicht – ursprünglich als Sammlung kleiner CGI-Programme für seine Website."
+    source: "PHP.net"
+    sourceUrl: "https://www.php.net/manual/en/history.php.php"
+    origin: ai
+
+  - key: sql-1970
+    profession: fachinformatiker-ae
+    text: "Die Abfragesprache SQL entstand in den 1970er-Jahren bei IBM und basiert auf dem relationalen Datenmodell von E. F. Codd."
+    source: "IBM / E. F. Codd (1970)"
+    origin: ai
