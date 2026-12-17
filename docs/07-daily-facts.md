@@ -26,7 +26,8 @@ Startseite sichtbar, ohne Zusatzaufwand für Azubis.
 - `text` (string, max. 300), `source` (string, max. 255),
   `sourceUrl` (nullable, max. 255)
 - `origin` (ContentSource: `ai` | `human`), `status` (ContentStatus)
-- `createdBy`, `reviewedBy`, `reviewedAt`, `createdAt`
+- `createdBy`, `reviewedBy`, `reviewedAt`, `reviewNote` (nullable, max. 500;
+  Begründung bei Ablehnung), `createdAt`
 - `active` (bool)
 
 ## Auswahl
@@ -41,7 +42,11 @@ index = hexdec(first 8 hex chars of sha256("YYYY-MM-DD|<professionSlug>")) % Anz
 - Zeitzone und Beruf-Slug sorgen dafür, dass Fakten pro Tag/Beruf stabil sind
   und Berufe sich nicht gegenseitig verschieben.
 
-## Verwaltung (CLI)
+## Verwaltung (CLI + Admin-UI)
+
+Seit Block 10 lassen sich Fakten auch unter `/admin/facts` (nur
+`ROLE_MODERATOR`/`ROLE_ADMIN`) anlegen, bearbeiten, einreichen, veröffentlichen
+und mit Pflicht-Begründung ablehnen. Die CLI bleibt für Import/Publish nutzbar:
 
 ```powershell
 docker compose exec php php bin/console app:facts:import content/facts.yaml
@@ -50,8 +55,9 @@ docker compose exec php php bin/console app:facts:publish <key> --reviewer=<admi
 
 - Import ist schema-validiert und idempotent über `fact_key`; neue Fakten sind
   `submitted` (`origin` aus YAML, Standard `ai`).
-- Änderungen an veröffentlichten Fakten (Text, Quelle, URL, `origin`, Beruf)
-  setzen zurück auf `submitted` und leeren den Review (Regel E28).
+- Änderungen an veröffentlichten Fakten (Text, Quelle, URL, `origin`, Beruf –
+  Beruf nur per Import; die Admin-UI legt den Beruf bei Anlage fest) setzen
+  zurück auf `submitted` und leeren den Review (Regel E28).
 - Publish nur durch `ROLE_ADMIN`/`ROLE_MODERATOR` (über `ContentWorkflow`).
 
 ## Anzeige
@@ -71,7 +77,7 @@ angezeigt. Wird mit einem Berufs-Umschalter später geöffnet.
 ## Offen / später
 
 1. Personalisierte Rotation statt globalem Fakt.
-2. Redaktion durch Lehrer/Ausbilder (aktuell nur Admin/Moderator per CLI;
-   Admin-UI in Block 10).
+2. Redaktion durch Lehrer/Ausbilder (aktuell Admin/Moderator per CLI und
+   Admin-UI; Lehrer/Ausbilder-Redaktion Phase 2).
 3. Paginierung von `/facts`.
 4. Quiz-Variante („Wusstest du?" mit Antwortoptionen).

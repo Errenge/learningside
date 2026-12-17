@@ -85,7 +85,7 @@ Tailwind CSS**. Inhalte/Doku/UI auf Deutsch, Code/Commits auf Englisch.
 ## Aktueller Status
 
 **Rebuild (2026-12-10 bis 2026-12-17):** Anwendungscode neu aufgebaut in
-Blöcken 1–9 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
+Blöcken 1–10 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -104,8 +104,13 @@ Blöcken 1–9 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   (admin@learningside.local / Admin!Test2026; azubi@learningside.local /
   Azubi!Test2026); Quick-Login-Buttons auf der Login-Seite (`POST /dev/quick-login`).
   Beide Funktionen sind außerhalb von `dev`/`test` gesperrt.
-- **Noch offen:** Block 10 (Admin-/Workflow-UI).
-- **Tests/CI:** `composer check` grün (140 Tests, 974 Assertions); GitHub-Repo
+- **Admin-/Workflow-UI:** `/admin` (nur `ROLE_MODERATOR`/`ROLE_ADMIN`, serverseitig
+  per `access_control` + `#[IsGranted]`): Berufe, Themen, Lektionen und Daily
+  Facts anlegen/bearbeiten; Workflow `draft → submitted → published/rejected`
+  (Ablehnungsgrund in `reviewNote`; Inhaltsänderungen an veröffentlichten
+  Inhalten setzen zurück auf `submitted`). Aufgaben-Editor folgt mit dem
+  Übungsmodell.
+- **Tests/CI:** `composer check` grün (182 Tests, 1591 Assertions); GitHub-Repo
   privat (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 **Befehls-Konvention:** PHP/Composer/Symfony immer im Container –
@@ -120,4 +125,4 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Block: **10 – Admin-/Workflow-UI**.
+KMK-Rahmenlehrplan verifiziert. Nächster Block: nach Absprache (Aufgaben-Editor bzw. Phase 1f – Rechtliches/Live-Bereitschaft).

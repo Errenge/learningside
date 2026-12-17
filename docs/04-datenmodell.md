@@ -20,6 +20,7 @@
 - `id`, `topic` (FK), `slug`, `title`, `bodyMarkdown`
 - `status` (ContentStatus), `source` (Enum: `ai` | `human`)
 - `createdBy` (FK User, nullable bei Seed), `reviewedBy` (FK User, nullable), `reviewedAt`
+- `reviewNote` (nullable, max. 500 – Begründung bei Ablehnung)
 - `sortOrder`, `createdAt`, `updatedAt`
 
 ### Exercise (Aufgabe)
@@ -81,6 +82,9 @@ draft ──► submitted ──► published
 | `archived` | Entfernt, nicht mehr nutzbar (Audit bleibt) | Moderator, Admin |
 
 **Regeln:**
+- `rejected` ist im MVP ein Endstatus; Überarbeitung + erneute Einreichung ist
+  ein möglicher Ausbau (Block 10 dokumentiert). Ablehnungen speichern die
+  Begründung in `reviewNote`.
 - KI-Seed-Inhalte (`source: ai`) werden mit Status `submitted` importiert und
   **müssen vor `published` ein dokumentiertes menschliches Review durchlaufen**
   (`reviewedBy`, `reviewedAt`).
