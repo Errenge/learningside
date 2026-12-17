@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Dev;
+
+use App\Dev\DemoAccounts;
+use PHPUnit\Framework\TestCase;
+
+final class DemoAccountsTest extends TestCase
+{
+    public function testDemoFunctionsAreOnlyAllowedInDevAndTest(): void
+    {
+        self::assertTrue(DemoAccounts::isAllowedEnvironment('dev'));
+        self::assertTrue(DemoAccounts::isAllowedEnvironment('test'));
+        self::assertFalse(DemoAccounts::isAllowedEnvironment('prod'));
+        self::assertFalse(DemoAccounts::isAllowedEnvironment('staging'));
+        self::assertFalse(DemoAccounts::isAllowedEnvironment(''));
+    }
+
+    public function testEmailsMatchAccounts(): void
+    {
+        self::assertSame(
+            array_map(static fn (array $account): string => $account['email'], DemoAccounts::ACCOUNTS),
+            DemoAccounts::emails(),
+        );
+        self::assertContains('admin@learningside.local', DemoAccounts::emails());
+    }
+
+    public function testAdminAccountHasAdminRoleAndAllAccountsAreComplete(): void
+    {
+        foreach (DemoAccounts::ACCOUNTS as $account) {
+            self::assertNotSame('', $account['email']);
+            self::assertNotSame('', $account['name']);
+            self::assertNotSame('', $account['password']);
+        }
+
+        self::assertSame('admin@learningside.local', DemoAccounts::ACCOUNTS[0]['email']);
+        self::assertSame('ROLE_ADMIN', DemoAccounts::ACCOUNTS[0]['role']);
+    }
+}
