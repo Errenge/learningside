@@ -9,6 +9,7 @@ use App\Entity\Topic;
 use App\Enum\ContentStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * @extends ServiceEntityRepository<Lesson>
@@ -34,5 +35,26 @@ final class LessonRepository extends ServiceEntityRepository
             ['topic' => $topic, 'status' => ContentStatus::Published->value],
             ['sortOrder' => 'ASC', 'title' => 'ASC'],
         );
+    }
+
+    public function findOneById(string $id): ?Lesson
+    {
+        try {
+            $uuid = Uuid::fromString($id);
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+
+        return $this->find($uuid);
+    }
+
+    /**
+     * @return list<Lesson>
+     */
+    public function findAllForAdmin(?ContentStatus $status = null): array
+    {
+        $criteria = null !== $status ? ['status' => $status->value] : [];
+
+        return $this->findBy($criteria, ['updatedAt' => 'DESC', 'title' => 'ASC']);
     }
 }

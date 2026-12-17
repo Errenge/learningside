@@ -23,3 +23,39 @@ reset_password:
 common:
     password:
         blank: 'Bitte gib ein Passwort ein.'
+
+admin:
+    reject:
+        reason_blank: 'Bitte gib einen Ablehnungsgrund ein.'
+        reason_too_long: 'Der Ablehnungsgrund darf höchstens {{ limit }} Zeichen lang sein.'
+    profession:
+        slug_blank: 'Bitte gib einen Slug ein.'
+        slug_invalid: 'Der Slug darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten (max. 100 Zeichen).'
+        name_blank: 'Bitte gib einen Namen ein.'
+        name_too_long: 'Der Name darf höchstens {{ limit }} Zeichen lang sein.'
+        description_too_long: 'Die Beschreibung darf höchstens {{ limit }} Zeichen lang sein.'
+    topic:
+        profession_required: 'Bitte wähle einen Beruf aus.'
+        slug_blank: 'Bitte gib einen Slug ein.'
+        slug_invalid: 'Der Slug darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten (max. 100 Zeichen).'
+        title_blank: 'Bitte gib einen Titel ein.'
+        title_too_long: 'Der Titel darf höchstens {{ limit }} Zeichen lang sein.'
+        description_too_long: 'Die Beschreibung darf höchstens {{ limit }} Zeichen lang sein.'
+        lf_number_invalid: 'Die Lernfeld-Nummer muss zwischen 1 und 99 liegen.'
+        sort_order_invalid: 'Die Sortierung muss null oder positiv sein.'
+    lesson:
+        topic_required: 'Bitte wähle ein Thema aus.'
+        slug_blank: 'Bitte gib einen Slug ein.'
+        slug_invalid: 'Der Slug darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten (max. 120 Zeichen).'
+        title_blank: 'Bitte gib einen Titel ein.'
+        title_too_long: 'Der Titel darf höchstens {{ limit }} Zeichen lang sein.'
+        body_blank: 'Bitte gib den Inhalt der Lektion ein.'
+        sort_order_invalid: 'Die Sortierung muss null oder positiv sein.'
+    fact:
+        key_blank: 'Bitte gib einen Schlüssel ein.'
+        key_invalid: 'Der Schlüssel muss 3-80 Kleinbuchstaben, Ziffern oder Bindestriche enthalten und mit einem Buchstaben oder einer Ziffer beginnen.'
+        text_blank: 'Bitte gib den Fakt-Text ein.'
+        text_too_long: 'Der Fakt-Text darf höchstens {{ limit }} Zeichen lang sein.'
+        source_blank: 'Bitte gib eine Quelle ein.'
+        source_too_long: 'Die Quelle darf höchstens {{ limit }} Zeichen lang sein.'
+        source_url_invalid: 'Die Quell-URL muss eine gültige http(s)-URL sein (max. 255 Zeichen).'

@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\Profession;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * @extends ServiceEntityRepository<Profession>
@@ -21,6 +22,25 @@ final class ProfessionRepository extends ServiceEntityRepository
     public function findOneBySlug(string $slug): ?Profession
     {
         return $this->findOneBy(['slug' => $slug]);
+    }
+
+    public function findOneById(string $id): ?Profession
+    {
+        try {
+            $uuid = Uuid::fromString($id);
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+
+        return $this->find($uuid);
+    }
+
+    /**
+     * @return list<Profession>
+     */
+    public function findAllForAdmin(): array
+    {
+        return $this->findBy([], ['name' => 'ASC']);
     }
 
     /**

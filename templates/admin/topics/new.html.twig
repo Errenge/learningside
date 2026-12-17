@@ -1,0 +1,25 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ 'admin.topics.new'|trans }} – {{ 'app.name'|trans }}{% endblock %}
+
+{% block admin_body %}
+    <p class="text-sm"><a class="underline" href="{{ path('app_admin_topic_index') }}">{{ 'admin.topics.back'|trans }}</a></p>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight">{{ 'admin.topics.new'|trans }}</h1>
+
+    {% set inputClass = 'mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-600' %}
+
+    {{ form_start(form, {attr: {class: 'mt-6 space-y-5'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.profession, {attr: {class: inputClass}}) }}
+        {{ form_row(form.area, {attr: {class: inputClass}}) }}
+        {{ form_row(form.slug, {attr: {class: inputClass}}) }}
+        {{ form_row(form.title, {attr: {class: inputClass}}) }}
+        {{ form_row(form.description, {attr: {class: inputClass}}) }}
+        {{ form_row(form.lfNumber, {attr: {class: inputClass}}) }}
+        {{ form_row(form.sortOrder, {attr: {class: inputClass}}) }}
+
+        <button type="submit" class="rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white">
+            {{ 'admin.common.create'|trans }}
+        </button>
+    {{ form_end(form) }}
+{% endblock %}

@@ -10,6 +10,7 @@ nav:
     logout: Abmelden
     register: Registrieren
     language: Sprache
+    admin: Admin
 
 home:
     title: LearningSide
@@ -153,3 +154,154 @@ dev:
         hint: 'Meldet dich ohne Passwort als Demo-Konto an.'
         missing: 'Demo-Konto nicht verfügbar.'
         success: 'Mit Demo-Konto angemeldet.'
+
+admin:
+    nav:
+        label: 'Admin-Navigation'
+        dashboard: Übersicht
+        professions: Berufe
+        topics: Themen
+        lessons: Lektionen
+        facts: Fakten
+    dashboard:
+        title: 'Admin-Übersicht'
+        intro: 'Inhalte verwalten und offene Reviews prüfen.'
+        lessons: Lektionen
+        facts: Fakten
+        taxonomy: Struktur
+        total_count: 'Gesamt: %count%'
+        pending_count: 'Wartet auf Review: %count%'
+        published_count: 'Veröffentlicht: %count%'
+        profession_count: 'Berufe: %count%'
+        topic_count: 'Themen: %count%'
+        pending_lessons: 'Lektionen im Review'
+        pending_facts: 'Fakten im Review'
+        none_pending: 'Aktuell wartet nichts auf Review.'
+    common:
+        status: Status
+        source: Quelle
+        actions: Aktionen
+        active: Aktiv
+        inactive: Inaktiv
+        edit: Bearbeiten
+        create: Anlegen
+        save: Speichern
+        preview: Vorschau
+        status_filter: 'Nach Status filtern'
+        all_statuses: 'Alle Status'
+        submit_for_review: 'Zum Review einreichen'
+        publish: Veröffentlichen
+        reject: Ablehnen
+        review: Review
+    review:
+        reviewed_by: 'Geprüft von %name% am %date%'
+        not_reviewed: 'Noch nicht geprüft'
+        note: 'Review-Notiz'
+    workflow:
+        title: Workflow
+        no_actions: 'Für diesen Status sind keine Workflow-Aktionen verfügbar.'
+        invalid_transition: 'Diese Aktion ist für den aktuellen Status nicht erlaubt.'
+    professions:
+        title: Berufe
+        new: 'Neuer Beruf'
+        empty: 'Noch keine Berufe vorhanden.'
+        name: Name
+        slug: Slug
+        back: 'Zurück zu den Berufen'
+        edit_title: 'Beruf bearbeiten'
+        slug_locked: 'Der Slug ist Teil der URL und kann nach dem Anlegen nicht geändert werden.'
+    topics:
+        title: Themen
+        new: 'Neues Thema'
+        empty: 'Noch keine Themen vorhanden.'
+        title_column: Titel
+        profession: Beruf
+        area: Bereich
+        slug: Slug
+        back: 'Zurück zu den Themen'
+        edit_title: 'Thema bearbeiten'
+        slug_locked: 'Beruf und Slug sind Teil der URL und können nach dem Anlegen nicht geändert werden.'
+    lessons:
+        title: Lektionen
+        new: 'Neue Lektion'
+        empty: 'Keine Lektionen gefunden.'
+        title_column: Titel
+        topic: Thema
+        updated: Aktualisiert
+        back: 'Zurück zu den Lektionen'
+        new_hint: 'Neue Lektionen werden als menschlich erstellte Entwürfe angelegt und können danach zum Review eingereicht werden.'
+        created_by: 'Erstellt von'
+        edit_title: 'Lektion bearbeiten'
+        draft_hint: 'Dieser Entwurf wurde noch nicht zum Review eingereicht.'
+        review_hint: 'Inhalt prüfen und anschließend veröffentlichen oder ablehnen. Beim Ablehnen ist eine Begründung Pflicht.'
+        published_hint: 'Diese Lektion ist veröffentlicht. Änderungen an Titel oder Inhalt senden sie zurück in den Review und löschen das bisherige Review.'
+    facts:
+        title: Fakten
+        new: 'Neuer Fakt'
+        empty: 'Keine Fakten gefunden.'
+        key: Schlüssel
+        active: Aktiv
+        back: 'Zurück zu den Fakten'
+        new_hint: 'Neue Fakten werden als Entwürfe angelegt und können danach zum Review eingereicht werden.'
+        edit_title: 'Fakt bearbeiten'
+        profession: Beruf
+        global: 'Alle Berufe'
+        draft_hint: 'Dieser Entwurf wurde noch nicht zum Review eingereicht.'
+        review_hint: 'Inhalt prüfen und anschließend veröffentlichen oder ablehnen. Beim Ablehnen ist eine Begründung Pflicht.'
+        published_hint: 'Dieser Fakt ist veröffentlicht. Änderungen an Text, Quelle, Quell-URL oder Herkunft senden ihn zurück in den Review und löschen das bisherige Review.'
+    form:
+        lesson:
+            topic: Thema
+            slug: Slug
+            slug_help: 'Kleinbuchstaben, Ziffern und Bindestriche, z. B. einfuehrung-oop.'
+            title: Titel
+            body: 'Inhalt (Markdown)'
+            sort_order: Sortierung
+        fact:
+            key: Schlüssel
+            key_help: 'Kleinbuchstaben, Ziffern und Bindestriche (3-80 Zeichen), z. B. php-1995.'
+            profession: Beruf
+            text: Text
+            source: Quelle
+            source_url: 'Quell-URL'
+            origin: Herkunft
+            active: Aktiv
+        profession:
+            slug: Slug
+            slug_help: 'Kleinbuchstaben, Ziffern und Bindestriche, z. B. fachinformatiker-ae.'
+            name: Name
+            description: Beschreibung
+            active: Aktiv
+        topic:
+            profession: Beruf
+            area: Bereich
+            slug: Slug
+            slug_help: 'Kleinbuchstaben, Ziffern und Bindestriche, z. B. lf-05.'
+            title: Titel
+            description: Beschreibung
+            lf_number: 'Lernfeld-Nummer (LF)'
+            sort_order: Sortierung
+        reject:
+            reason: 'Ablehnungsgrund'
+            reason_help: 'Begründe, warum der Inhalt abgelehnt wird. Pflichtfeld.'
+    flash:
+        profession_created: 'Beruf angelegt.'
+        profession_updated: 'Beruf aktualisiert.'
+        topic_created: 'Thema angelegt.'
+        topic_updated: 'Thema aktualisiert.'
+        lesson_created: 'Lektion als Entwurf angelegt.'
+        lesson_updated: 'Lektion aktualisiert.'
+        lesson_submitted: 'Lektion zum Review eingereicht.'
+        lesson_published: 'Lektion veröffentlicht.'
+        lesson_rejected: 'Lektion abgelehnt.'
+        fact_created: 'Fakt als Entwurf angelegt.'
+        fact_updated: 'Fakt aktualisiert.'
+        fact_submitted: 'Fakt zum Review eingereicht.'
+        fact_published: 'Fakt veröffentlicht.'
+        fact_rejected: 'Fakt abgelehnt.'
+        review_required: 'Der Inhalt wurde geändert und muss vor der Veröffentlichung erneut geprüft werden.'
+    error:
+        profession_slug_taken: 'Ein Beruf mit diesem Slug existiert bereits.'
+        topic_slug_taken: 'Für diesen Beruf existiert bereits ein Thema mit diesem Slug.'
+        lesson_slug_taken: 'Für dieses Thema existiert bereits eine Lektion mit diesem Slug.'
+        fact_key_taken: 'Ein Fakt mit diesem Schlüssel existiert bereits.'
