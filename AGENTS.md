@@ -83,40 +83,38 @@ Tailwind CSS**. Inhalte/Doku/UI auf Deutsch, Code/Commits auf Englisch.
 
 ## Aktueller Status
 
-Phase 0 abgeschlossen (2026-11-20): Planung steht, technische Basis läuft.
-**Lokale Umgebung: Docker** (php 8.4-fpm-alpine, nginx, mariadb:11.8, mailpit;
-Ports nur auf 127.0.0.1). Auf dem Host nur Docker Desktop + Git – kein PHP,
-Composer, Node oder MariaDB installiert. Symfony 7.4 LTS, Doctrine ORM,
-AssetMapper + Tailwind v4 (symfonycasts/tailwind-bundle), PHPUnit, PHPStan (max),
-PHP-CS-Fixer (@Symfony); `composer check` grün. Git-Repo lokal initialisiert,
-kein Remote. CI-Workflow liegt in `.github/workflows/ci.yml`.
+**Rebuild (2026-12-10 bis 2026-12-17):** Anwendungscode neu aufgebaut in
+Blöcken 1–8, alle freigegeben und auf `main` gemergt (alter Stand im Branch
+`archive/phase-1`). Stand nach Block 8:
 
-**Befehls-Konvention:** PHP/Composer/Symfony immer im Container ausführen –
-`docker compose exec -T php …` bzw. `docker compose run --rm php …`.
-`APP_ENV` niemals als echte Umgebungsvariable in `docker-compose.yml` setzen
-(überschreibt PHPUnit's `APP_ENV=test`). Test-DB: `learningside_test`.
+- **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
+  erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
+  Passwort-Reset (`/forgot-password`, `/reset-password/{token}`), Rollen
+  `ROLE_USER`/`ROLE_CREATOR`/`ROLE_MODERATOR`/`ROLE_ADMIN`.
+- **i18n:** Standard Englisch, Deutsch über Umschalter (`/locale/{en|de}`),
+  Browser-Erkennung (`Accept-Language`); UI-Texte in `translations/*.{en,de}.yaml`.
+- **Inhalte:** Profession/Topic/Lesson, Markdown (Raw-HTML escaped) unter
+  `/learn`, YAML-Import `app:content:import`, Review-Veröffentlichung
+  `app:content:publish`. Pilot LF5 (`content/fachinformatiker-ae/schule/lf-05.yaml`).
+- **Daily Fact:** `/facts` + Karte auf Startseite, `app:facts:import`,
+  `app:facts:publish` (`content/facts.yaml`, geprüft).
+- **Noch offen:** Block 9 (Dark Mode, Demo-Seed, Quick-Login dev/test, ggf.
+  Admin-Commands) und Block 10 (Admin-/Workflow-UI). Bis dahin gibt es **keine**
+  Admin-/Demo-Commands, keinen Quick-Login und keinen Dark Mode.
+- **Tests/CI:** `composer check` grün (125 Tests, 840 Assertions); GitHub-Repo
+  privat (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
-Beschlossen: Symfony-Stack,
-local-first/live-ready, Gruppen-Verwaltung (Lehrer/Ausbilder, Klasse optional)
-+ Upload→Aufgaben-Queue (Phase 2, Umwandlung zunächst manuell),
-Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
+**Befehls-Konvention:** PHP/Composer/Symfony immer im Container –
+`docker compose exec -T php …`. `APP_ENV` nie in `docker-compose.yml` setzen
+(überschreibt PHPUnit `APP_ENV=test`). Mails synchron (`message_bus: false`),
+Sessions in `var/sessions/<env>`. Test-DB: `learningside_test` (Zugang in
+`.env.test.local`, gitignored).
+
+Beschlossen: Symfony-Stack, local-first/live-ready, Gruppen-Verwaltung
+(Lehrer/Ausbilder, Klasse optional) + Upload→Aufgaben-Queue (Phase 2, zunächst
+manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
-(Phase 3), **App-Strategie: PWA** auf aktuellem Stack (Phase 3, API-ready).
-Uploads nur für eingeloggte Nutzer; verwaltete Azubi-Accounts:
-lernen + melden + uploaden, kein UGC/Voting.
-Inhaltskonzept: `docs/05-inhalte.md` – **Pilot LF5 beschlossen**, LF1–12 inkl.
-10a–12a gegen KMK-Rahmenlehrplan verifiziert. Weitere Themen: Gerde denkt nach.
-Nächster Schritt: **Phase 1** (Registrierung/Login, Inhalte, MC-Übungen,
-Fortschritt) – Start nach Freigabe durch Gerde.
-
-**Phase 1-Status:** 1a (Auth: Registrierung, E-Mail-Verifizierung, Login mit
-Throttling, Passwort-Reset, Rollen/Admin-Commands) umgesetzt auf
-`feature/phase-1a-auth`. Mails gehen synchron raus (`message_bus: false`).
-Admin anlegen: `docker compose exec php php bin/console app:user:create <email> --admin`.
-Demo-Konten (nur dev/test): `app:demo:seed` (admin@learningside.local / Admin!Test2026).
-Dark Mode ist eingebaut (Umschalter in der Navigation, localStorage + System-Fallback).
-
-**Phase 1-Status:** 1b (Inhaltsmodell Profession/Topic/Lesson, Markdown ohne
-Raw-HTML, Lern-Seiten unter `/lernen`, YAML-Import `app:content:import`,
-Review-Veröffentlichung `app:content:publish`) umgesetzt auf
-`feature/phase-1b-content`. Nächster Schritt: 1c (MC-Übungen, Scoring, Attempts).
+(Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
+Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
+KMK-Rahmenlehrplan verifiziert. Nächster Block: **9 – Dark Mode + Demo-Seed +
+Quick-Login** (nach Voll-Review).
