@@ -74,7 +74,8 @@
             "phpstan/extension-installer": true
         },
         "bump-after-update": true,
-        "sort-packages": true
+        "sort-packages": true,
+        "process-timeout": 900
     },
     "autoload": {
         "psr-4": {

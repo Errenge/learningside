@@ -25,7 +25,7 @@
 | 6 | Markdown-Rendering + Lernseiten (`/learn`) | freigegeben (gemergt) |
 | 7 | YAML-Import + Publish-Command (Review dokumentiert) | freigegeben (gemergt) |
 | 8 | Daily Fact (`docs/07-daily-facts.md`) | freigegeben (gemergt, PR #1) |
-| 9 | Dark Mode + Demo-Seed + Quick-Login (dev/test) | offen |
+| 9 | Dark Mode + Demo-Seed + Quick-Login (dev/test) | freigegeben (gemergt, PR #3) |
 | 10 | Admin-/Workflow-UI (Phase 1e) | offen |
 
 Reihenfolge änderbar – auf Zuruf.

@@ -4,18 +4,18 @@
 
 {% block body %}
     <h1 class="text-2xl font-bold tracking-tight">{{ 'facts.title'|trans }}</h1>
-    <p class="mt-2 text-sm text-slate-600">{{ 'facts.intro'|trans }}</p>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ 'facts.intro'|trans }}</p>
 
     {% if facts is empty %}
-        <p class="mt-6 rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-600">
+        <p class="mt-6 rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
             {{ 'facts.empty'|trans }}
         </p>
     {% else %}
         <ul class="mt-6 space-y-3">
             {% for fact in facts %}
-                <li class="rounded-lg border border-slate-200 bg-white p-4">
-                    <p class="text-slate-800">{{ fact.text }}</p>
-                    <p class="mt-2 text-xs text-slate-500">
+                <li class="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                    <p class="text-slate-800 dark:text-slate-200">{{ fact.text }}</p>
+                    <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
                         {{ 'daily_fact.source'|trans({'%source%': fact.source}) }}
                         {% if fact.sourceUrl and ((fact.sourceUrl|lower) starts with 'https://' or (fact.sourceUrl|lower) starts with 'http://') %}
                             – <a class="underline" href="{{ fact.sourceUrl }}" target="_blank" rel="noopener noreferrer">{{ fact.sourceUrl }}</a>

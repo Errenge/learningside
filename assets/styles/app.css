@@ -1,13 +1,32 @@
 @import "tailwindcss";
 
-/* Dark Mode über die Klasse .dark am <html>-Element (umschaltbar). */
+/* Dark mode via the .dark class on the <html> element (toggleable). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Quellverzeichnisse fuer die Utility-Klassenerkennung (Tailwind v4) */
+/* Source directories for Tailwind v4 utility class detection */
 @source "../../templates";
 @source "../../assets";
 
-/* Lektionsinhalte (Markdown-Ausgabe) */
+/* Style validation errors (form_theme.html.twig) and help texts consistently. */
+.form-errors li {
+    color: var(--color-red-700);
+}
+
+.dark .form-errors li {
+    color: var(--color-red-300);
+}
+
+form [id$="_help"] {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--color-slate-600);
+}
+
+.dark form [id$="_help"] {
+    color: var(--color-slate-400);
+}
+
+/* Lesson content (rendered Markdown) */
 .lesson-content h2 {
     margin-top: 2rem;
     font-size: 1.25rem;
@@ -50,6 +69,10 @@
     font-size: 0.875rem;
 }
 
+.dark .lesson-content code {
+    background-color: var(--color-slate-800);
+}
+
 .lesson-content pre {
     margin-top: 1rem;
     overflow-x: auto;
@@ -73,6 +96,11 @@
     color: var(--color-slate-600);
 }
 
+.dark .lesson-content blockquote {
+    border-left-color: var(--color-slate-600);
+    color: var(--color-slate-300);
+}
+
 .lesson-content table {
     margin-top: 1rem;
     width: 100%;
@@ -85,6 +113,11 @@
     border: 1px solid var(--color-slate-300);
     padding: 0.5rem 0.75rem;
     text-align: left;
+}
+
+.dark .lesson-content th,
+.dark .lesson-content td {
+    border-color: var(--color-slate-700);
 }
 
 .lesson-content a {

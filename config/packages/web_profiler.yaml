@@ -1,10 +1,12 @@
 when@dev:
     web_profiler:
-        toolbar: true
+        # Disabled for local speed (Windows bind mounts). Re-enable when debugging.
+        toolbar: false
 
     framework:
         profiler:
-            collect_serializer_data: true
+            collect: false
+            collect_serializer_data: false
 
 when@test:
     framework:

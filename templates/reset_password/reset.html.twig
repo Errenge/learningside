@@ -5,12 +5,12 @@
 {% block body %}
     <h1 class="text-2xl font-bold tracking-tight">{{ 'reset.reset.title'|trans }}</h1>
 
-    {% set inputClass = 'mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-300' %}
+    {% set inputClass = 'mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-600' %}
 
     {{ form_start(form, {attr: {class: 'mt-6 space-y-5'}}) }}
         {{ form_row(form.plainPassword, {attr: {class: inputClass}}) }}
 
-        <button type="submit" class="w-full rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400">
+        <button type="submit" class="w-full rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white">
             {{ 'reset.reset.submit'|trans }}
         </button>
     {{ form_end(form) }}
