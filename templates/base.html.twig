@@ -44,6 +44,9 @@
                 <div class="flex flex-wrap items-center gap-3 text-sm sm:gap-5">
                     <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_learn') }}">{{ 'nav.learn'|trans }}</a>
                     {% if app.user %}
+                        {% if is_granted('ROLE_MODERATOR') %}
+                            <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_admin') }}">{{ 'nav.admin'|trans }}</a>
+                        {% endif %}
                         <span class="hidden text-slate-600 dark:text-slate-300 sm:inline">{{ app.user.displayName }}</span>
                         <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_home') }}">{{ 'nav.start'|trans }}</a>
                         <form method="post" action="{{ path('app_logout') }}" class="inline">

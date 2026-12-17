@@ -9,6 +9,7 @@ use App\Entity\Profession;
 use App\Enum\ContentStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * @extends ServiceEntityRepository<DailyFact>
@@ -50,5 +51,26 @@ final class DailyFactRepository extends ServiceEntityRepository
         $result = $builder->getQuery()->getResult();
 
         return $result;
+    }
+
+    public function findOneById(string $id): ?DailyFact
+    {
+        try {
+            $uuid = Uuid::fromString($id);
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+
+        return $this->find($uuid);
+    }
+
+    /**
+     * @return list<DailyFact>
+     */
+    public function findAllForAdmin(?ContentStatus $status = null): array
+    {
+        $criteria = null !== $status ? ['status' => $status->value] : [];
+
+        return $this->findBy($criteria, ['key' => 'ASC']);
     }
 }
