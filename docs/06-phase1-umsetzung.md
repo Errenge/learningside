@@ -114,6 +114,11 @@ kleine Commits, `composer check` grün vor Merge nach `main` (Regel A2/B6/B7).
 
 ### 1e – Admin-Bereich & Content-Workflow
 
+> **Rebuild-Hinweis (Block 10):** Umgesetzt ist die Admin-/Workflow-UI für die
+> vorhandenen Entitäten Profession, Topic, Lesson und DailyFact (inkl.
+> Ablehnungsgrund in `reviewNote`). Der Exercise-/Optionen-Editor folgt, sobald
+> das Übungsmodell im Rebuild existiert.
+
 - **Admin-CRUD** (`/admin`, nur `ROLE_ADMIN`/Moderator je Objekt): Profession,
   Topic, Lesson, Exercise (+ Optionen) – Symfony-Forms, Validierung, CSRF.
 - **Workflow-Service:** Übergänge `draft → submitted → published/rejected`,

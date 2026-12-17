@@ -26,6 +26,10 @@
 | 7 | YAML-Import + Publish-Command (Review dokumentiert) | freigegeben (gemergt) |
 | 8 | Daily Fact (`docs/07-daily-facts.md`) | freigegeben (gemergt, PR #1) |
 | 9 | Dark Mode + Demo-Seed + Quick-Login (dev/test) | freigegeben (gemergt, PR #3) |
-| 10 | Admin-/Workflow-UI (Phase 1e) | offen |
+| 10 | Admin-/Workflow-UI (Phase 1e) | freigegeben (gemergt) |
 
 Reihenfolge änderbar – auf Zuruf.
+
+**Block 10 – Scope:** Admin-/Workflow-UI für die im Rebuild vorhandenen
+Inhaltstypen (Profession, Topic, Lesson, DailyFact). Der Exercise-/Optionen-Editor
+aus dem historischen 1e-Konzept folgt, sobald das Übungsmodell existiert.

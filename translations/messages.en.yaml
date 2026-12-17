@@ -10,6 +10,7 @@ nav:
     logout: 'Log out'
     register: Register
     language: Language
+    admin: Admin
 
 home:
     title: LearningSide
@@ -153,3 +154,154 @@ dev:
         hint: 'Signs you in as a demo account without a password.'
         missing: 'Demo account not available.'
         success: 'Signed in with a demo account.'
+
+admin:
+    nav:
+        label: 'Admin navigation'
+        dashboard: Dashboard
+        professions: Professions
+        topics: Topics
+        lessons: Lessons
+        facts: Facts
+    dashboard:
+        title: 'Admin dashboard'
+        intro: 'Manage content and review pending items.'
+        lessons: Lessons
+        facts: Facts
+        taxonomy: Taxonomy
+        total_count: 'Total: %count%'
+        pending_count: 'Waiting for review: %count%'
+        published_count: 'Published: %count%'
+        profession_count: 'Professions: %count%'
+        topic_count: 'Topics: %count%'
+        pending_lessons: 'Lessons waiting for review'
+        pending_facts: 'Facts waiting for review'
+        none_pending: 'Nothing waiting for review.'
+    common:
+        status: Status
+        source: Source
+        actions: Actions
+        active: Active
+        inactive: Inactive
+        edit: Edit
+        create: Create
+        save: Save
+        preview: Preview
+        status_filter: 'Filter by status'
+        all_statuses: 'All statuses'
+        submit_for_review: 'Submit for review'
+        publish: Publish
+        reject: Reject
+        review: Review
+    review:
+        reviewed_by: 'Reviewed by %name% on %date%'
+        not_reviewed: 'Not reviewed yet'
+        note: 'Review note'
+    workflow:
+        title: Workflow
+        no_actions: 'No workflow actions are available for this status.'
+        invalid_transition: 'This action is not allowed for the current status.'
+    professions:
+        title: Professions
+        new: 'New profession'
+        empty: 'No professions yet.'
+        name: Name
+        slug: Slug
+        back: 'Back to professions'
+        edit_title: 'Edit profession'
+        slug_locked: 'The slug is part of the URL and cannot be changed after creation.'
+    topics:
+        title: Topics
+        new: 'New topic'
+        empty: 'No topics yet.'
+        title_column: Title
+        profession: Profession
+        area: Area
+        slug: Slug
+        back: 'Back to topics'
+        edit_title: 'Edit topic'
+        slug_locked: 'Profession and slug are part of the URL and cannot be changed after creation.'
+    lessons:
+        title: Lessons
+        new: 'New lesson'
+        empty: 'No lessons found.'
+        title_column: Title
+        topic: Topic
+        updated: Updated
+        back: 'Back to lessons'
+        new_hint: 'New lessons are created as human-authored drafts and can be submitted for review afterwards.'
+        created_by: 'Created by'
+        edit_title: 'Edit lesson'
+        draft_hint: 'This draft has not been submitted for review yet.'
+        review_hint: 'Review the content, then publish or reject it. Rejecting requires a reason.'
+        published_hint: 'This lesson is published. Changing title or body sends it back to review and clears the previous review.'
+    facts:
+        title: Facts
+        new: 'New fact'
+        empty: 'No facts found.'
+        key: Key
+        active: Active
+        back: 'Back to facts'
+        new_hint: 'New facts are created as drafts and can be submitted for review afterwards.'
+        edit_title: 'Edit fact'
+        profession: Profession
+        global: 'All professions'
+        draft_hint: 'This draft has not been submitted for review yet.'
+        review_hint: 'Review the content, then publish or reject it. Rejecting requires a reason.'
+        published_hint: 'This fact is published. Changing text, source, source URL or origin sends it back to review and clears the previous review.'
+    form:
+        lesson:
+            topic: Topic
+            slug: Slug
+            slug_help: 'Lowercase letters, digits and hyphens, e.g. einfuehrung-oop.'
+            title: Title
+            body: 'Body (Markdown)'
+            sort_order: 'Sort order'
+        fact:
+            key: Key
+            key_help: 'Lowercase letters, digits and hyphens (3-80 characters), e.g. php-1995.'
+            profession: Profession
+            text: Text
+            source: Source
+            source_url: 'Source URL'
+            origin: Origin
+            active: Active
+        profession:
+            slug: Slug
+            slug_help: 'Lowercase letters, digits and hyphens, e.g. fachinformatiker-ae.'
+            name: Name
+            description: Description
+            active: Active
+        topic:
+            profession: Profession
+            area: Area
+            slug: Slug
+            slug_help: 'Lowercase letters, digits and hyphens, e.g. lf-05.'
+            title: Title
+            description: Description
+            lf_number: 'Learning field number (LF)'
+            sort_order: 'Sort order'
+        reject:
+            reason: 'Rejection reason'
+            reason_help: 'Explain why this content is rejected. Required.'
+    flash:
+        profession_created: 'Profession created.'
+        profession_updated: 'Profession updated.'
+        topic_created: 'Topic created.'
+        topic_updated: 'Topic updated.'
+        lesson_created: 'Lesson created as draft.'
+        lesson_updated: 'Lesson updated.'
+        lesson_submitted: 'Lesson submitted for review.'
+        lesson_published: 'Lesson published.'
+        lesson_rejected: 'Lesson rejected.'
+        fact_created: 'Fact created as draft.'
+        fact_updated: 'Fact updated.'
+        fact_submitted: 'Fact submitted for review.'
+        fact_published: 'Fact published.'
+        fact_rejected: 'Fact rejected.'
+        review_required: 'The content changed and must be reviewed again before it is published.'
+    error:
+        profession_slug_taken: 'A profession with this slug already exists.'
+        topic_slug_taken: 'This profession already has a topic with this slug.'
+        lesson_slug_taken: 'This topic already has a lesson with this slug.'
+        fact_key_taken: 'A fact with this key already exists.'

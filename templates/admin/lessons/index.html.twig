@@ -1,0 +1,70 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ 'admin.lessons.title'|trans }} – {{ 'app.name'|trans }}{% endblock %}
+
+{% block admin_body %}
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-2xl font-bold tracking-tight">{{ 'admin.lessons.title'|trans }}</h1>
+        <a class="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white" href="{{ path('app_admin_lesson_new') }}">
+            {{ 'admin.lessons.new'|trans }}
+        </a>
+    </div>
+
+    <nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="{{ 'admin.common.status_filter'|trans }}">
+        <a
+            href="{{ path('app_admin_lesson_index') }}"
+            class="rounded-md border px-2.5 py-1 {{ status is null ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900' : 'border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800' }}"
+            {% if status is null %}aria-current="page"{% endif %}
+        >{{ 'admin.common.all_statuses'|trans }}</a>
+        {% for option in statuses %}
+            <a
+                href="{{ path('app_admin_lesson_index', {status: option.value}) }}"
+                class="rounded-md border px-2.5 py-1 {{ option == status ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900' : 'border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800' }}"
+                {% if option == status %}aria-current="page"{% endif %}
+            >{{ option.labelKey|trans }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if lessons is empty %}
+        <p class="mt-6 rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
+            {{ 'admin.lessons.empty'|trans }}
+        </p>
+    {% else %}
+        <div class="mt-6 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                    <tr>
+                        <th scope="col" class="py-2 pr-3 font-medium">{{ 'admin.lessons.title_column'|trans }}</th>
+                        <th scope="col" class="py-2 pr-3 font-medium">{{ 'admin.lessons.topic'|trans }}</th>
+                        <th scope="col" class="py-2 pr-3 font-medium">{{ 'admin.common.status'|trans }}</th>
+                        <th scope="col" class="py-2 pr-3 font-medium">{{ 'admin.common.source'|trans }}</th>
+                        <th scope="col" class="py-2 pr-3 font-medium">{{ 'admin.lessons.updated'|trans }}</th>
+                        <th scope="col" class="py-2 font-medium">{{ 'admin.common.actions'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lesson in lessons %}
+                        <tr class="border-b border-slate-100 dark:border-slate-800">
+                            <td class="py-2 pr-3">{{ lesson.title }}</td>
+                            <td class="py-2 pr-3">{{ lesson.topic.title }}</td>
+                            <td class="py-2 pr-3">
+                                <span class="rounded bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">{{ lesson.status.labelKey|trans }}</span>
+                            </td>
+                            <td class="py-2 pr-3">
+                                {% if lesson.source.value == 'ai' %}
+                                    <span class="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100">{{ lesson.source.labelKey|trans }}</span>
+                                {% else %}
+                                    <span class="text-slate-600 dark:text-slate-400">{{ lesson.source.labelKey|trans }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-2 pr-3 text-slate-600 dark:text-slate-400">{{ lesson.updatedAt|date('d.m.Y') }}</td>
+                            <td class="py-2">
+                                <a class="underline" href="{{ path('app_admin_lesson_edit', {id: lesson.id.toRfc4122()}) }}">{{ 'admin.common.edit'|trans }}</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}
