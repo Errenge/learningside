@@ -131,8 +131,8 @@ LearningSide/
 - Bei Live-Switch: EU-Hosting (Kandidaten: Hetzner VPS ~4–5 €/Monat oder
   All-Inkl/netcup Managed), AVV, `.env`-Prod-Secrets, Deployer, rechtliche
   Seiten aktivieren. Keine Entscheidung jetzt nötig.
-- **Demo-Modus:** `app:demo:seed` (nur dev/test) erzeugt Beispielinhalte +
-  Demo-Accounts (Lehrer/Schüler) für Vorführungen.
+- **Demo-Modus:** `app:demo:seed` (nur dev/test) legt zwei Demo-Konten
+  (`ROLE_ADMIN`, `ROLE_USER`) für lokale Anmeldung/Quick-Login an – keine Inhalte.
 
 ## Uploads & KI-Anbindung (Phase 2, Konzept)
 

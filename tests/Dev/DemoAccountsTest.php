@@ -21,10 +21,11 @@ final class DemoAccountsTest extends TestCase
     public function testEmailsMatchAccounts(): void
     {
         self::assertSame(
-            array_map(static fn (array $account): string => $account['email'], DemoAccounts::ACCOUNTS),
+            ['admin@learningside.local', 'azubi@learningside.local'],
             DemoAccounts::emails(),
         );
-        self::assertContains('admin@learningside.local', DemoAccounts::emails());
+        self::assertNotContains('ADMIN@learningside.local', DemoAccounts::emails());
+        self::assertNotContains('Admin@learningside.local', DemoAccounts::emails());
     }
 
     public function testAdminAccountHasAdminRoleAndAllAccountsAreComplete(): void

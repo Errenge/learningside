@@ -142,6 +142,7 @@ facts:
     empty: 'Noch keine Fakten vorhanden.'
 
 theme:
+    toggle: 'Hell-/Dunkelmodus umschalten'
     switch_to_dark: 'Zum dunklen Design wechseln'
     switch_to_light: 'Zum hellen Design wechseln'
 
@@ -151,4 +152,4 @@ dev:
         environment: 'nur dev/test'
         hint: 'Meldet dich ohne Passwort als Demo-Konto an.'
         missing: 'Demo-Konto nicht verfügbar.'
-        success: 'Angemeldet als %name%.'
+        success: 'Mit Demo-Konto angemeldet.'
