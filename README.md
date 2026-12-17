@@ -20,7 +20,7 @@ Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
 Inhaltsmodell mit Markdown-Lernseiten unter `/learn`, YAML-Import +
 Review-Veröffentlichung, Daily Fact (`/facts`), Dark Mode, Demo-Konten +
 Quick-Login (nur dev/test).
-`composer check` grün (140 Tests / 967 Assertions).
+`composer check` grün (140 Tests / 969 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
