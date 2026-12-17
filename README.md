@@ -13,20 +13,20 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–8 abgeschlossen (2026-12-17).** Der Anwendungscode wurde
+**Rebuild – Blöcke 1–9 abgeschlossen (2026-12-17).** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
 Inhaltsmodell mit Markdown-Lernseiten unter `/learn`, YAML-Import +
-Review-Veröffentlichung, Daily Fact (`/facts`).
-`composer check` grün (125 Tests / 840 Assertions).
+Review-Veröffentlichung, Daily Fact (`/facts`), Dark Mode, Demo-Konten +
+Quick-Login (nur dev/test).
+`composer check` grün (140 Tests / 967 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Offen:** Block 9 (Dark Mode, Demo-Seed, Quick-Login dev/test) und Block 10
-(Admin-/Workflow-UI).
+**Offen:** Block 10 (Admin-/Workflow-UI).
 
 ## Stack
 
@@ -80,6 +80,12 @@ docker compose exec -T php composer check
   `.env.local` im `test`-Environment absichtlich ignoriert.
 - Mails werden **synchron** versendet (`framework.mailer.message_bus: false`),
   damit Bestätigungs-/Reset-Mails ohne Messenger-Worker in Mailpit landen.
+- Lokale Performance: OPcache prüft Dateiänderungen nur alle 60 s
+  (`docker/php/opcache.ini`) – nach PHP-Änderungen ggf. `docker compose restart php`.
+  Der Dev-Profiler/ die Debug-Toolbar sind für schnellere Seiten deaktiviert
+  (`config/packages/web_profiler.yaml`). Die größte Bremse bleibt der
+  Windows-Bind-Mount von Docker Desktop; ein Projektordner im WSL2-Dateisystem
+  wäre deutlich schneller.
 
 ### Inhalte importieren und prüfen
 
@@ -106,14 +112,38 @@ Fakten: `content/facts.yaml`). KI-Entwürfe werden **nie** ungeprüft veröffent
 - Oberfläche auf **Englisch** (Standard) und **Deutsch** umschaltbar; die
   Browser-Sprache wird beim ersten Besuch erkannt (`Accept-Language`).
 
-### Geplant (Block 9 / 10)
+### Demo-Konten mit Testdaten (nur dev/test)
 
-- **Block 9:** Dark Mode, Demo-Konten (`app:demo:seed`, nur dev/test),
-  Quick-Login auf der Login-Seite (nur dev/test), ggf. Admin-/User-Commands.
+```powershell
+docker compose exec php php bin/console app:demo:seed
+```
+
+| E-Mail | Passwort | Rolle |
+|---|---|---|
+| `admin@learningside.local` | `Admin!Test2026` | `ROLE_ADMIN` |
+| `azubi@learningside.local` | `Azubi!Test2026` | `ROLE_USER` |
+
+Idempotent (bestehende Konten bleiben unverändert). Der Befehl verweigert
+sich außerhalb von `dev`/`test` – Demo-Zugangsdaten dürfen nie produktiv sein.
+Der Demo-Admin dient zugleich als Reviewer für `app:content:publish` und
+`app:facts:publish`.
+
+### Schnell-Anmeldung (nur dev/test)
+
+Auf der Login-Seite gibt es in `dev`/`test` zusätzlich zwei Buttons
+(„Admin (Demo)", „Azubi (Demo)"), die dich ohne Passwort direkt anmelden
+(`POST /dev/quick-login`, CSRF + Allowlist). Außerhalb von `dev`/`test` nicht erreichbar.
+
+### Dark Mode
+
+Über den Button rechts in der Navigation lässt sich zwischen **hell und dunkel**
+wechseln. Die Auswahl wird im Browser gespeichert (`localStorage`), ohne
+gespeicherte Auswahl gilt die Systemeinstellung (`prefers-color-scheme`).
+Der Initialzustand wird per Inline-Script im `<head>` vor dem ersten Paint gesetzt.
+
+### Geplant (Block 10)
+
 - **Block 10:** Admin-/Workflow-UI (Inhalte pflegen, Reviews freigeben).
-- Bis dahin gibt es noch keine Admin- oder Demo-Commands; ein Reviewer-Konto
-  für `app:content:publish`/`app:facts:publish` muss vorerst manuell in der DB
-  angelegt werden (Rollen `ROLE_ADMIN` bzw. `ROLE_MODERATOR`).
 
 Details und Begründungen: [docs/03-architektur.md](docs/03-architektur.md).
 

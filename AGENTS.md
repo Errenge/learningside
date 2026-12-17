@@ -84,8 +84,7 @@ Tailwind CSS**. Inhalte/Doku/UI auf Deutsch, Code/Commits auf Englisch.
 ## Aktueller Status
 
 **Rebuild (2026-12-10 bis 2026-12-17):** Anwendungscode neu aufgebaut in
-Blöcken 1–8, alle freigegeben und auf `main` gemergt (alter Stand im Branch
-`archive/phase-1`). Stand nach Block 8:
+Blöcken 1–9 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -98,10 +97,14 @@ Blöcken 1–8, alle freigegeben und auf `main` gemergt (alter Stand im Branch
   `app:content:publish`. Pilot LF5 (`content/fachinformatiker-ae/schule/lf-05.yaml`).
 - **Daily Fact:** `/facts` + Karte auf Startseite, `app:facts:import`,
   `app:facts:publish` (`content/facts.yaml`, geprüft).
-- **Noch offen:** Block 9 (Dark Mode, Demo-Seed, Quick-Login dev/test, ggf.
-  Admin-Commands) und Block 10 (Admin-/Workflow-UI). Bis dahin gibt es **keine**
-  Admin-/Demo-Commands, keinen Quick-Login und keinen Dark Mode.
-- **Tests/CI:** `composer check` grün (125 Tests, 840 Assertions); GitHub-Repo
+- **Dark Mode:** Umschalter hell/dunkel in der Navigation (`localStorage` +
+  System-Fallback, Pre-Paint-Script im `<head>`, Tailwind `@custom-variant dark`).
+- **Demo (nur dev/test):** `app:demo:seed` legt zwei Demo-Konten an
+  (admin@learningside.local / Admin!Test2026; azubi@learningside.local /
+  Azubi!Test2026); Quick-Login-Buttons auf der Login-Seite (`POST /dev/quick-login`).
+  Beide Funktionen sind außerhalb von `dev`/`test` gesperrt.
+- **Noch offen:** Block 10 (Admin-/Workflow-UI).
+- **Tests/CI:** `composer check` grün (140 Tests, 967 Assertions); GitHub-Repo
   privat (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 **Befehls-Konvention:** PHP/Composer/Symfony immer im Container –
@@ -116,5 +119,4 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Block: **9 – Dark Mode + Demo-Seed +
-Quick-Login** (nach Voll-Review).
+KMK-Rahmenlehrplan verifiziert. Nächster Block: **10 – Admin-/Workflow-UI**.
