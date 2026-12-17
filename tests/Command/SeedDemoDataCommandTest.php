@@ -51,6 +51,8 @@ final class SeedDemoDataCommandTest extends DatabaseKernelTestCase
 
         self::assertSame(Command::SUCCESS, $exitCode);
         self::assertStringContainsString('already exists', $secondRun->getDisplay());
+        self::assertStringNotContainsString('Admin!Test2026', $secondRun->getDisplay());
+        self::assertStringNotContainsString('Azubi!Test2026', $secondRun->getDisplay());
         self::assertSame(2, $repository->count([]));
     }
 
@@ -72,6 +74,8 @@ final class SeedDemoDataCommandTest extends DatabaseKernelTestCase
         self::assertSame(Command::SUCCESS, $exitCode);
         self::assertStringContainsString('already exists', $tester->getDisplay());
         self::assertStringContainsString('created', $tester->getDisplay());
+        self::assertStringNotContainsString('Admin!Test2026', $tester->getDisplay());
+        self::assertStringContainsString('Azubi!Test2026', $tester->getDisplay());
         self::assertSame(2, $this->service(UserRepository::class)->count([]));
 
         /** @var EntityManagerInterface $entityManager */

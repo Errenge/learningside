@@ -3,10 +3,10 @@ import { Controller } from '@hotwired/stimulus';
 /*
  * Light/dark mode toggle.
  *
- * The initial state is applied early in <head> (inline script in base.html.twig)
- * so there is no flash of the light theme on load. This controller only syncs
- * the UI (icons, labels) and persists the choice in localStorage.
- * Labels describe the action and come from data attributes rendered via translations.
+ * The initial theme is applied early in <head> (inline script in base.html.twig)
+ * and the icons are switched purely via CSS (dark:hidden / hidden dark:block),
+ * so there is no flash and no mismatch when JavaScript is disabled. This
+ * controller only syncs the action label and persists the choice in localStorage.
  */
 export default class extends Controller {
     static values = { storageKey: { type: String, default: 'theme' } };
@@ -48,11 +48,6 @@ export default class extends Controller {
             this.element.setAttribute('aria-label', label);
             this.element.setAttribute('title', label);
         }
-
-        this.element.querySelectorAll('[data-theme-icon]').forEach((icon) => {
-            const iconTheme = icon.getAttribute('data-theme-icon');
-            icon.classList.toggle('hidden', iconTheme !== theme);
-        });
     }
 
     readStoredTheme() {

@@ -47,6 +47,8 @@ final class SeedDemoDataCommand extends Command
 
         $rows = [];
         $created = 0;
+        /** @var list<string> $createdEmails */
+        $createdEmails = [];
 
         foreach (DemoAccounts::ACCOUNTS as $account) {
             $existing = $this->users->findOneByEmail($account['email']);
@@ -66,6 +68,7 @@ final class SeedDemoDataCommand extends Command
 
             $this->entityManager->persist($user);
             ++$created;
+            $createdEmails[] = $account['email'];
 
             $rows[] = [$account['email'], implode(', ', $user->getRoles()), 'created'];
         }
@@ -75,9 +78,13 @@ final class SeedDemoDataCommand extends Command
         $io->table(['E-mail', 'Roles', 'Status'], $rows);
         $io->success(\sprintf('%d demo account(s) created (%s).', $created, $this->environment));
 
-        $io->writeln('<comment>Passwords (dev/test only):</comment>');
-        foreach (DemoAccounts::ACCOUNTS as $account) {
-            $io->writeln(\sprintf('  %s  →  %s', $account['email'], $account['password']));
+        if ([] !== $createdEmails) {
+            $io->writeln('<comment>Passwords for newly created accounts (dev/test only):</comment>');
+            foreach (DemoAccounts::ACCOUNTS as $account) {
+                if (\in_array($account['email'], $createdEmails, true)) {
+                    $io->writeln(\sprintf('  %s  →  %s', $account['email'], $account['password']));
+                }
+            }
         }
 
         return Command::SUCCESS;

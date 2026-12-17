@@ -142,6 +142,7 @@ facts:
     empty: 'No facts yet.'
 
 theme:
+    toggle: 'Toggle light/dark mode'
     switch_to_dark: 'Switch to dark mode'
     switch_to_light: 'Switch to light mode'
 
@@ -151,4 +152,4 @@ dev:
         environment: 'dev/test only'
         hint: 'Signs you in as a demo account without a password.'
         missing: 'Demo account not available.'
-        success: 'Signed in as %name%.'
+        success: 'Signed in with a demo account.'
