@@ -23,7 +23,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
  * Publishes a submitted lesson after human review and records reviewer + date.
- * The admin UI will use the same workflow service later.
+ * The admin UI uses the same workflow service.
  */
 #[AsCommand(
     name: 'app:content:publish',

@@ -50,6 +50,9 @@ class Lesson
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $reviewedAt = null;
 
+    #[ORM\Column(length: 500, nullable: true)]
+    private ?string $reviewNote = null;
+
     #[ORM\Column]
     private int $sortOrder = 0;
 
@@ -142,6 +145,16 @@ class Lesson
     public function setReviewedAt(?\DateTimeImmutable $reviewedAt): void
     {
         $this->reviewedAt = $reviewedAt;
+    }
+
+    public function getReviewNote(): ?string
+    {
+        return $this->reviewNote;
+    }
+
+    public function setReviewNote(?string $reviewNote): void
+    {
+        $this->reviewNote = $reviewNote;
     }
 
     public function getSortOrder(): int
