@@ -5,9 +5,11 @@
 ## Arbeitsweise
 
 1. Block im Arbeitsverzeichnis schreiben (**nicht committen**).
-2. Diff im Chat zeigen.
-3. Gerde gibt frei oder fordert Änderungen.
-4. Erst nach Freigabe: Commit → nächster Block.
+2. Frischen Review-Agenten (leerer Kontext) den Diff prüfen lassen; Befunde
+   beheben und nachprüfen lassen, bis er zufrieden ist.
+3. Inhalte zusätzlich von **zwei unabhängigen Agenten** fachlich prüfen lassen.
+4. Diff im Chat zeigen – erst jetzt geht der Block an Gerde zur Freigabe.
+5. Nach Freigabe: Branch, Commit, Push, Pull Request (`gh pr create`), Merge.
 
 ## Blöcke
 

@@ -10,6 +10,8 @@ parameters:
     app.mailer_from: 'noreply@learningside.local'
     # Gültigkeit des E-Mail-Bestätigungslinks in Sekunden (1 Stunde)
     app.verification_link_lifetime: 3600
+    # Zeitzone für "heute" (Fakt des Tages)
+    app.timezone: 'Europe/Berlin'
 
 services:
     # default configuration for services in *this* file

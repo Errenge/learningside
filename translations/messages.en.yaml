@@ -125,3 +125,13 @@ learn:
         ai_badge: 'AI-generated'
         not_published: 'Not published: %status%'
         reviewed_by: 'Reviewed by %name% on %date%'
+
+daily_fact:
+    title: 'Fact of the day'
+    source: 'Source: %source%'
+    all: 'All facts'
+
+facts:
+    title: Facts
+    intro: 'Short facts about the profession – one new fact every day.'
+    empty: 'No facts yet.'

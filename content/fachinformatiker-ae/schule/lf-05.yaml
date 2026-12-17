@@ -34,39 +34,42 @@ lessons:
 
       declare(strict_types=1);
 
-      final class Konto
+      final class Account
       {
           public function __construct(
-              private string $inhaber,
-              private float $saldo = 0.0,
+              private float $balance = 0.0,
           ) {
           }
 
-          public function einzahlung(float $betrag): void
+          public function deposit(float $amount): void
           {
-              if ($betrag <= 0) {
-                  throw new InvalidArgumentException('Betrag muss positiv sein.');
+              if ($amount <= 0) {
+                  throw new InvalidArgumentException('Amount must be positive.');
               }
 
-              $this->saldo += $betrag;
+              $this->balance += $amount;
           }
 
-          public function getSaldo(): float
+          public function getBalance(): float
           {
-              return $this->saldo;
+              return $this->balance;
           }
       }
 
-      $konto = new Konto('Alex');
-      $konto->einzahlung(50.0);
-      echo $konto->getSaldo(); // 50
+      $account = new Account();
+      $account->deposit(50.0);
+      echo $account->getBalance(); // 50
       ```
 
       ## Kapselung (Sichtbarkeit)
 
       Mit `private` verhindern wir, dass Code von außen den Saldo beliebig
-      verändert. Änderungen laufen nur über die Methode `einzahlung()` – dort
+      verändert. Änderungen laufen nur über die Methode `deposit()` – dort
       können Regeln geprüft werden. Das nennt man **Kapselung**.
+
+      **Hinweis:** Für echte Geldbeträge sind Fließkommazahlen (`float`) ungeeignet,
+      weil Rundungsfehler entstehen. In der Praxis nutzt man Integer-Cent oder
+      Dezimaltypen (z. B. `bcmath`).
 
       ## Typische Prüfungsfragen
 
@@ -95,10 +98,10 @@ lessons:
       ## Abfragen mit SQL
 
       ```sql
-      SELECT titel, jahr
-      FROM lektion
+      SELECT title, year
+      FROM lesson
       WHERE status = 'published'
-      ORDER BY jahr DESC;
+      ORDER BY year DESC;
       ```
 
       - `SELECT` wählt Spalten aus,
@@ -114,11 +117,11 @@ lessons:
 
       $pdo = new PDO('mysql:host=db;dbname=learningside;charset=utf8mb4', 'user', 'pass');
 
-      $statement = $pdo->prepare('SELECT titel FROM lektion WHERE status = :status');
+      $statement = $pdo->prepare('SELECT title FROM lesson WHERE status = :status');
       $statement->execute(['status' => 'published']);
 
-      foreach ($statement->fetchAll(PDO::FETCH_COLUMN) as $titel) {
-          echo $titel, PHP_EOL;
+      foreach ($statement->fetchAll(PDO::FETCH_COLUMN) as $title) {
+          echo $title, PHP_EOL;
       }
       ```
 
