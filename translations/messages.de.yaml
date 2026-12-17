@@ -140,3 +140,15 @@ facts:
     title: Fakten
     intro: 'Kurze Fakten zum Beruf – jeden Tag ein neuer Fakt.'
     empty: 'Noch keine Fakten vorhanden.'
+
+theme:
+    switch_to_dark: 'Zum dunklen Design wechseln'
+    switch_to_light: 'Zum hellen Design wechseln'
+
+dev:
+    quick_login:
+        title: 'Schnell-Anmeldung'
+        environment: 'nur dev/test'
+        hint: 'Meldet dich ohne Passwort als Demo-Konto an.'
+        missing: 'Demo-Konto nicht verfügbar.'
+        success: 'Angemeldet als %name%.'

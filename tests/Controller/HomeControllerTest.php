@@ -16,4 +16,30 @@ final class HomeControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'LearningSide');
     }
+
+    public function testThemeToggleIsAvailable(): void
+    {
+        $client = static::createClient();
+        $crawler = $client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+
+        $toggle = $crawler->filter('button[data-controller="theme"]');
+        self::assertCount(1, $toggle);
+        self::assertNull($toggle->attr('aria-pressed'));
+        self::assertSame('Switch to dark mode', $toggle->attr('aria-label'));
+        self::assertSame('Switch to dark mode', $toggle->attr('data-label-to-dark'));
+        self::assertSame('Switch to light mode', $toggle->attr('data-label-to-light'));
+
+        self::assertCount(1, $toggle->filter('[data-theme-icon="light"]'));
+        self::assertCount(1, $toggle->filter('[data-theme-icon="dark"]'));
+        self::assertStringNotContainsString('hidden', (string) $toggle->filter('[data-theme-icon="light"]')->attr('class'));
+        self::assertStringContainsString('hidden', (string) $toggle->filter('[data-theme-icon="dark"]')->attr('class'));
+
+        $content = (string) $client->getResponse()->getContent();
+
+        // Dark theme classes and pre-paint initialisation are present.
+        self::assertStringContainsString('dark:bg-slate-950', $content);
+        self::assertStringContainsString("localStorage.getItem('theme')", $content);
+    }
 }
