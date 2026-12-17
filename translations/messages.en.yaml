@@ -3,6 +3,7 @@ app:
 
 nav:
     skip: 'Skip to content'
+    main: 'Main navigation'
     start: Start
     learn: Learn
     login: 'Log in'
@@ -59,6 +60,10 @@ registration:
     flash:
         verified: 'Your e-mail address has been confirmed.'
         already_verified: 'Your e-mail address was already confirmed.'
+        resent: 'We sent you a new confirmation e-mail.'
+    resend:
+        text: 'Your e-mail address is not confirmed yet.'
+        button: 'Resend confirmation e-mail'
     verification:
         expired: 'The confirmation link has expired.'
         invalid: 'The confirmation link is invalid.'
