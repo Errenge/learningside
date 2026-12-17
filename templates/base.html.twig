@@ -32,13 +32,16 @@
         {% endblock %}
     </head>
     <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+        {% set currentRoute = app.request.attributes.get('_route') ?? '' %}
+        {% set containerWidth = currentRoute starts with 'app_admin' ? 'max-w-6xl' : 'max-w-3xl' %}
+
         <a
             href="#main"
             class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:shadow dark:focus:bg-slate-900"
         >{{ 'nav.skip'|trans }}</a>
 
         <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-            <nav class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3" aria-label="{{ 'nav.main'|trans }}">
+            <nav class="mx-auto flex w-full {{ containerWidth }} flex-wrap items-center justify-between gap-3 px-4 py-3" aria-label="{{ 'nav.main'|trans }}">
                 <a href="{{ path('app_home') }}" class="text-lg font-bold tracking-tight">{{ 'app.name'|trans }}</a>
 
                 <div class="flex flex-wrap items-center gap-3 text-sm sm:gap-5">
@@ -94,7 +97,7 @@
 
         {% if app.user and not app.user.emailVerified %}
             <div class="border-b border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950">
-                <div class="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 px-4 py-2 text-sm text-amber-900 dark:text-amber-100">
+                <div class="mx-auto flex w-full {{ containerWidth }} flex-wrap items-center gap-2 px-4 py-2 text-sm text-amber-900 dark:text-amber-100">
                     <span>{{ 'registration.resend.text'|trans }}</span>
                     <form method="post" action="{{ path('app_resend_verification_email') }}" class="inline">
                         <input type="hidden" name="_token" value="{{ csrf_token('resend_verification') }}">
@@ -110,14 +113,14 @@
                 error: 'border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100',
                 info: 'border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-100',
             }[type]|default('border-slate-300 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100') %}
-            <div class="mx-auto mt-4 w-full max-w-3xl space-y-2 px-4">
+            <div class="mx-auto mt-4 w-full {{ containerWidth }} space-y-2 px-4">
                 {% for message in messages %}
                     <div class="rounded-md border px-4 py-3 text-sm {{ tone }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ message|trans }}</div>
                 {% endfor %}
             </div>
         {% endfor %}
 
-        <main id="main" class="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+        <main id="main" class="mx-auto w-full {{ containerWidth }} flex-1 px-4 py-8">
             {% block body %}{% endblock %}
         </main>
     </body>

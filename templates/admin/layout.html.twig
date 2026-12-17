@@ -20,5 +20,7 @@
         {% endfor %}
     </nav>
 
-    {% block admin_body %}{% endblock %}
+    <div class="{% block admin_width %}w-full{% endblock %}">
+        {% block admin_body %}{% endblock %}
+    </div>
 {% endblock %}
