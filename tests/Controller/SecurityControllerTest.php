@@ -61,10 +61,12 @@ final class SecurityControllerTest extends DatabaseWebTestCase
         $crawler = $client->request('GET', '/');
         $client->submit($crawler->filter('form[action="/logout"]')->form());
 
-        self::assertResponseRedirects('/');
+        self::assertResponseRedirects('/login');
 
         $client->followRedirect();
-        self::assertSelectorTextContains('body', 'Log in');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Log in');
+        self::assertSelectorNotExists('form[action="/logout"]');
     }
 
     public function testLoginIsThrottledAfterFiveFailedAttempts(): void
