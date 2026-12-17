@@ -40,6 +40,12 @@ final class LessonVoter extends Voter
             return true;
         }
 
+        $createdBy = $subject->getCreatedBy();
+
+        if (null !== $createdBy && $user->getId()->equals($createdBy->getId())) {
+            return true;
+        }
+
         $roles = $user->getRoles();
 
         return \in_array(User::ROLE_ADMIN, $roles, true)

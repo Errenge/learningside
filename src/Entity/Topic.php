@@ -14,7 +14,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: TopicRepository::class)]
 #[ORM\Table(name: 'topic')]
-#[ORM\UniqueConstraint(name: 'uniq_topic_profession_slug_area', columns: ['profession_id', 'slug', 'area'])]
+#[ORM\UniqueConstraint(name: 'uniq_topic_profession_slug', columns: ['profession_id', 'slug'])]
 class Topic
 {
     #[ORM\Id]
@@ -72,6 +72,11 @@ class Topic
     public function getArea(): TopicArea
     {
         return $this->area;
+    }
+
+    public function setArea(TopicArea $area): void
+    {
+        $this->area = $area;
     }
 
     public function getSlug(): string
