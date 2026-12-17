@@ -21,12 +21,49 @@ final class LocaleController extends AbstractController
 
         $request->getSession()->set('_locale', $locale);
 
-        $referer = $request->headers->get('referer');
+        $target = $this->safeRedirectTarget($request->headers->get('referer'), $request);
 
-        if (null !== $referer && str_starts_with($referer, $request->getSchemeAndHttpHost())) {
-            return $this->redirect($referer);
+        if (null !== $target) {
+            return $this->redirect($target);
         }
 
         return $this->redirectToRoute('app_home');
+    }
+
+    /**
+     * Only redirect back to the same origin (scheme, host and port must match
+     * exactly); the target is reduced to path + query to rule out open redirects.
+     */
+    private function safeRedirectTarget(?string $referer, Request $request): ?string
+    {
+        if (null === $referer || '' === $referer) {
+            return null;
+        }
+
+        $parts = parse_url($referer);
+
+        if (!\is_array($parts) || !isset($parts['scheme'], $parts['host'])) {
+            return null;
+        }
+
+        $scheme = strtolower($parts['scheme']);
+        $host = strtolower($parts['host']);
+        $port = $parts['port'] ?? ('https' === $scheme ? 443 : 80);
+
+        if (!\in_array($scheme, ['http', 'https'], true)
+            || $scheme !== $request->getScheme()
+            || $host !== strtolower($request->getHost())
+            || $port !== $request->getPort()
+        ) {
+            return null;
+        }
+
+        $path = $parts['path'] ?? '/';
+
+        if (!str_starts_with($path, '/') || str_starts_with($path, '//')) {
+            return null;
+        }
+
+        return $path.(isset($parts['query']) ? '?'.$parts['query'] : '');
     }
 }

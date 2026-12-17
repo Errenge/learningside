@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\Exception\SignedUriException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
@@ -24,6 +25,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class RegistrationController extends AbstractController
@@ -35,6 +38,7 @@ final class RegistrationController extends AbstractController
         private readonly UriSigner $uriSigner,
         private readonly MailerInterface $mailer,
         private readonly RateLimiterFactory $registrationLimiter,
+        private readonly RateLimiterFactory $emailVerificationResendLimiter,
         private readonly TranslatorInterface $translator,
         #[Autowire('%app.mailer_from%')]
         private readonly string $mailerFrom,
@@ -113,6 +117,34 @@ final class RegistrationController extends AbstractController
         } else {
             $this->addFlash('info', 'registration.flash.already_verified');
         }
+
+        return $this->redirectToRoute('app_home');
+    }
+
+    #[Route('/email/resend', name: 'app_resend_verification_email', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function resendVerificationEmail(Request $request, #[CurrentUser] User $user): Response
+    {
+        if (!$this->isCsrfTokenValid('resend_verification', $request->request->getString('_token'))) {
+            throw new AccessDeniedHttpException('Invalid CSRF token.');
+        }
+
+        if ($user->isEmailVerified()) {
+            $this->addFlash('info', 'registration.flash.already_verified');
+
+            return $this->redirectToRoute('app_home');
+        }
+
+        $limit = $this->emailVerificationResendLimiter
+            ->create($user->getId()->toRfc4122())
+            ->consume();
+
+        if (!$limit->isAccepted()) {
+            throw new TooManyRequestsHttpException(max(1, $limit->getRetryAfter()->getTimestamp() - time()), 'Too many verification e-mail requests. Please try again later.');
+        }
+
+        $this->sendVerificationEmail($user);
+        $this->addFlash('success', 'registration.flash.resent');
 
         return $this->redirectToRoute('app_home');
     }
