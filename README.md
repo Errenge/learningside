@@ -20,7 +20,7 @@ Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
 Inhaltsmodell mit Markdown-Lernseiten unter `/learn`, YAML-Import +
 Review-Veröffentlichung, Daily Fact (`/facts`), Dark Mode, Demo-Konten +
 Quick-Login (nur dev/test).
-`composer check` grün (140 Tests / 969 Assertions).
+`composer check` grün (140 Tests / 974 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
@@ -85,7 +85,8 @@ docker compose exec -T php composer check
   Der Dev-Profiler/ die Debug-Toolbar sind für schnellere Seiten deaktiviert
   (`config/packages/web_profiler.yaml`). Die größte Bremse bleibt der
   Windows-Bind-Mount von Docker Desktop; ein Projektordner im WSL2-Dateisystem
-  wäre deutlich schneller.
+  wäre deutlich schneller. Für Produktion: `opcache.validate_timestamps=0` setzen
+  und php-fpm beim Deploy neu laden.
 
 ### Inhalte importieren und prüfen
 
