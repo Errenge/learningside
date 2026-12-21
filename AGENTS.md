@@ -85,7 +85,7 @@ Tailwind CSS**. Inhalte/Doku/UI auf Deutsch, Code/Commits auf Englisch.
 ## Aktueller Status
 
 **Rebuild (2026-12-10 bis 2026-12-17):** Anwendungscode neu aufgebaut in
-Blöcken 1–10 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
+Blöcken 1–11 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -110,7 +110,11 @@ Blöcken 1–10 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   (Ablehnungsgrund in `reviewNote`; Inhaltsänderungen an veröffentlichten
   Inhalten setzen zurück auf `submitted`). Aufgaben-Editor folgt mit dem
   Übungsmodell.
-- **Tests/CI:** `composer check` grün (182 Tests, 1591 Assertions); GitHub-Repo
+- **Übungsmodell (Block 11):** `Exercise`, `ExerciseOption`, `Attempt` + Enums
+  (`ExerciseType` nur MC, `Difficulty`), Repositories, `ExerciseVoter`,
+  `McScoringService` (Single 100/0, Multiple Teilpunkte geklemmt 0–100,
+  `passed` = 100) und Migration; noch ohne UI/Import.
+- **Tests/CI:** `composer check` grün (214 Tests, 1727 Assertions); GitHub-Repo
   privat (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 **Befehls-Konvention:** PHP/Composer/Symfony immer im Container –
@@ -125,4 +129,4 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Block: nach Absprache (Aufgaben-Editor bzw. Phase 1f – Rechtliches/Live-Bereitschaft).
+KMK-Rahmenlehrplan verifiziert. Nächster Block: 12 – Übungsimport & Review-Veröffentlichung.
