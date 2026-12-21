@@ -29,7 +29,7 @@
 - `difficulty` (Enum: `easy` | `medium` | `hard`)
 - `questionMarkdown`, `explanationMarkdown` (**Pflicht**: warum ist die Lösung richtig?)
 - `status` (ContentStatus), `source` (`ai` | `human`)
-- `createdBy`, `reviewedBy`, `reviewedAt`, `createdAt`, `updatedAt`
+- `createdBy`, `reviewedBy`, `reviewedAt`, `reviewNote` (nullable, max. 500 – Begründung bei Ablehnung), `createdAt`, `updatedAt`
 - MC: `options` (OneToMany ExerciseOption: `text`, `isCorrect`, `sortOrder`)
 - Freitext: `sampleSolutionMarkdown` (Selbstvergleich, keine Auto-Bewertung in Phase 2)
 - Flashcard: `frontMarkdown` / `backMarkdown`

@@ -305,3 +305,12 @@ admin:
         topic_slug_taken: 'This profession already has a topic with this slug.'
         lesson_slug_taken: 'This topic already has a lesson with this slug.'
         fact_key_taken: 'A fact with this key already exists.'
+
+exercise:
+    type:
+        mc_single: 'Single choice'
+        mc_multiple: 'Multiple choice'
+    difficulty:
+        easy: Easy
+        medium: Medium
+        hard: Hard

@@ -84,6 +84,10 @@ kleine Commits, `composer check` grün vor Merge nach `main` (Regel A2/B6/B7).
 
 ### 1c – MC-Übungen & Auswertung
 
+> **Rebuild-Hinweis (Block 11):** Entities, Migration, Repositories,
+> `ExerciseVoter` und der `McScoringService` sind umgesetzt. Import, Quiz-UI,
+> Fortschritt und Admin-Editor folgen in den Blöcken 12–15.
+
 - **Entities:** `Exercise` (`type`: nur `mc_single|mc_multiple` – weitere Typen
   erst Phase 2/3, `difficulty`, `questionMarkdown`, `explanationMarkdown`
   **Pflicht**, Status/Source/Review-Felder), `ExerciseOption` (`text`,

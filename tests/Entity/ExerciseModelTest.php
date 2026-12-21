@@ -1,0 +1,166 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Entity;
+
+use App\Entity\Attempt;
+use App\Entity\Exercise;
+use App\Entity\Profession;
+use App\Entity\Topic;
+use App\Entity\User;
+use App\Enum\ContentSource;
+use App\Enum\ContentStatus;
+use App\Enum\Difficulty;
+use App\Enum\ExerciseType;
+use App\Enum\TopicArea;
+use PHPUnit\Framework\TestCase;
+
+final class ExerciseModelTest extends TestCase
+{
+    private Topic $topic;
+
+    protected function setUp(): void
+    {
+        $profession = new Profession('fachinformatiker-ae', 'FIAE');
+        $this->topic = new Topic($profession, TopicArea::School, 'lf-05', 'LF5');
+    }
+
+    public function testExerciseDefaultsAndOptions(): void
+    {
+        $createdAt = new \DateTimeImmutable('2026-01-01 10:00:00');
+        $exercise = new Exercise(
+            $this->topic,
+            ExerciseType::McSingle,
+            Difficulty::Easy,
+            'Question?',
+            'Because it is correct.',
+            ContentStatus::Submitted,
+            ContentSource::Ai,
+            null,
+            $createdAt,
+        );
+
+        self::assertSame($this->topic, $exercise->getTopic());
+        self::assertNull($exercise->getLesson());
+        self::assertSame(ExerciseType::McSingle, $exercise->getType());
+        self::assertSame(Difficulty::Easy, $exercise->getDifficulty());
+        self::assertSame('Question?', $exercise->getQuestionMarkdown());
+        self::assertSame('Because it is correct.', $exercise->getExplanationMarkdown());
+        self::assertSame(ContentStatus::Submitted, $exercise->getStatus());
+        self::assertSame(ContentSource::Ai, $exercise->getSource());
+        self::assertNull($exercise->getCreatedBy());
+        self::assertNull($exercise->getReviewedBy());
+        self::assertNull($exercise->getReviewedAt());
+        self::assertNull($exercise->getReviewNote());
+        self::assertSame($createdAt, $exercise->getCreatedAt());
+        self::assertSame($createdAt, $exercise->getUpdatedAt());
+        self::assertCount(0, $exercise->getOptions());
+
+        $wrong = $exercise->addOption('Wrong', false, 20);
+        $correct = $exercise->addOption('Correct', true, 10);
+
+        self::assertCount(2, $exercise->getOptions());
+        self::assertSame($exercise, $correct->getExercise());
+        self::assertTrue($correct->isCorrect());
+        self::assertFalse($wrong->isCorrect());
+        self::assertSame(10, $correct->getSortOrder());
+        self::assertSame(20, $wrong->getSortOrder());
+    }
+
+    public function testUpdateContentDetectsChanges(): void
+    {
+        $exercise = $this->createExercise();
+        $before = $exercise->getUpdatedAt();
+
+        self::assertFalse($exercise->updateContent('Question?', 'Explanation.', Difficulty::Medium));
+
+        self::assertTrue($exercise->updateContent('New question?', 'New explanation.', Difficulty::Hard));
+        self::assertSame('New question?', $exercise->getQuestionMarkdown());
+        self::assertSame('New explanation.', $exercise->getExplanationMarkdown());
+        self::assertSame(Difficulty::Hard, $exercise->getDifficulty());
+        self::assertGreaterThanOrEqual($before, $exercise->getUpdatedAt());
+    }
+
+    public function testOptionChangesTouchExerciseUpdatedAt(): void
+    {
+        $exercise = $this->createExercise();
+        $option = $exercise->addOption('Option', false, 0);
+        $before = $exercise->getUpdatedAt();
+
+        $option->setText('Changed option');
+        $option->setCorrect(true);
+        $option->setSortOrder(5);
+
+        self::assertSame('Changed option', $option->getText());
+        self::assertTrue($option->isCorrect());
+        self::assertSame(5, $option->getSortOrder());
+        self::assertGreaterThanOrEqual($before, $exercise->getUpdatedAt());
+    }
+
+    public function testStatusChangeTouchesUpdatedAt(): void
+    {
+        $exercise = $this->createExercise();
+        $before = $exercise->getUpdatedAt();
+
+        $exercise->setStatus(ContentStatus::Published);
+
+        self::assertSame(ContentStatus::Published, $exercise->getStatus());
+        self::assertGreaterThanOrEqual($before, $exercise->getUpdatedAt());
+    }
+
+    public function testAttemptDerivesPassedFromScore(): void
+    {
+        $user = new User('azubi@example.com', 'Azubi');
+        $exercise = $this->createExercise();
+        $createdAt = new \DateTimeImmutable('2026-02-01 09:00:00');
+        $answer = ['selectedOptionIds' => ['option-1']];
+
+        $passed = new Attempt($user, $exercise, $answer, 100, $createdAt);
+        self::assertSame($user, $passed->getUser());
+        self::assertSame($exercise, $passed->getExercise());
+        self::assertSame($answer, $passed->getAnswer());
+        self::assertSame(100, $passed->getScore());
+        self::assertTrue($passed->isPassed());
+        self::assertSame($createdAt, $passed->getCreatedAt());
+
+        $notPassed = new Attempt($user, $exercise, $answer, 99);
+        self::assertFalse($notPassed->isPassed());
+        self::assertSame(99, $notPassed->getScore());
+        self::assertNotSame($createdAt, $notPassed->getCreatedAt());
+    }
+
+    public function testAttemptRejectsNegativeScore(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        new Attempt(new User('azubi@example.com', 'Azubi'), $this->createExercise(), [], -1);
+    }
+
+    public function testAttemptRejectsScoreAboveOneHundred(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        new Attempt(new User('azubi@example.com', 'Azubi'), $this->createExercise(), [], 101);
+    }
+
+    public function testEnumLabelsAreTranslationKeys(): void
+    {
+        self::assertSame('exercise.type.mc_single', ExerciseType::McSingle->labelKey());
+        self::assertSame('exercise.type.mc_multiple', ExerciseType::McMultiple->labelKey());
+        self::assertSame('exercise.difficulty.hard', Difficulty::Hard->labelKey());
+    }
+
+    private function createExercise(): Exercise
+    {
+        return new Exercise(
+            $this->topic,
+            ExerciseType::McSingle,
+            Difficulty::Medium,
+            'Question?',
+            'Explanation.',
+            ContentStatus::Submitted,
+            ContentSource::Ai,
+        );
+    }
+}

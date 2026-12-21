@@ -27,9 +27,23 @@
 | 8 | Daily Fact (`docs/07-daily-facts.md`) | freigegeben (gemergt, PR #1) |
 | 9 | Dark Mode + Demo-Seed + Quick-Login (dev/test) | freigegeben (gemergt, PR #3) |
 | 10 | Admin-/Workflow-UI (Phase 1e) | freigegeben (gemergt) |
+| 11 | Übungsmodell & MC-Scoring (Phase 1c Backend) | freigegeben (gemergt) |
+| 12 | Übungsimport & Review-Veröffentlichung | offen |
+| 13 | Quiz-UI & serverseitige Auswertung | offen |
+| 14 | Fortschritt & Übungspool | offen |
+| 15 | Admin-Aufgaben-Editor | offen |
+| 16 | Phase 1f – Rechtliches & Live-Bereitschaft | offen |
 
 Reihenfolge änderbar – auf Zuruf.
 
 **Block 10 – Scope:** Admin-/Workflow-UI für die im Rebuild vorhandenen
 Inhaltstypen (Profession, Topic, Lesson, DailyFact). Der Exercise-/Optionen-Editor
 aus dem historischen 1e-Konzept folgt, sobald das Übungsmodell existiert.
+
+**Block 11 – Scope:** Backend-Basis für Übungen: Entities `Exercise`,
+`ExerciseOption`, `Attempt` + Enums, Migration, Repositories, `ExerciseVoter`
+und `McScoringService` (Single/Multiple Choice, Teilpunkte, `passed` = 100).
+Noch ohne UI, Import oder Fortschrittsseite; diese folgen in Blöcken 12–15.
+
+**Nächste Phasen:** Phase 2 (Gruppen/Uploads) und Phase 3 (Community/Prüfung/PWA)
+werden nach Abschluss der Phase-1-Blöcke ebenfalls kleinschrittig geplant.

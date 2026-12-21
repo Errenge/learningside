@@ -305,3 +305,12 @@ admin:
         topic_slug_taken: 'Für diesen Beruf existiert bereits ein Thema mit diesem Slug.'
         lesson_slug_taken: 'Für dieses Thema existiert bereits eine Lektion mit diesem Slug.'
         fact_key_taken: 'Ein Fakt mit diesem Schlüssel existiert bereits.'
+
+exercise:
+    type:
+        mc_single: Einfachauswahl
+        mc_multiple: Mehrfachauswahl
+    difficulty:
+        easy: Leicht
+        medium: Mittel
+        hard: Schwer
