@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repository;
+
+use App\Entity\Exercise;
+use App\Entity\Lesson;
+use App\Entity\Topic;
+use App\Enum\ContentStatus;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
+
+/**
+ * @extends ServiceEntityRepository<Exercise>
+ */
+final class ExerciseRepository extends ServiceEntityRepository
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Exercise::class);
+    }
+
+    public function findOneById(string $id): ?Exercise
+    {
+        try {
+            $uuid = Uuid::fromString($id);
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+
+        return $this->find($uuid);
+    }
+
+    /**
+     * @return list<Exercise>
+     */
+    public function findPublishedByLesson(Lesson $lesson): array
+    {
+        return $this->findBy(
+            ['lesson' => $lesson, 'status' => ContentStatus::Published->value],
+            ['createdAt' => 'ASC'],
+        );
+    }
+
+    /**
+     * @return list<Exercise>
+     */
+    public function findPublishedByTopic(Topic $topic): array
+    {
+        return $this->findBy(
+            ['topic' => $topic, 'status' => ContentStatus::Published->value],
+            ['createdAt' => 'ASC'],
+        );
+    }
+
+    /**
+     * @return list<Exercise>
+     */
+    public function findAllForAdmin(?ContentStatus $status = null): array
+    {
+        $criteria = null !== $status ? ['status' => $status->value] : [];
+
+        return $this->findBy($criteria, ['updatedAt' => 'DESC']);
+    }
+}
