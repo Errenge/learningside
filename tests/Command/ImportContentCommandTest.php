@@ -360,7 +360,8 @@ final class ImportContentCommandTest extends DatabaseKernelTestCase
         $exitCode = $tester->execute(['path' => $file]);
 
         self::assertSame(Command::FAILURE, $exitCode);
-        self::assertStringContainsString('at least one correct option', $tester->getDisplay());
+        $display = preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? $tester->getDisplay();
+        self::assertStringContainsString('at least one correct option', $display);
         self::assertSame(0, $this->exerciseRepository()->count([]));
     }
 
