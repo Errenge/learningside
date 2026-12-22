@@ -33,6 +33,11 @@ final class ExerciseRepository extends ServiceEntityRepository
         return $this->find($uuid);
     }
 
+    public function findOneByTopicAndSlug(Topic $topic, string $slug): ?Exercise
+    {
+        return $this->findOneBy(['topic' => $topic, 'slug' => $slug]);
+    }
+
     /**
      * @return list<Exercise>
      */

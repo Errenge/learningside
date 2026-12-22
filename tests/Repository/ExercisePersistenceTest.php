@@ -30,7 +30,7 @@ final class ExercisePersistenceTest extends DatabaseKernelTestCase
         $topic = $this->createTopic($entityManager);
         $lesson = $this->createLesson($topic, $entityManager);
 
-        $exercise = $this->createExercise($topic, $lesson, ContentStatus::Submitted, $entityManager);
+        $exercise = $this->createExercise($topic, $lesson, ContentStatus::Submitted, 'exercise-main', $entityManager);
         $optionLate = $exercise->addOption('Late option', false, 20);
         $optionFirst = $exercise->addOption('First option', true, 10);
         $exercise->setCreatedBy($user);
@@ -89,8 +89,8 @@ final class ExercisePersistenceTest extends DatabaseKernelTestCase
         $topic = $this->createTopic($entityManager);
         $lesson = $this->createLesson($topic, $entityManager);
 
-        $submitted = $this->createExercise($topic, $lesson, ContentStatus::Submitted, $entityManager);
-        $published = $this->createExercise($topic, $lesson, ContentStatus::Published, $entityManager);
+        $submitted = $this->createExercise($topic, $lesson, ContentStatus::Submitted, 'exercise-submitted', $entityManager);
+        $published = $this->createExercise($topic, $lesson, ContentStatus::Published, 'exercise-published', $entityManager);
         $entityManager->flush();
         $entityManager->clear();
 
@@ -112,7 +112,7 @@ final class ExercisePersistenceTest extends DatabaseKernelTestCase
     {
         $entityManager = $this->service(EntityManagerInterface::class);
         $topic = $this->createTopic($entityManager);
-        $exercise = $this->createExercise($topic, null, ContentStatus::Published, $entityManager);
+        $exercise = $this->createExercise($topic, null, ContentStatus::Published, 'exercise-topic-only', $entityManager);
         $entityManager->flush();
         $entityManager->clear();
 
@@ -147,10 +147,12 @@ final class ExercisePersistenceTest extends DatabaseKernelTestCase
         Topic $topic,
         ?Lesson $lesson,
         ContentStatus $status,
+        string $slug,
         EntityManagerInterface $entityManager,
     ): Exercise {
         $exercise = new Exercise(
             $topic,
+            $slug,
             ExerciseType::McSingle,
             Difficulty::Medium,
             'Question?',

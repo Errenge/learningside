@@ -13,21 +13,23 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–11 abgeschlossen (2026-12-21).** Der Anwendungscode wurde
+**Rebuild – Blöcke 1–12 abgeschlossen (2026-12-22).** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
 Inhaltsmodell mit Markdown-Lernseiten unter `/learn`, YAML-Import +
 Review-Veröffentlichung, Daily Fact (`/facts`), Admin-/Workflow-UI (`/admin`),
 Dark Mode, Demo-Konten + Quick-Login (nur dev/test). Block 11 ergänzt das
-Übungsmodell (`Exercise`/`ExerciseOption`/`Attempt`) mit MC-Scoring-Service.
-`composer check` grün (214 Tests / 1727 Assertions).
+Übungsmodell (`Exercise`/`ExerciseOption`/`Attempt`) mit MC-Scoring-Service;
+Block 12 den YAML-Import für Übungsaufgaben, Versionierung/Historie
+(`ExerciseRevision`) und die Review-Veröffentlichung per CLI.
+`composer check` grün (271 Tests / 2406 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Nächste Schritte:** Block 12 (Übungsimport & Review-Veröffentlichung), danach Quiz-UI, Fortschritt, Aufgaben-Editor und Phase 1f (Rechtliches/Live-Bereitschaft).
+**Nächste Schritte:** Block 13 (Quiz-UI & serverseitige Auswertung), danach Fortschritt, Aufgaben-Editor und Phase 1f (Rechtliches/Live-Bereitschaft).
 
 ## Stack
 
@@ -92,20 +94,34 @@ docker compose exec -T php composer check
 ### Inhalte importieren und prüfen
 
 ```powershell
-# Lektionen aus content/ importieren (neue Lektionen: Status "eingereicht")
+# Lektionen und Übungen aus content/ importieren (neue Inhalte: Status "eingereicht")
 docker compose exec php php bin/console app:content:import content/
 
 # Nach fachlicher Prüfung veröffentlichen (Reviewer wird dokumentiert; ROLE_ADMIN/MODERATOR)
 docker compose exec php php bin/console app:content:publish lf-05 einstieg-oop --reviewer=deine@adresse.de
+docker compose exec php php bin/console app:exercises:publish lf-05 oop-basics --reviewer=deine@adresse.de
+
+# Übungs-Änderung ablehnen, Historie ansehen, alte Version wieder vorlegen, in neue Aufgabe überführen
+docker compose exec php php bin/console app:exercises:reject lf-05 oop-basics --reviewer=deine@adresse.de --reason="Grund"
+docker compose exec php php bin/console app:exercises:history lf-05 oop-basics
+docker compose exec php php bin/console app:exercises:revert lf-05 oop-basics 1
+docker compose exec php php bin/console app:exercises:promote lf-05 oop-basics neuer-slug --reviewer=deine@adresse.de
 
 # Daily Facts importieren / veröffentlichen
 docker compose exec php php bin/console app:facts:import content/facts.yaml
 docker compose exec php php bin/console app:facts:publish php-1995 --reviewer=deine@adresse.de
 ```
 
-Inhalte liegen als YAML unter `content/` (Lektionen: `content/<beruf>/<bereich>/`,
-Fakten: `content/facts.yaml`). KI-Entwürfe werden **nie** ungeprüft veröffentlicht
-(Regel E28); jede Änderung an veröffentlichten Inhalten führt zurück in den Review.
+Inhalte liegen als YAML unter `content/` (Lektionen und Übungen:
+`content/<beruf>/<bereich>/`, Fakten: `content/facts.yaml`). Übungen stehen
+optional als `exercises`-Liste je Lektion (mit `slug`, `type`, `difficulty`,
+`question`, `explanation`, `options`); der `slug` ist je Thema eindeutig.
+KI-Entwürfe werden **nie** ungeprüft veröffentlicht (Regel E28). Bei
+veröffentlichten **Übungen** bleibt die aktuelle Version live, bis eine
+Änderung bestätigt wird (`ExerciseRevision`); Ablehnen behält die alte Version,
+`--slug=<neu>` bei `app:exercises:publish` ändert den Slug vor der Freigabe,
+`app:exercises:promote` macht aus einer ausstehenden Änderung eine neue Aufgabe.
+Bei Lektionen/Fakten führt eine Inhaltsänderung wie bisher zurück in den Review.
 
 ### Seiten & Sprachen
 

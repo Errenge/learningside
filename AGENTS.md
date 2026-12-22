@@ -85,7 +85,7 @@ Tailwind CSS**. Inhalte/Doku/UI auf Deutsch, Code/Commits auf Englisch.
 ## Aktueller Status
 
 **Rebuild (2026-12-10 bis 2026-12-17):** Anwendungscode neu aufgebaut in
-Blöcken 1–11 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
+Blöcken 1–12 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -108,14 +108,38 @@ Blöcken 1–11 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   per `access_control` + `#[IsGranted]`): Berufe, Themen, Lektionen und Daily
   Facts anlegen/bearbeiten; Workflow `draft → submitted → published/rejected`
   (Ablehnungsgrund in `reviewNote`; Inhaltsänderungen an veröffentlichten
-  Inhalten setzen zurück auf `submitted`). Aufgaben-Editor folgt mit dem
-  Übungsmodell.
+  Inhalten setzen zurück auf `submitted`). Aufgaben-Editor folgt in Block 15.
 - **Übungsmodell (Block 11):** `Exercise`, `ExerciseOption`, `Attempt` + Enums
   (`ExerciseType` nur MC, `Difficulty`), Repositories, `ExerciseVoter`,
   `McScoringService` (Single 100/0, Multiple Teilpunkte geklemmt 0–100,
-  `passed` = 100) und Migration; noch ohne UI/Import.
-- **Tests/CI:** `composer check` grün (214 Tests, 1727 Assertions); GitHub-Repo
+  `passed` = 100) und Migration; noch ohne UI.
+- **Übungsimport, Versionierung & Review (Block 12):** `app:content:import`
+  unterstützt optionale `exercises` je Lektion (`slug` eindeutig je Thema,
+  `type`, `difficulty`, `question`, `explanation`, `options`); idempotent inkl.
+  Options-Sync; neue Aufgaben `submitted`/`ai`. Änderungen an publizierten
+  Übungen lassen die Live-Version stehen und werden als `ExerciseRevision`
+  (`submitted`) vorgemerkt; `app:exercises:publish` tauscht sie nach Review aus
+  (optional `--slug=<neu>`), `reject` behält die alte Version, `history` zeigt
+  Versionen, `revert` legt eine alte veröffentlichte Version erneut vor,
+  `promote` erzeugt daraus eine neue Aufgabe; noch ohne UI/Admin-Editor.
+- **Tests/CI:** `composer check` grün (271 Tests, 2406 Assertions); GitHub-Repo
   privat (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
+
+## Sicherheitshinweis (Git-Historie)
+
+- In Commit `a29e5c9^:.env.dev` lag ein alter Dev-`APP_SECRET` (32 Zeichen,
+  zufallsartig). Commit `a29e5c9` hat ihn durch einen leeren Wert mit Hinweis
+  auf `.env.local` ersetzt; in aktuellen Projektdateien (`.env`, `.env.dev`,
+  `.env.test`, `.env.local`, `.env.docker`, `.env.test.local` und sonstigen
+  Dateien außerhalb von `.git`) ist er nicht mehr enthalten (geprüft
+  2026-12-21).
+- Der Wert ist weiterhin über die Git-Historie (`main`/`origin/main`)
+  abrufbar. Nicht wiederverwenden; falls er jemals außerhalb lokaler
+  Entwicklung genutzt wurde, als kompromittiert behandeln und rotieren.
+- Keine eigenmächtige History-Bereinigung (z. B. `git filter-repo`) – nur nach
+  ausdrücklicher Freigabe.
+- Keine Secrets in neue Commits; `.env.test` enthält nur einen klar als
+  Test-Dummy markierten Wert.
 
 **Befehls-Konvention:** PHP/Composer/Symfony immer im Container –
 `docker compose exec -T php …`. `APP_ENV` nie in `docker-compose.yml` setzen
@@ -129,4 +153,4 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Block: 12 – Übungsimport & Review-Veröffentlichung.
+KMK-Rahmenlehrplan verifiziert. Nächster Block: 13 – Quiz-UI & serverseitige Auswertung.

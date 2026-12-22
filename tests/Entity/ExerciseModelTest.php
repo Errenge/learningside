@@ -31,6 +31,7 @@ final class ExerciseModelTest extends TestCase
         $createdAt = new \DateTimeImmutable('2026-01-01 10:00:00');
         $exercise = new Exercise(
             $this->topic,
+            'lektion',
             ExerciseType::McSingle,
             Difficulty::Easy,
             'Question?',
@@ -42,6 +43,7 @@ final class ExerciseModelTest extends TestCase
         );
 
         self::assertSame($this->topic, $exercise->getTopic());
+        self::assertSame('lektion', $exercise->getSlug());
         self::assertNull($exercise->getLesson());
         self::assertSame(ExerciseType::McSingle, $exercise->getType());
         self::assertSame(Difficulty::Easy, $exercise->getDifficulty());
@@ -80,6 +82,9 @@ final class ExerciseModelTest extends TestCase
         self::assertSame('New explanation.', $exercise->getExplanationMarkdown());
         self::assertSame(Difficulty::Hard, $exercise->getDifficulty());
         self::assertGreaterThanOrEqual($before, $exercise->getUpdatedAt());
+
+        self::assertTrue($exercise->updateContent('New question?', 'New explanation.', Difficulty::Hard, ExerciseType::McMultiple));
+        self::assertSame(ExerciseType::McMultiple, $exercise->getType());
     }
 
     public function testOptionChangesTouchExerciseUpdatedAt(): void
@@ -107,6 +112,43 @@ final class ExerciseModelTest extends TestCase
 
         self::assertSame(ContentStatus::Published, $exercise->getStatus());
         self::assertGreaterThanOrEqual($before, $exercise->getUpdatedAt());
+    }
+
+    public function testSyncOptionsUpdatesExistingOptionsAndPreservesIds(): void
+    {
+        $exercise = $this->createExercise();
+        $first = $exercise->addOption('First', true, 0);
+        $second = $exercise->addOption('Second', false, 1);
+        $firstId = $first->getId()->toRfc4122();
+        $secondId = $second->getId()->toRfc4122();
+
+        self::assertTrue($exercise->syncOptions([
+            ['text' => 'First changed', 'isCorrect' => false],
+            ['text' => 'Second', 'isCorrect' => true],
+            ['text' => 'Third', 'isCorrect' => false],
+        ]));
+
+        $options = array_values($exercise->getOptions()->toArray());
+
+        self::assertCount(3, $options);
+        self::assertSame($firstId, $options[0]->getId()->toRfc4122());
+        self::assertSame('First changed', $options[0]->getText());
+        self::assertFalse($options[0]->isCorrect());
+        self::assertSame($secondId, $options[1]->getId()->toRfc4122());
+        self::assertTrue($options[1]->isCorrect());
+        self::assertSame('Third', $options[2]->getText());
+        self::assertSame(2, $options[2]->getSortOrder());
+
+        self::assertFalse($exercise->syncOptions([
+            ['text' => 'First changed', 'isCorrect' => false],
+            ['text' => 'Second', 'isCorrect' => true],
+            ['text' => 'Third', 'isCorrect' => false],
+        ]));
+
+        self::assertTrue($exercise->syncOptions([
+            ['text' => 'First changed', 'isCorrect' => false],
+        ]));
+        self::assertCount(1, $exercise->getOptions());
     }
 
     public function testAttemptDerivesPassedFromScore(): void
@@ -155,6 +197,7 @@ final class ExerciseModelTest extends TestCase
     {
         return new Exercise(
             $this->topic,
+            'lektion',
             ExerciseType::McSingle,
             Difficulty::Medium,
             'Question?',

@@ -24,7 +24,7 @@
 - `sortOrder`, `createdAt`, `updatedAt`
 
 ### Exercise (Aufgabe)
-- `id`, `lesson` (FK, nullable – auch prüfungssimulations-only), `topic` (FK)
+- `id`, `slug` (eindeutig je Thema), `lesson` (FK, nullable – auch prüfungssimulations-only), `topic` (FK)
 - `type` (Enum: `mc_single` | `mc_multiple` | `freetext` | `flashcard` | `code` [Phase 3])
 - `difficulty` (Enum: `easy` | `medium` | `hard`)
 - `questionMarkdown`, `explanationMarkdown` (**Pflicht**: warum ist die Lösung richtig?)
@@ -33,6 +33,16 @@
 - MC: `options` (OneToMany ExerciseOption: `text`, `isCorrect`, `sortOrder`)
 - Freitext: `sampleSolutionMarkdown` (Selbstvergleich, keine Auto-Bewertung in Phase 2)
 - Flashcard: `frontMarkdown` / `backMarkdown`
+
+### ExerciseRevision (Historie & ausstehende Änderungen)
+- `id`, `exercise` (FK), `versionNumber` (eindeutig je Aufgabe), `slug`
+- Snapshot: `type`, `difficulty`, `questionMarkdown`, `explanationMarkdown`,
+  `options` (JSON), `source`
+- `status` (ContentStatus), `reviewedBy`, `reviewedAt`, `reviewNote`, `createdAt`
+- Die Live-`Exercise` bleibt bei Änderungen an veröffentlichten Aufgaben
+  unverändert, bis die ausstehende Revision bestätigt wird; Ablehnungen und alte
+  veröffentlichte Versionen bleiben in der Historie erhalten (Rückgängig machen
+  legt eine alte Version als neue ausstehende Revision vor).
 
 ### Attempt (Versuch / Fortschritt)
 - `id`, `user` (FK), `exercise` (FK), `answer` (JSON), `score` (0–100)
@@ -254,7 +264,8 @@ lessons:
     body: |
       # … Markdown …
     exercises:
-      - type: mc_single
+      - slug: oop-basics
+        type: mc_single
         difficulty: easy
         question: "Was beschreibt eine Klasse in der OOP?"
         options:
