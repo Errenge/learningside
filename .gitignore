@@ -1,8 +1,7 @@
-
 ###> symfony/framework-bundle ###
-/.env.local
-/.env.local.php
-/.env.*.local
+.env.local
+.env.local.php
+.env.*.local
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/
 /var/
@@ -20,7 +19,7 @@
 ###< symfony/asset-mapper ###
 
 # Projekt-spezifisch
-/.env.docker
+.env.docker
 /composer.phar
 /node_modules/
 /.php-cs-fixer.cache
@@ -37,3 +36,20 @@ Thumbs.db
 /.php-cs-fixer.php
 /.php-cs-fixer.cache
 ###< friendsofphp/php-cs-fixer ###
+
+# Standard (global AGENTS.md)
+/public/build/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+*.kdbx
+auth.json
+.netrc
+.htpasswd
+desktop.ini
+/.phpunit.result.cache
+/*.log

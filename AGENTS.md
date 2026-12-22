@@ -85,7 +85,7 @@ Tailwind CSS**. Inhalte/Doku/UI auf Deutsch, Code/Commits auf Englisch.
 ## Aktueller Status
 
 **Rebuild (2026-12-10 bis 2026-12-17):** Anwendungscode neu aufgebaut in
-Blöcken 1–12 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
+Blöcken 1–12 gemergt, Block 13 zur Freigabe (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -122,20 +122,33 @@ Blöcken 1–12 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   (optional `--slug=<neu>`), `reject` behält die alte Version, `history` zeigt
   Versionen, `revert` legt eine alte veröffentlichte Version erneut vor,
   `promote` erzeugt daraus eine neue Aufgabe; noch ohne UI/Admin-Editor.
-- **Tests/CI:** `composer check` grün (271 Tests, 2406 Assertions); GitHub-Repo
+- **Quiz-UI (Block 13):** `/learn/{profession}/{topic}/{lesson}/exercises/{exercise}`
+  (nur eingeloggt, nur veröffentlichte Aufgaben): Single-/Multiple-Choice-Formular
+  (Symfony Form + CSRF), serverseitige Auswertung über `McScoringService`,
+  `Attempt` wird gespeichert, Ergebnis mit Score/Erklärung und „Nochmal versuchen“;
+  die Lernseite listet veröffentlichte Übungen. Noch ohne Fortschrittsseite/Admin-Editor.
+- **Tests/CI:** `composer check` grün (282 Tests, 2561 Assertions); GitHub-Repo
   privat (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 ## Sicherheitshinweis (Git-Historie)
 
-- In Commit `a29e5c9^:.env.dev` lag ein alter Dev-`APP_SECRET` (32 Zeichen,
-  zufallsartig). Commit `a29e5c9` hat ihn durch einen leeren Wert mit Hinweis
-  auf `.env.local` ersetzt; in aktuellen Projektdateien (`.env`, `.env.dev`,
-  `.env.test`, `.env.local`, `.env.docker`, `.env.test.local` und sonstigen
-  Dateien außerhalb von `.git`) ist er nicht mehr enthalten (geprüft
-  2026-12-21).
-- Der Wert ist weiterhin über die Git-Historie (`main`/`origin/main`)
-  abrufbar. Nicht wiederverwenden; falls er jemals außerhalb lokaler
-  Entwicklung genutzt wurde, als kompromittiert behandeln und rotieren.
+- Ursprünglich lag im Bootstrap-Commit (ursprünglich `e3f384f`, nach dem
+  Rewrite `6305bb4`) in `.env.dev` ein alter Dev-`APP_SECRET` (32 Zeichen,
+  zufallsartig). Der Folge-Commit (ursprünglich `a29e5c9`, jetzt `0a0598b`) hat
+  ihn durch einen leeren Wert mit Hinweis auf `.env.local` ersetzt; in
+  aktuellen Projektdateien (`.env`, `.env.dev`, `.env.test`, `.env.local`,
+  `.env.docker`, `.env.test.local` und sonstigen Dateien außerhalb von `.git`)
+  ist er nicht mehr enthalten (geprüft 2026-12-21).
+- Am 2026-12-22 wurde die Git-Historie bereinigt (`git filter-repo`): Der alte
+  Wert wurde in allen Commits durch `***REMOVED***` ersetzt (lokal 0 von 582
+  Blobs). Das ursprüngliche GitHub-Repo war öffentlich; es wurde gelöscht und
+  als **privates** Repo `Errenge/learningside` neu angelegt (Default-Branch
+  `main`; Branches `main` 5242c5c und `archive/phase-1` 4705bd1). Alte
+  PR-Refs/Commits sind damit nicht mehr über GitHub erreichbar (geprüft
+  2026-12-22).
+- Der Wert darf nicht wiederverwendet werden; da das alte Repo öffentlich war,
+  gilt: falls er jemals außerhalb lokaler Entwicklung genutzt wurde, als
+  kompromittiert behandeln und rotieren.
 - Keine eigenmächtige History-Bereinigung (z. B. `git filter-repo`) – nur nach
   ausdrücklicher Freigabe.
 - Keine Secrets in neue Commits; `.env.test` enthält nur einen klar als
@@ -153,4 +166,4 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Block: 13 – Quiz-UI & serverseitige Auswertung.
+KMK-Rahmenlehrplan verifiziert. Nächster Block: 14 – Fortschritt & Übungspool (nach Freigabe von Block 13).
