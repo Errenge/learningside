@@ -38,6 +38,11 @@ final class ExerciseRepository extends ServiceEntityRepository
         return $this->findOneBy(['topic' => $topic, 'slug' => $slug]);
     }
 
+    public function findOneByLessonAndSlug(Lesson $lesson, string $slug): ?Exercise
+    {
+        return $this->findOneBy(['lesson' => $lesson, 'slug' => $slug]);
+    }
+
     /**
      * @return list<Exercise>
      */

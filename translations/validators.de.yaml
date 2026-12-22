@@ -59,3 +59,7 @@ admin:
         source_blank: 'Bitte gib eine Quelle ein.'
         source_too_long: 'Die Quelle darf höchstens {{ limit }} Zeichen lang sein.'
         source_url_invalid: 'Die Quell-URL muss eine gültige http(s)-URL sein (max. 255 Zeichen).'
+
+exercise:
+    answer:
+        required: 'Bitte wähle mindestens eine Antwort aus.'

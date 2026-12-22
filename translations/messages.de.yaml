@@ -131,6 +131,16 @@ learn:
         ai_badge: 'KI-entworfen'
         not_published: 'Nicht veröffentlicht: %status%'
         reviewed_by: 'Geprüft von %name% am %date%'
+    exercises:
+        title: Übungen
+    exercise:
+        title: Übung
+        submit: 'Antwort prüfen'
+        retry: 'Nochmal versuchen'
+        passed: 'Richtig! Du hast die Übung bestanden.'
+        not_passed: 'Noch nicht bestanden. Lies die Erklärung und versuche es nochmal.'
+        score: 'Punkte: %score% / 100'
+        back: '← Zurück zu %lesson%'
 
 daily_fact:
     title: 'Fakt des Tages'
@@ -314,3 +324,5 @@ exercise:
         easy: Leicht
         medium: Mittel
         hard: Schwer
+    answer:
+        label: 'Wähle deine Antwort(en)'
