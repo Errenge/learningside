@@ -222,6 +222,7 @@ final class McScoringServiceTest extends TestCase
     {
         $exercise = new Exercise(
             $this->topic,
+            'exercise',
             $type,
             Difficulty::Medium,
             'Question?',

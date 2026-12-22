@@ -5,10 +5,17 @@ declare(strict_types=1);
 namespace App\Tests\Command;
 
 use App\Command\ImportContentCommand;
+use App\Entity\Exercise;
+use App\Entity\ExerciseRevision;
 use App\Entity\Lesson;
+use App\Entity\User;
 use App\Enum\ContentSource;
 use App\Enum\ContentStatus;
+use App\Enum\Difficulty;
+use App\Enum\ExerciseType;
 use App\Enum\TopicArea;
+use App\Repository\ExerciseRepository;
+use App\Repository\ExerciseRevisionRepository;
 use App\Repository\LessonRepository;
 use App\Repository\ProfessionRepository;
 use App\Repository\TopicRepository;
@@ -69,6 +76,40 @@ final class ImportContentCommandTest extends DatabaseKernelTestCase
         self::assertSame(ContentSource::Ai, $first->getSource());
         self::assertStringContainsString('objektorientierte', $first->getBodyMarkdown());
         self::assertNull($first->getReviewedBy());
+
+        $single = $this->exerciseRepository()->findOneByTopicAndSlug($topic, 'oop-basics');
+        self::assertInstanceOf(Exercise::class, $single);
+        self::assertSame($first->getId()->toRfc4122(), $single->getLesson()?->getId()->toRfc4122());
+        self::assertSame(ExerciseType::McSingle, $single->getType());
+        self::assertSame(Difficulty::Easy, $single->getDifficulty());
+        self::assertSame('Was ist eine Klasse?', $single->getQuestionMarkdown());
+        self::assertSame('Eine Klasse ist der Bauplan für Objekte.', $single->getExplanationMarkdown());
+        self::assertSame(ContentStatus::Submitted, $single->getStatus());
+        self::assertSame(ContentSource::Ai, $single->getSource());
+        self::assertNull($single->getCreatedBy());
+        self::assertNull($single->getReviewedBy());
+
+        $singleOptions = array_values($single->getOptions()->toArray());
+        self::assertCount(2, $singleOptions);
+        self::assertSame('Ein Bauplan für Objekte', $singleOptions[0]->getText());
+        self::assertTrue($singleOptions[0]->isCorrect());
+        self::assertSame(0, $singleOptions[0]->getSortOrder());
+        self::assertSame('Eine konkrete Instanz', $singleOptions[1]->getText());
+        self::assertFalse($singleOptions[1]->isCorrect());
+        self::assertSame(1, $singleOptions[1]->getSortOrder());
+
+        $multiple = $this->exerciseRepository()->findOneByTopicAndSlug($topic, 'oop-principles');
+        self::assertInstanceOf(Exercise::class, $multiple);
+        self::assertSame(ExerciseType::McMultiple, $multiple->getType());
+        self::assertSame(Difficulty::Medium, $multiple->getDifficulty());
+        self::assertCount(3, $multiple->getOptions());
+
+        $initialRevision = $this->revisionRepository()->findLatestForExercise($single);
+        self::assertInstanceOf(ExerciseRevision::class, $initialRevision);
+        self::assertSame(1, $initialRevision->getVersionNumber());
+        self::assertSame(ContentStatus::Submitted, $initialRevision->getStatus());
+        self::assertSame('oop-basics', $initialRevision->getSlug());
+        self::assertCount(2, $initialRevision->getOptions());
     }
 
     public function testImportIsIdempotent(): void
@@ -76,11 +117,251 @@ final class ImportContentCommandTest extends DatabaseKernelTestCase
         $file = $this->writeFixture('valid.yaml', $this->validYaml());
 
         $this->runImport($file);
+        $em = $this->service(EntityManagerInterface::class);
+        $topic = $this->topicRepository()->findOneBySlug('lf-05');
+        self::assertNotNull($topic);
+        $exercise = $this->exerciseRepository()->findOneByTopicAndSlug($topic, 'oop-basics');
+        self::assertInstanceOf(Exercise::class, $exercise);
+        $optionIds = $this->optionIds($exercise);
+
         $this->runImport($file);
+        $em->clear();
 
         self::assertSame(1, $this->professionRepository()->count([]));
         self::assertSame(1, $this->topicRepository()->count([]));
         self::assertSame(2, $this->lessonRepository()->count([]));
+        self::assertSame(2, $this->exerciseRepository()->count([]));
+
+        $topic = $this->topicRepository()->findOneBySlug('lf-05');
+        self::assertNotNull($topic);
+        $reloadedExercise = $this->exerciseRepository()->findOneByTopicAndSlug($topic, 'oop-basics');
+        self::assertInstanceOf(Exercise::class, $reloadedExercise);
+        self::assertSame($optionIds, $this->optionIds($reloadedExercise));
+        self::assertCount(2, $reloadedExercise->getOptions());
+    }
+
+    public function testChangedPublishedExerciseStagesPendingRevisionAndKeepsLiveVersion(): void
+    {
+        $file = $this->writeFixture('valid.yaml', $this->validYaml());
+        $this->runImport($file);
+
+        $em = $this->service(EntityManagerInterface::class);
+        $admin = $this->createUser('admin@example.com', 'SicheresPasswort1!');
+        $admin->addRole(User::ROLE_ADMIN);
+        $topic = $this->topicRepository()->findOneBySlug('lf-05');
+        self::assertNotNull($topic);
+        $exercise = $this->exerciseRepository()->findOneByTopicAndSlug($topic, 'oop-basics');
+        self::assertInstanceOf(Exercise::class, $exercise);
+        $exercise->setStatus(ContentStatus::Published);
+        $exercise->setReviewedBy($admin);
+        $exercise->setReviewedAt(new \DateTimeImmutable('2026-01-01'));
+        $exercise->setReviewNote('Old note');
+        $initialRevision = $this->revisionRepository()->findLatestForExercise($exercise);
+        self::assertInstanceOf(ExerciseRevision::class, $initialRevision);
+        $initialRevision->setStatus(ContentStatus::Published);
+        $initialRevision->setReviewedBy($admin);
+        $initialRevision->setReviewedAt(new \DateTimeImmutable('2026-01-01'));
+        $em->flush();
+
+        $updated = str_replace(
+            ['Was ist eine Klasse?', 'Eine Klasse ist der Bauplan für Objekte.', 'Ein Bauplan für Objekte'],
+            ['Was ist eine Klasse in der OOP?', 'Erklärung neu.', 'Ein Bauplan für Objekte (neu)'],
+            $this->validYaml(),
+        );
+        $this->writeFixture('valid.yaml', $updated);
+        $this->runImport($file);
+
+        $em->clear();
+        $reloaded = $this->exerciseRepository()->findOneBy(['slug' => 'oop-basics']);
+        self::assertInstanceOf(Exercise::class, $reloaded);
+        // The live exercise keeps the old published content until approval.
+        self::assertSame(ContentStatus::Published, $reloaded->getStatus());
+        self::assertSame($admin->getId()->toRfc4122(), $reloaded->getReviewedBy()?->getId()->toRfc4122());
+        self::assertSame('2026-01-01', $reloaded->getReviewedAt()?->format('Y-m-d'));
+        self::assertSame('Old note', $reloaded->getReviewNote());
+        self::assertSame('Was ist eine Klasse?', $reloaded->getQuestionMarkdown());
+        $liveOptions = array_values($reloaded->getOptions()->toArray());
+        self::assertSame('Ein Bauplan für Objekte', $liveOptions[0]->getText());
+
+        $pending = $this->revisionRepository()->findPendingForExercise($reloaded);
+        self::assertInstanceOf(ExerciseRevision::class, $pending);
+        self::assertSame(2, $pending->getVersionNumber());
+        self::assertSame(ContentStatus::Submitted, $pending->getStatus());
+        self::assertSame('Was ist eine Klasse in der OOP?', $pending->getQuestionMarkdown());
+        self::assertSame('Erklärung neu.', $pending->getExplanationMarkdown());
+        self::assertSame('Ein Bauplan für Objekte (neu)', $pending->getOptions()[0]['text']);
+        self::assertCount(2, $this->revisionRepository()->findHistory($reloaded));
+
+        // Re-importing the same change updates the same pending revision.
+        $this->runImport($file);
+        $em->clear();
+        $reloaded = $this->exerciseRepository()->findOneBy(['slug' => 'oop-basics']);
+        self::assertInstanceOf(Exercise::class, $reloaded);
+        self::assertCount(2, $this->revisionRepository()->findHistory($reloaded));
+    }
+
+    public function testRevertingPendingChangeToLiveContentCancelsIt(): void
+    {
+        $file = $this->writeFixture('valid.yaml', $this->validYaml());
+        $this->runImport($file);
+        $em = $this->service(EntityManagerInterface::class);
+        $topic = $this->topicRepository()->findOneBySlug('lf-05');
+        self::assertNotNull($topic);
+        $exercise = $this->exerciseRepository()->findOneByTopicAndSlug($topic, 'oop-basics');
+        self::assertInstanceOf(Exercise::class, $exercise);
+        $exercise->setStatus(ContentStatus::Published);
+        $revision = $this->revisionRepository()->findLatestForExercise($exercise);
+        self::assertInstanceOf(ExerciseRevision::class, $revision);
+        $revision->setStatus(ContentStatus::Published);
+        $em->flush();
+
+        $changed = $this->writeFixture('valid.yaml', str_replace('Was ist eine Klasse?', 'Was ist eine Klasse in der OOP?', $this->validYaml()));
+        $this->runImport($changed);
+        self::assertCount(2, $this->revisionRepository()->findHistory($exercise));
+
+        $this->writeFixture('valid.yaml', $this->validYaml());
+        $this->runImport($file);
+        $em->clear();
+
+        $reloaded = $this->exerciseRepository()->findOneBy(['slug' => 'oop-basics']);
+        self::assertInstanceOf(Exercise::class, $reloaded);
+        self::assertNull($this->revisionRepository()->findPendingForExercise($reloaded));
+        self::assertCount(1, $this->revisionRepository()->findHistory($reloaded));
+    }
+
+    public function testRejectsExerciseWithUnknownType(): void
+    {
+        $yaml = str_replace('type: mc_single', 'type: essay', $this->validYaml());
+        $file = $this->writeFixture('unknown-type.yaml', $yaml);
+
+        $tester = new CommandTester($this->service(ImportContentCommand::class));
+        $exitCode = $tester->execute(['path' => $file]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('unknown type', $tester->getDisplay());
+        self::assertSame(0, $this->exerciseRepository()->count([]));
+    }
+
+    public function testRejectsExerciseWithoutExplanation(): void
+    {
+        $yaml = str_replace("        explanation: \"Eine Klasse ist der Bauplan für Objekte.\"\n", '', $this->validYaml());
+        $file = $this->writeFixture('missing-explanation.yaml', $yaml);
+
+        $tester = new CommandTester($this->service(ImportContentCommand::class));
+        $exitCode = $tester->execute(['path' => $file]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('explanation', $tester->getDisplay());
+        self::assertSame(0, $this->exerciseRepository()->count([]));
+    }
+
+    public function testRejectsSingleChoiceWithMultipleCorrectOptions(): void
+    {
+        $yaml = str_replace(
+            "          - text: \"Eine konkrete Instanz\"\n            correct: false",
+            "          - text: \"Eine konkrete Instanz\"\n            correct: true",
+            $this->validYaml(),
+        );
+        $file = $this->writeFixture('single-two-correct.yaml', $yaml);
+
+        $tester = new CommandTester($this->service(ImportContentCommand::class));
+        $exitCode = $tester->execute(['path' => $file]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('exactly one correct option', $tester->getDisplay());
+        self::assertSame(0, $this->exerciseRepository()->count([]));
+    }
+
+    public function testUnchangedPublishedExerciseStaysPublishedAndKeepsReviewer(): void
+    {
+        $file = $this->writeFixture('valid.yaml', $this->validYaml());
+        $this->runImport($file);
+
+        $em = $this->service(EntityManagerInterface::class);
+        $admin = $this->createUser('admin@example.com', 'SicheresPasswort1!');
+        $admin->addRole(User::ROLE_ADMIN);
+        $topic = $this->topicRepository()->findOneBySlug('lf-05');
+        self::assertNotNull($topic);
+        $exercise = $this->exerciseRepository()->findOneByTopicAndSlug($topic, 'oop-basics');
+        self::assertInstanceOf(Exercise::class, $exercise);
+        $reviewedAt = new \DateTimeImmutable('2026-01-01');
+        $exercise->setStatus(ContentStatus::Published);
+        $exercise->setReviewedBy($admin);
+        $exercise->setReviewedAt($reviewedAt);
+        $exercise->setReviewNote('Keep me');
+        $revision = $this->revisionRepository()->findLatestForExercise($exercise);
+        self::assertInstanceOf(ExerciseRevision::class, $revision);
+        $revision->setStatus(ContentStatus::Published);
+        $revision->setReviewedBy($admin);
+        $revision->setReviewedAt($reviewedAt);
+        $em->flush();
+
+        $this->runImport($file);
+        $em->clear();
+
+        $reloaded = $this->exerciseRepository()->findOneBy(['slug' => 'oop-basics']);
+        self::assertInstanceOf(Exercise::class, $reloaded);
+        self::assertSame(ContentStatus::Published, $reloaded->getStatus());
+        self::assertSame($admin->getId()->toRfc4122(), $reloaded->getReviewedBy()?->getId()->toRfc4122());
+        self::assertSame('2026-01-01', $reloaded->getReviewedAt()?->format('Y-m-d'));
+        self::assertSame('Keep me', $reloaded->getReviewNote());
+        self::assertNull($this->revisionRepository()->findPendingForExercise($reloaded));
+    }
+
+    public function testRejectsDuplicateExerciseSlugInSameImport(): void
+    {
+        $yaml = str_replace('      - slug: oop-principles', '      - slug: oop-basics', $this->validYaml());
+        $file = $this->writeFixture('duplicate-exercise.yaml', $yaml);
+
+        $tester = new CommandTester($this->service(ImportContentCommand::class));
+        $exitCode = $tester->execute(['path' => $file]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('duplicate exercise slug', $tester->getDisplay());
+        self::assertStringContainsString('oop-basics', $tester->getDisplay());
+        self::assertSame(0, $this->exerciseRepository()->count([]));
+    }
+
+    public function testRejectsExerciseSlugThatExistsInAnotherLesson(): void
+    {
+        $file = $this->writeFixture('valid.yaml', $this->validYaml());
+        $this->runImport($file);
+
+        $yaml = str_replace('slug: einstieg-oop', 'slug: andere-lektion', $this->validYaml());
+        $otherFile = $this->writeFixture('other-lesson.yaml', $yaml);
+
+        $tester = new CommandTester($this->service(ImportContentCommand::class));
+        $exitCode = $tester->execute(['path' => $otherFile]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('exists in another lesson', $tester->getDisplay());
+        self::assertSame(2, $this->exerciseRepository()->count([]));
+    }
+
+    public function testRejectsExerciseWithInvalidDifficulty(): void
+    {
+        $yaml = str_replace('difficulty: easy', 'difficulty: expert', $this->validYaml());
+        $file = $this->writeFixture('invalid-difficulty.yaml', $yaml);
+
+        $tester = new CommandTester($this->service(ImportContentCommand::class));
+        $exitCode = $tester->execute(['path' => $file]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('unknown difficulty', $tester->getDisplay());
+        self::assertSame(0, $this->exerciseRepository()->count([]));
+    }
+
+    public function testRejectsExerciseWithoutCorrectOption(): void
+    {
+        $yaml = str_replace('correct: true', 'correct: false', $this->validYaml());
+        $file = $this->writeFixture('no-correct-option.yaml', $yaml);
+
+        $tester = new CommandTester($this->service(ImportContentCommand::class));
+        $exitCode = $tester->execute(['path' => $file]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('at least one correct option', $tester->getDisplay());
+        self::assertSame(0, $this->exerciseRepository()->count([]));
     }
 
     public function testChangedPublishedLessonGoesBackToReview(): void
@@ -210,6 +491,30 @@ final class ImportContentCommandTest extends DatabaseKernelTestCase
         return $this->service(LessonRepository::class);
     }
 
+    private function exerciseRepository(): ExerciseRepository
+    {
+        return $this->service(ExerciseRepository::class);
+    }
+
+    private function revisionRepository(): ExerciseRevisionRepository
+    {
+        return $this->service(ExerciseRevisionRepository::class);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function optionIds(Exercise $exercise): array
+    {
+        $ids = [];
+
+        foreach ($exercise->getOptions() as $option) {
+            $ids[] = $option->getId()->toRfc4122();
+        }
+
+        return $ids;
+    }
+
     private function validYaml(): string
     {
         return <<<'YAML'
@@ -230,6 +535,29 @@ lessons:
     title: "Einstieg in die OOP"
     body: |
       Einstieg in die objektorientierte Programmierung.
+    exercises:
+      - slug: oop-basics
+        type: mc_single
+        difficulty: easy
+        question: "Was ist eine Klasse?"
+        explanation: "Eine Klasse ist der Bauplan für Objekte."
+        options:
+          - text: "Ein Bauplan für Objekte"
+            correct: true
+          - text: "Eine konkrete Instanz"
+            correct: false
+      - slug: oop-principles
+        type: mc_multiple
+        difficulty: medium
+        question: "Welche Aussagen zur OOP stimmen?"
+        explanation: "Kapselung schützt den Zustand; Vererbung teilt Verhalten."
+        options:
+          - text: "Kapselung schützt den internen Zustand."
+            correct: true
+          - text: "Vererbung teilt Verhalten zwischen Klassen."
+            correct: true
+          - text: "Jede Klasse ist automatisch ein Objekt."
+            correct: false
   - slug: sql-grundlagen
     title: "SQL-Grundlagen"
     sortOrder: 20

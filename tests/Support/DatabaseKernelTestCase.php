@@ -26,6 +26,7 @@ abstract class DatabaseKernelTestCase extends KernelTestCase
         self::assertInstanceOf(Connection::class, $connection);
         $connection->executeStatement('DELETE FROM attempt');
         $connection->executeStatement('DELETE FROM exercise_option');
+        $connection->executeStatement('DELETE FROM exercise_revision');
         $connection->executeStatement('DELETE FROM exercise');
         $connection->executeStatement('DELETE FROM daily_fact');
         $connection->executeStatement('DELETE FROM lesson');

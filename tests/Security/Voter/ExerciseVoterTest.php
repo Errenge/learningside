@@ -88,6 +88,7 @@ final class ExerciseVoterTest extends TestCase
     {
         return new Exercise(
             $this->topic,
+            'exercise',
             ExerciseType::McSingle,
             Difficulty::Easy,
             'Question?',
