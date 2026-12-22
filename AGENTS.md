@@ -1,91 +1,69 @@
-# AGENTS.md – Verbindliche Regeln für KI-Sessions
+# AGENTS.md – LearningSide (projektspezifische Regeln)
 
-Du arbeitest an **LearningSide**, einer öffentlichen Lernplattform für Auszubildende
-(Start: Fachinformatiker Anwendungsentwicklung). Projektinhaber: Gerde – er ist
-**Ausbilder** (nicht Azubi) und baut die Plattform primär für seine Azubis;
-er ist inhaltlicher Reviewer und Admin.
-Stack: **Symfony 7.4 LTS (PHP 8.3+), Twig, MariaDB, Symfony UX (Turbo/Stimulus),
-Tailwind CSS**. Inhalte/Doku/UI auf Deutsch, Code/Commits auf Englisch.
+Dies ist die einzige projekt-spezifische Agent-Regeldatei für LearningSide.
+Die globalen Standard-Regeln (`~/.config/opencode/AGENTS.md`) gelten zusätzlich
+als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 
-## Zusammenarbeit (verbindlich ab 2026-12-10)
+## Projekt
 
-1. **Block-Freigabe:** Code wird **nur blockweise** geschrieben und vorgelegt.
-   Ein Block = eine zusammenhängende Einheit (z. B. Entity + Repository,
-   Controller + Templates, Migration). Nach dem Block **warten**, bis Gerde
-   freigibt – erst dann der nächste Block. Kein Code ohne Freigabe.
-2. **Kompakt kommunizieren:** kurze Antworten, Stichpunkte/Tabellen, keine
-   Wiederholungen, kein Drumherum. Details nur, wenn gefragt wird.
-3. **Aussagen prüfen:** Aussagen von Gerde sind Arbeitshypothesen, nicht
-   automatisch korrekt. Bei abweichender Einschätzung im Internet recherchieren
-   und mit Quelle begründen – zustimmen oder sachlich widerlegen.
-4. **Widersprechen statt nicken:** Fehler, Risiken und bessere Alternativen
-   klar benennen, auch wenn sie der ursprünglichen Idee widersprechen.
-5. **Code-Sprache:** Alles im Code ist Englisch – Bezeichner, Kommentare,
-   Strings (Validierung, Flash, Exceptions), Tests. Deutsche UI-Texte stehen
-   ausschließlich in `translations/*.de.yaml` und werden über Keys geladen.
-6. **Review-Agent vor jeder Freigabe:** Ist ein Code-Block fertig, startet die
-   Haupt-Session einen **frischen Review-Agenten mit leerem Kontext**. Er liest
-   `AGENTS.md` + Doku und prüft die offenen Änderungen (`git status`/`git diff`)
-   auf Korrektheit, Sicherheit, Tests und Regelverstöße. Befunde werden behoben
-   und erneut geprüft. **Erst wenn der Reviewer zufrieden ist**, wird der Block
-   Gerde zur Freigabe vorgelegt. **Das gilt für jede Änderung** – auch für
-   kleine Fixes/Anpassungen, die Gerde direkt anmerkt.
-7. **Nach der Freigabe:** Branch anlegen, committen (englische Message), pushen,
-   Pull Request erstellen (`gh pr create`) und mergen – `main` bleibt grün.
-8. **Inhalts-Prüfung durch zwei Agenten:** Selbst erstellte oder recherchierte
-   Inhalte (Lernstoff, Fakten, Fragen …) werden vor der Vorlage von **zwei
-   unabhängigen Agenten mit frischem Kontext** auf fachliche Richtigkeit und
-   Quellen geprüft. Erst wenn beide OK melden, gehen sie an Gerde.
-   **Bereits geprüfte Inhalte, die unverändert geblieben sind, müssen nicht
-   erneut geprüft werden** – nur geänderte/neue Inhalte werden neu vorgelegt.
+- **LearningSide** – öffentliche Lernplattform für Auszubildende (Start:
+  Fachinformatiker Anwendungsentwicklung).
+- Projektinhaber: Gerde – Ausbilder (nicht Azubi), inhaltlicher Reviewer und Admin;
+  baut die Plattform primär für seine Azubis.
+- Stack: **Symfony 7.4 LTS (PHP 8.3+), Twig, MariaDB, Symfony UX (Turbo/Stimulus),
+  Tailwind CSS**.
+- Sprachen: Code/Commits Englisch; UI i18n-fähig (Standard Englisch, Deutsch über
+  Umschalter `/locale/{en|de}`, Browser-Erkennung); UI-Texte in
+  `translations/*.{en,de}.yaml`; Projekt-Doku Deutsch.
 
 ## Lies zuerst
 
 - `docs/01-projektplan.md` – Vision, Phasen, MVP-Scope
-- `docs/02-regeln.md` – **verbindliche Regeln (immer einhalten)**
+- `docs/02-regeln.md` – verbindliche Projektregeln (Details)
 - `docs/03-architektur.md` – Stack, Struktur, Sicherheitsarchitektur
 - `docs/04-datenmodell.md` – Entities, Content-Workflow, Voting/Moderation, Klassen/Uploads
-- `docs/05-inhalte.md` – inhaltliches Konzept (was gelehrt wird, Pilot, offene Fragen)
+- `docs/05-inhalte.md` – inhaltliches Konzept (Pilot, offene Fragen)
+- `docs/06-phase1-umsetzung.md` – Umsetzungskonzept/Status
+- `docs/07-daily-facts.md` – Daily-Fact-Konzept/Status
+- `docs/08-rebuild-plan.md` – Rebuild-Plan
 
-## Nicht verhandelbar (Kurzfassung)
+## Projektspezifische Regeln
 
-1. **Erst planen, dann coden.** Konzept vor Umsetzung; keine Dateien/Code ohne
-   Absprache, wenn der Nutzer ausdrücklich Planungsphase wünscht.
-2. **Sicherheit serverseitig:** Symfony Voters, CSRF, Form-Validierung,
-   Login-Throttling, Rate-Limits. Twig-Autoescaping nie abschalten.
-   Markdown-UGC ohne Raw-HTML rendern. SQL nur über Doctrine mit Parametern.
-3. **Keine Secrets ins Repo** (`.env.local` gitignored). Kein Tracking,
-   Datensparsamkeit (DSGVO), EU-Hosting vor Go-Live, Impressum/Datenschutz/
-   Nutzungsbedingungen vor Öffentlichkeit.
-4. **Keine Original-IHK-Prüfungsfragen oder fremde urheberrechtlich geschützte
-   Inhalte kopieren.** Eigene Fragen im IHK-Stil schreiben.
-5. **KI-Inhalte nie ungeprüft live:** `source: ai` + Status `submitted`,
-   menschliches Review vor `published`. Jede Aufgabe braucht Musterlösung
-   **und Erklärung**.
-6. **Qualität:** `strict_types`, PHPStan max, PHP-CS-Fixer (@Symfony), PHPUnit
-   für Scoring/Voting/Workflow/Voter-Logik. CI muss grün sein. Lockfiles committen,
-   neue Dependencies nur mit Begründung.
-7. **Git-Disziplin:** kleine Commits (`feat:`/`fix:`/`docs:`/`refactor:`/`test:`/
-   `chore:`), `main` immer lauffähig, Features auf Branches.
-8. **Scope respektieren:** MVP = Phase 1 laut Projektplan. UGC-Editor, Voting,
-   Prüfungssimulation erst Phase 2. Nicht ungefragt vorbauen.
-9. Barrierefreiheit (WCAG 2.1 AA anstreben) und Mobile-first bei jeder UI.
-10. Bei Konflikten zwischen diesen Regeln und einer Anfrage: nachfragen statt
-    stillschweigend abweichen.
-11. **Local-first, live-ready:** vorerst komplett lokal, aber Produktivstandard
-    ab Tag 1 (keine Local-only-Abkürzungen). Demo-Seeds nur dev/test.
-12. **Uploads niemals öffentlich:** privater Eingang, Zugriff nur Uploader +
-    Berechtigte (Voter), Storage außerhalb Webroot, EXIF entfernen,
-    Rechte-Bestätigung Pflicht. KI-Verarbeitung von Uploads erst nach
-    Datenschutz-Entscheidung (ADR).
-13. **Verwaltete Schüler-Accounts:** nur Name/Benutzername (keine E-Mail,
-    Minderjährige/Datensparsamkeit), Einmal-Passwort nur einmal anzeigen,
-    Passwortwechsel beim ersten Login serverseitig erzwingen.
+1. **Inhalts-Review (global Regel 10):** Gilt hier für alle selbst erstellten oder
+   recherchierten Lerninhalte, Übungsaufgaben, Fakten und Antworten. Bereits
+   geprüfte, unveränderte Inhalte nicht erneut prüfen.
+2. **KI-Inhalte nie ungeprüft live:** `source: ai` + Status `submitted`,
+   menschliches Review vor `published`. Jede Aufgabe braucht Musterlösung und
+   Erklärung.
+3. **Urheberrecht:** Keine Original-IHK-Prüfungsfragen oder fremde
+   urheberrechtlich geschützte Inhalte kopieren; eigene Fragen im IHK-Stil.
+4. **Markdown-UGC:** ohne Raw-HTML rendern (league/commonmark mit
+   `html_input: escape`, keine unsicheren Links); Twig-Autoescaping bleibt an.
+5. **Uploads niemals öffentlich:** privater Eingang, Zugriff nur Uploader +
+   Berechtigte (Voter), Storage außerhalb Webroot, EXIF entfernen,
+   Rechte-Bestätigung Pflicht. KI-Verarbeitung von Uploads erst nach
+   Datenschutz-Entscheidung (ADR).
+6. **Verwaltete Schüler-Accounts:** nur Name/Benutzername (keine E-Mail,
+   Minderjährige/Datensparsamkeit), Einmal-Passwort nur einmal anzeigen,
+   Passwortwechsel beim ersten Login serverseitig erzwingen.
+7. **Rechtliches vor Öffentlichkeit:** Impressum, Datenschutz, Nutzungsbedingungen
+   und EU-Hosting/AVV vor dem ersten öffentlichen Deploy; kein Tracking/Analytics
+   von Drittanbietern.
+8. **Auth/Sicherheit (projektspezifisch):** E-Mail-Verifizierung ist Voraussetzung
+   für Schreibrechte (Erstellen, Bewerten, Melden); Login-Throttling und
+   Rate-Limits für sensible Endpunkte; aktuell Rollen `ROLE_USER`, `ROLE_CREATOR`,
+   `ROLE_MODERATOR`, `ROLE_ADMIN` (geplant ab Phase 2: `ROLE_GROUP_MANAGER`, siehe
+   `docs/03-architektur.md`); Details in `docs/02-regeln.md` und
+   `docs/03-architektur.md`.
+9. **Scope:** MVP = Phase 1 laut Projektplan; UGC-Editor, Voting,
+   Prüfungssimulation erst Phase 2/3; nichts ungefragt vorbauen.
+10. **Entscheidungen dokumentieren:** Architektur-Entscheidungen in `docs/`
+    (ADR-kurz: Kontext → Entscheidung → Konsequenzen).
 
 ## Aktueller Status
 
-**Rebuild (2026-12-10 bis 2026-12-17):** Anwendungscode neu aufgebaut in
-Blöcken 1–12 gemergt, Block 13 zur Freigabe (alter Stand im Branch `archive/phase-1`). Stand:
+**Rebuild (2026-12-10 bis 2026-12-22):** Anwendungscode neu aufgebaut in
+Blöcken 1–13 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -128,7 +106,7 @@ Blöcken 1–12 gemergt, Block 13 zur Freigabe (alter Stand im Branch `archive/p
   `Attempt` wird gespeichert, Ergebnis mit Score/Erklärung und „Nochmal versuchen“;
   die Lernseite listet veröffentlichte Übungen. Noch ohne Fortschrittsseite/Admin-Editor.
 - **Tests/CI:** `composer check` grün (282 Tests, 2561 Assertions); GitHub-Repo
-  privat (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
+  öffentlich (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 ## Sicherheitshinweis (Git-Historie)
 
@@ -142,10 +120,10 @@ Blöcken 1–12 gemergt, Block 13 zur Freigabe (alter Stand im Branch `archive/p
 - Am 2026-12-22 wurde die Git-Historie bereinigt (`git filter-repo`): Der alte
   Wert wurde in allen Commits durch `***REMOVED***` ersetzt (lokal 0 von 582
   Blobs). Das ursprüngliche GitHub-Repo war öffentlich; es wurde gelöscht und
-  als **privates** Repo `Errenge/learningside` neu angelegt (Default-Branch
-  `main`; Branches `main` 5242c5c und `archive/phase-1` 4705bd1). Alte
-  PR-Refs/Commits sind damit nicht mehr über GitHub erreichbar (geprüft
-  2026-12-22).
+  als neues Repo `Errenge/learningside` neu angelegt (Default-Branch `main`;
+  Branches `main` und `archive/phase-1`). Das neue Repo ist seit 2026-12-22
+  wieder **öffentlich**. Alte PR-Refs/Commits sind nicht mehr über GitHub
+  erreichbar (geprüft 2026-12-22).
 - Der Wert darf nicht wiederverwendet werden; da das alte Repo öffentlich war,
   gilt: falls er jemals außerhalb lokaler Entwicklung genutzt wurde, als
   kompromittiert behandeln und rotieren.
@@ -166,4 +144,4 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Block: 14 – Fortschritt & Übungspool (nach Freigabe von Block 13).
+KMK-Rahmenlehrplan verifiziert. Nächster Block: 14 – Fortschritt & Übungspool.

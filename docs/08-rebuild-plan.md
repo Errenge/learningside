@@ -29,7 +29,7 @@
 | 10 | Admin-/Workflow-UI (Phase 1e) | freigegeben (gemergt) |
 | 11 | Übungsmodell & MC-Scoring (Phase 1c Backend) | freigegeben (gemergt) |
 | 12 | Übungsimport & Review-Veröffentlichung | freigegeben (gemergt) |
-| 13 | Quiz-UI & serverseitige Auswertung | offen |
+| 13 | Quiz-UI & serverseitige Auswertung | freigegeben (gemergt) |
 | 14 | Fortschritt & Übungspool | offen |
 | 15 | Admin-Aufgaben-Editor | offen |
 | 16 | Phase 1f – Rechtliches & Live-Bereitschaft | offen |
@@ -56,6 +56,14 @@ veröffentlichte Version erneut vor, `promote` macht aus einer ausstehenden
 Änderung eine neue Aufgabe (Original bleibt unverändert). Noch ohne
 Quiz-UI/Admin-Editor; LF5-Übungsinhalte folgen als eigener Inhaltsschritt mit
 Zwei-Agenten-Prüfung.
+
+**Block 13 – Scope:** Quiz-UI unter
+`/learn/{profession}/{topic}/{lesson}/exercises/{exercise}` (nur eingeloggt,
+nur veröffentlichte Aufgaben): Antwortformular (Single-/Multiple-Choice,
+Symfony Form + CSRF), serverseitige Auswertung über `McScoringService`,
+`Attempt`-Speicherung, Ergebnisanzeige mit Score/Erklärung und „Nochmal
+versuchen“; die Lernseite listet veröffentlichte Übungen. LF5-Übungsinhalte
+und Admin-Editor/Fortschrittsseite folgen in eigenen Schritten.
 
 **Nächste Phasen:** Phase 2 (Gruppen/Uploads) und Phase 3 (Community/Prüfung/PWA)
 werden nach Abschluss der Phase-1-Blöcke ebenfalls kleinschrittig geplant.

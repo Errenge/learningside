@@ -59,3 +59,7 @@ admin:
         source_blank: 'Please enter a source.'
         source_too_long: 'The source must not exceed {{ limit }} characters.'
         source_url_invalid: 'The source URL must be a valid http(s) URL (max. 255 characters).'
+
+exercise:
+    answer:
+        required: 'Please select at least one answer.'

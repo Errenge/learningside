@@ -131,6 +131,16 @@ learn:
         ai_badge: 'AI-generated'
         not_published: 'Not published: %status%'
         reviewed_by: 'Reviewed by %name% on %date%'
+    exercises:
+        title: Exercises
+    exercise:
+        title: Exercise
+        submit: 'Check answer'
+        retry: 'Try again'
+        passed: 'Correct! You passed this exercise.'
+        not_passed: 'Not passed yet. Read the explanation and try again.'
+        score: 'Score: %score% / 100'
+        back: '← Back to %lesson%'
 
 daily_fact:
     title: 'Fact of the day'
@@ -314,3 +324,5 @@ exercise:
         easy: Easy
         medium: Medium
         hard: Hard
+    answer:
+        label: 'Choose your answer(s)'

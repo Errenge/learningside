@@ -13,7 +13,7 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–12 abgeschlossen (2026-12-22).** Der Anwendungscode wurde
+**Rebuild – Blöcke 1–13 abgeschlossen (2026-12-22).** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
@@ -22,14 +22,17 @@ Review-Veröffentlichung, Daily Fact (`/facts`), Admin-/Workflow-UI (`/admin`),
 Dark Mode, Demo-Konten + Quick-Login (nur dev/test). Block 11 ergänzt das
 Übungsmodell (`Exercise`/`ExerciseOption`/`Attempt`) mit MC-Scoring-Service;
 Block 12 den YAML-Import für Übungsaufgaben, Versionierung/Historie
-(`ExerciseRevision`) und die Review-Veröffentlichung per CLI.
-`composer check` grün (271 Tests / 2406 Assertions).
+(`ExerciseRevision`) und die Review-Veröffentlichung per CLI; Block 13 die
+Quiz-UI: Übungsliste auf der Lernseite, Antwortformular (Single/Multiple
+Choice), serverseitige Auswertung, gespeicherte Versuche und Ergebnis mit
+Erklärung.
+`composer check` grün (282 Tests / 2561 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Nächste Schritte:** Block 13 (Quiz-UI & serverseitige Auswertung), danach Fortschritt, Aufgaben-Editor und Phase 1f (Rechtliches/Live-Bereitschaft).
+**Nächste Schritte:** Block 14 (Fortschritt & Übungspool), danach Aufgaben-Editor und Phase 1f (Rechtliches/Live-Bereitschaft).
 
 ## Stack
 

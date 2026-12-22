@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Entity\Lesson;
 use App\Entity\Profession;
 use App\Enum\TopicArea;
+use App\Repository\ExerciseRepository;
 use App\Repository\LessonRepository;
 use App\Repository\ProfessionRepository;
 use App\Repository\TopicRepository;
@@ -70,6 +71,7 @@ final class LearnController extends AbstractController
         ProfessionRepository $professions,
         TopicRepository $topics,
         LessonRepository $lessons,
+        ExerciseRepository $exercises,
     ): Response {
         $profession = $this->findProfession($professions, $professionSlug);
         $topic = $topics->findOneByProfessionAndSlug($profession, $topicSlug);
@@ -89,6 +91,7 @@ final class LearnController extends AbstractController
             'profession' => $profession,
             'topic' => $topic,
             'lesson' => $lesson,
+            'exercises' => $exercises->findPublishedByLesson($lesson),
         ]);
     }
 
