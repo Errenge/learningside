@@ -17,6 +17,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: ExerciseRepository::class)]
 #[ORM\Table(name: 'exercise')]
+#[ORM\UniqueConstraint(name: 'uniq_exercise_topic_slug', columns: ['topic_id', 'slug'])]
 class Exercise
 {
     #[ORM\Id]
@@ -26,6 +27,9 @@ class Exercise
     #[ORM\ManyToOne(targetEntity: Topic::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private Topic $topic;
+
+    #[ORM\Column(length: 120)]
+    private string $slug;
 
     #[ORM\ManyToOne(targetEntity: Lesson::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
@@ -83,6 +87,7 @@ class Exercise
 
     public function __construct(
         Topic $topic,
+        string $slug,
         ExerciseType $type,
         Difficulty $difficulty,
         string $questionMarkdown,
@@ -94,6 +99,7 @@ class Exercise
     ) {
         $this->id = Uuid::v7();
         $this->topic = $topic;
+        $this->slug = $slug;
         $this->lesson = $lesson;
         $this->type = $type;
         $this->difficulty = $difficulty;
@@ -114,6 +120,21 @@ class Exercise
     public function getTopic(): Topic
     {
         return $this->topic;
+    }
+
+    public function getSlug(): string
+    {
+        return $this->slug;
+    }
+
+    public function setSlug(string $slug): void
+    {
+        if ($this->slug === $slug) {
+            return;
+        }
+
+        $this->slug = $slug;
+        $this->touch();
     }
 
     public function getLesson(): ?Lesson
@@ -224,21 +245,95 @@ class Exercise
     {
         $option = new ExerciseOption($this, $text, $isCorrect, $sortOrder);
         $this->options->add($option);
+        $this->touch();
 
         return $option;
+    }
+
+    public function removeOption(ExerciseOption $option): void
+    {
+        if ($this->options->contains($option)) {
+            $this->options->removeElement($option);
+            $this->touch();
+        }
+    }
+
+    /**
+     * Synchronises the exercise options while preserving existing IDs where
+     * possible. Existing options are matched by their sort order.
+     *
+     * @param list<array{text: string, isCorrect: bool}> $options
+     *
+     * @return bool true when options were added, removed or changed
+     */
+    public function syncOptions(array $options): bool
+    {
+        $existing = array_values($this->options->toArray());
+        usort(
+            $existing,
+            static fn (ExerciseOption $left, ExerciseOption $right): int => $left->getSortOrder() <=> $right->getSortOrder(),
+        );
+
+        $changed = false;
+
+        foreach ($options as $sortOrder => $optionData) {
+            $option = $existing[$sortOrder] ?? null;
+
+            if (null === $option) {
+                $this->addOption($optionData['text'], $optionData['isCorrect'], $sortOrder);
+                $changed = true;
+
+                continue;
+            }
+
+            if ($option->getSortOrder() !== $sortOrder) {
+                $option->setSortOrder($sortOrder);
+                $changed = true;
+            }
+
+            if ($option->getText() !== $optionData['text']) {
+                $option->setText($optionData['text']);
+                $changed = true;
+            }
+
+            if ($option->isCorrect() !== $optionData['isCorrect']) {
+                $option->setCorrect($optionData['isCorrect']);
+                $changed = true;
+            }
+        }
+
+        if (\count($existing) > \count($options)) {
+            foreach (\array_slice($existing, \count($options)) as $removedOption) {
+                $this->removeOption($removedOption);
+                $changed = true;
+            }
+        }
+
+        if ($changed) {
+            $this->touch();
+        }
+
+        return $changed;
     }
 
     /**
      * Updates the content fields and marks the exercise as changed.
      *
-     * @return bool true when question, explanation or difficulty actually changed
+     * @return bool true when question, explanation, difficulty or type actually changed
      */
-    public function updateContent(string $questionMarkdown, string $explanationMarkdown, Difficulty $difficulty): bool
-    {
+    public function updateContent(
+        string $questionMarkdown,
+        string $explanationMarkdown,
+        Difficulty $difficulty,
+        ?ExerciseType $type = null,
+    ): bool {
+        $type ??= $this->type;
+
         if (
             $this->questionMarkdown === $questionMarkdown
             && $this->explanationMarkdown === $explanationMarkdown
             && $this->difficulty === $difficulty
+            && $this->type === $type
         ) {
             return false;
         }
@@ -246,6 +341,7 @@ class Exercise
         $this->questionMarkdown = $questionMarkdown;
         $this->explanationMarkdown = $explanationMarkdown;
         $this->difficulty = $difficulty;
+        $this->type = $type;
         $this->touch();
 
         return true;

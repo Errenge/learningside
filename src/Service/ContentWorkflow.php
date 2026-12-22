@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\DailyFact;
+use App\Entity\Exercise;
+use App\Entity\ExerciseRevision;
 use App\Entity\Lesson;
 use App\Entity\User;
 use App\Enum\ContentStatus;
@@ -63,6 +65,127 @@ final class ContentWorkflow
         $lesson->setReviewedBy(null);
         $lesson->setReviewedAt(null);
         $lesson->setReviewNote(null);
+    }
+
+    public function publishExercise(Exercise $exercise, User $reviewer): void
+    {
+        if (!\in_array($exercise->getStatus(), self::PUBLISHABLE_STATUSES, true)) {
+            throw new InvalidContentTransitionException(\sprintf('Exercise "%s" cannot be published from status "%s".', $exercise->getSlug(), $exercise->getStatus()->value));
+        }
+
+        $exercise->setStatus(ContentStatus::Published);
+        $exercise->setReviewedBy($reviewer);
+        $exercise->setReviewedAt(new \DateTimeImmutable());
+        $exercise->setReviewNote(null);
+    }
+
+    public function submitExerciseForReview(Exercise $exercise): void
+    {
+        if (ContentStatus::Draft !== $exercise->getStatus()) {
+            throw new InvalidContentTransitionException(\sprintf('Exercise "%s" cannot be submitted from status "%s".', $exercise->getSlug(), $exercise->getStatus()->value));
+        }
+
+        $exercise->setStatus(ContentStatus::Submitted);
+        $exercise->setReviewedBy(null);
+        $exercise->setReviewedAt(null);
+        $exercise->setReviewNote(null);
+    }
+
+    public function requireExerciseReviewAfterChange(Exercise $exercise): void
+    {
+        if (ContentStatus::Published !== $exercise->getStatus()) {
+            return;
+        }
+
+        $exercise->setStatus(ContentStatus::Submitted);
+        $exercise->setReviewedBy(null);
+        $exercise->setReviewedAt(null);
+        $exercise->setReviewNote(null);
+    }
+
+    public function rejectExercise(Exercise $exercise, User $reviewer, string $reason): void
+    {
+        if (!\in_array($exercise->getStatus(), self::PUBLISHABLE_STATUSES, true)) {
+            throw new InvalidContentTransitionException(\sprintf('Exercise "%s" cannot be rejected from status "%s".', $exercise->getSlug(), $exercise->getStatus()->value));
+        }
+
+        $reason = $this->validateReason($reason);
+
+        $exercise->setStatus(ContentStatus::Rejected);
+        $exercise->setReviewedBy($reviewer);
+        $exercise->setReviewedAt(new \DateTimeImmutable());
+        $exercise->setReviewNote($reason);
+    }
+
+    public function publishExerciseRevision(Exercise $exercise, ExerciseRevision $revision, User $reviewer): void
+    {
+        $this->assertRevisionBelongsToExercise($exercise, $revision);
+
+        if (!\in_array($revision->getStatus(), self::PUBLISHABLE_STATUSES, true)) {
+            throw new InvalidContentTransitionException(\sprintf('Revision %d cannot be published from status "%s".', $revision->getVersionNumber(), $revision->getStatus()->value));
+        }
+
+        $exerciseStatus = $exercise->getStatus();
+
+        if (ContentStatus::Published !== $exerciseStatus && !\in_array($exerciseStatus, self::PUBLISHABLE_STATUSES, true)) {
+            throw new InvalidContentTransitionException(\sprintf('Exercise "%s" cannot be published from status "%s".', $exercise->getSlug(), $exerciseStatus->value));
+        }
+
+        $reviewedAt = new \DateTimeImmutable();
+        $exercise->setSlug($revision->getSlug());
+        $exercise->updateContent(
+            $revision->getQuestionMarkdown(),
+            $revision->getExplanationMarkdown(),
+            $revision->getDifficulty(),
+            $revision->getType(),
+        );
+        $exercise->syncOptions($revision->getOptionsForSync());
+        $exercise->setSource($revision->getSource());
+        $exercise->setStatus(ContentStatus::Published);
+        $exercise->setReviewedBy($reviewer);
+        $exercise->setReviewedAt($reviewedAt);
+        $exercise->setReviewNote(null);
+
+        $revision->setStatus(ContentStatus::Published);
+        $revision->setReviewedBy($reviewer);
+        $revision->setReviewedAt($reviewedAt);
+        $revision->setReviewNote(null);
+    }
+
+    public function rejectExerciseRevision(Exercise $exercise, ExerciseRevision $revision, User $reviewer, string $reason): void
+    {
+        $this->assertRevisionBelongsToExercise($exercise, $revision);
+
+        if (!\in_array($revision->getStatus(), self::PUBLISHABLE_STATUSES, true)) {
+            throw new InvalidContentTransitionException(\sprintf('Revision %d cannot be rejected from status "%s".', $revision->getVersionNumber(), $revision->getStatus()->value));
+        }
+
+        $exerciseStatus = $exercise->getStatus();
+
+        if (ContentStatus::Published !== $exerciseStatus && !\in_array($exerciseStatus, self::PUBLISHABLE_STATUSES, true)) {
+            throw new InvalidContentTransitionException(\sprintf('Exercise "%s" cannot be rejected from status "%s".', $exercise->getSlug(), $exerciseStatus->value));
+        }
+
+        $reason = $this->validateReason($reason);
+        $reviewedAt = new \DateTimeImmutable();
+        $revision->setStatus(ContentStatus::Rejected);
+        $revision->setReviewedBy($reviewer);
+        $revision->setReviewedAt($reviewedAt);
+        $revision->setReviewNote($reason);
+
+        if (ContentStatus::Published !== $exerciseStatus) {
+            $exercise->setStatus(ContentStatus::Rejected);
+            $exercise->setReviewedBy($reviewer);
+            $exercise->setReviewedAt($reviewedAt);
+            $exercise->setReviewNote($reason);
+        }
+    }
+
+    private function assertRevisionBelongsToExercise(Exercise $exercise, ExerciseRevision $revision): void
+    {
+        if (!$revision->getExercise()->getId()->equals($exercise->getId())) {
+            throw new \InvalidArgumentException('Revision does not belong to exercise.');
+        }
     }
 
     public function publishFact(DailyFact $fact, User $reviewer): void
