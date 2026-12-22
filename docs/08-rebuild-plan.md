@@ -28,7 +28,7 @@
 | 9 | Dark Mode + Demo-Seed + Quick-Login (dev/test) | freigegeben (gemergt, PR #3) |
 | 10 | Admin-/Workflow-UI (Phase 1e) | freigegeben (gemergt) |
 | 11 | Übungsmodell & MC-Scoring (Phase 1c Backend) | freigegeben (gemergt) |
-| 12 | Übungsimport & Review-Veröffentlichung | offen |
+| 12 | Übungsimport & Review-Veröffentlichung | freigegeben (gemergt) |
 | 13 | Quiz-UI & serverseitige Auswertung | offen |
 | 14 | Fortschritt & Übungspool | offen |
 | 15 | Admin-Aufgaben-Editor | offen |
@@ -44,6 +44,18 @@ aus dem historischen 1e-Konzept folgt, sobald das Übungsmodell existiert.
 `ExerciseOption`, `Attempt` + Enums, Migration, Repositories, `ExerciseVoter`
 und `McScoringService` (Single/Multiple Choice, Teilpunkte, `passed` = 100).
 Noch ohne UI, Import oder Fortschrittsseite; diese folgen in Blöcken 12–15.
+
+**Block 12 – Scope:** YAML-Import unterstützt optionale `exercises` je Lektion
+(`slug` eindeutig je Thema, `type`, `difficulty`, `question`, `explanation`,
+`options`), idempotent inklusive Options-Sync; neue/geänderte Aufgaben sind
+`submitted`/`ai`. Veröffentlichte Übungen bleiben bei Änderungen live; die
+Änderung wird als `ExerciseRevision` vorgemerkt und erst nach bestätigtem
+`app:exercises:publish` ausgetauscht (optional `--slug=<neu>`). `reject` behält
+die alte Version, `history` zeigt Versionen, `revert` legt eine alte
+veröffentlichte Version erneut vor, `promote` macht aus einer ausstehenden
+Änderung eine neue Aufgabe (Original bleibt unverändert). Noch ohne
+Quiz-UI/Admin-Editor; LF5-Übungsinhalte folgen als eigener Inhaltsschritt mit
+Zwei-Agenten-Prüfung.
 
 **Nächste Phasen:** Phase 2 (Gruppen/Uploads) und Phase 3 (Community/Prüfung/PWA)
 werden nach Abschluss der Phase-1-Blöcke ebenfalls kleinschrittig geplant.
