@@ -13,7 +13,7 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–13 abgeschlossen (2026-12-22).** Der Anwendungscode wurde
+**Rebuild – Blöcke 1–14 abgeschlossen (2026-12-28).** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
@@ -25,14 +25,16 @@ Block 12 den YAML-Import für Übungsaufgaben, Versionierung/Historie
 (`ExerciseRevision`) und die Review-Veröffentlichung per CLI; Block 13 die
 Quiz-UI: Übungsliste auf der Lernseite, Antwortformular (Single/Multiple
 Choice), serverseitige Auswertung, gespeicherte Versuche und Ergebnis mit
-Erklärung.
-`composer check` grün (282 Tests / 2561 Assertions).
+Erklärung; Block 14 die Fortschrittsseite (`/progress`), Statusanzeige und
+Übungspool (bestandene Übungen sind auf Lernseite und Fortschrittsseite
+standardmäßig ausgeblendet, per Link wieder anzeigbar).
+`composer check` grün (291 Tests / 2709 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Nächste Schritte:** Block 14 (Fortschritt & Übungspool), danach Aufgaben-Editor und Phase 1f (Rechtliches/Live-Bereitschaft).
+**Nächste Schritte:** Block 15 (Admin-Aufgaben-Editor), danach Phase 1f (Rechtliches/Live-Bereitschaft).
 
 ## Stack
 
@@ -130,6 +132,7 @@ Bei Lektionen/Fakten führt eine Inhaltsänderung wie bisher zurück in den Revi
 
 - `/learn` – Lerninhalte, `/facts` – Faktenliste, Startseite mit „Fakt des Tages"
 - `/admin` – Admin-/Workflow-UI für `ROLE_MODERATOR`/`ROLE_ADMIN`
+- `/progress` – „Mein Fortschritt“ für eingeloggte Nutzer (Themen-Übersicht + Übungsstatus)
 - `/register`, `/login`, `/forgot-password`, `/reset-password/{token}`
 - Oberfläche auf **Englisch** (Standard) und **Deutsch** umschaltbar; die
   Browser-Sprache wird beim ersten Besuch erkannt (`Accept-Language`).
@@ -190,4 +193,5 @@ Details und Begründungen: [docs/03-architektur.md](docs/03-architektur.md).
 | [docs/06-phase1-umsetzung.md](docs/06-phase1-umsetzung.md) | Phase-1-Umsetzungskonzept: Increments 1a–1f, Tests, Abnahme (historisch) |
 | [docs/07-daily-facts.md](docs/07-daily-facts.md) | Daily Fact: Konzept & Umsetzung |
 | [docs/08-rebuild-plan.md](docs/08-rebuild-plan.md) | Rebuild-Plan: Blöcke, Arbeitsweise, Status |
+| [docs/decisions.md](docs/decisions.md) | Entscheidungsprotokoll (append-only) |
 | [AGENTS.md](AGENTS.md) | Verbindliche Regeln für KI-Sessions in diesem Repo |

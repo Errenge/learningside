@@ -30,7 +30,7 @@
 | 11 | Übungsmodell & MC-Scoring (Phase 1c Backend) | freigegeben (gemergt) |
 | 12 | Übungsimport & Review-Veröffentlichung | freigegeben (gemergt) |
 | 13 | Quiz-UI & serverseitige Auswertung | freigegeben (gemergt) |
-| 14 | Fortschritt & Übungspool | offen |
+| 14 | Fortschritt & Übungspool | freigegeben (gemergt) |
 | 15 | Admin-Aufgaben-Editor | offen |
 | 16 | Phase 1f – Rechtliches & Live-Bereitschaft | offen |
 
@@ -64,6 +64,14 @@ Symfony Form + CSRF), serverseitige Auswertung über `McScoringService`,
 `Attempt`-Speicherung, Ergebnisanzeige mit Score/Erklärung und „Nochmal
 versuchen“; die Lernseite listet veröffentlichte Übungen. LF5-Übungsinhalte
 und Admin-Editor/Fortschrittsseite folgen in eigenen Schritten.
+
+**Block 14 – Scope:** `ProgressService` aggregiert die eigenen `Attempt`s eines
+Nutzers (Anzahl, Bestscore, bestanden = mind. ein Versuch bestanden) für
+veröffentlichte Übungen in veröffentlichten Lektionen; `/progress` zeigt je
+Thema gesamt/bearbeitet/bestanden/offen sowie Aufgabenstatus; Lernseite und
+`/progress` blenden bestandene Übungen im Übungspool standardmäßig aus
+(`?show_passed=1` zeigt sie wieder) und zeigen bearbeitet/bestanden/offen am
+Aufgabenlink. Noch ohne Admin-Aufgaben-Editor; nur eigene Fortschrittsdaten.
 
 **Nächste Phasen:** Phase 2 (Gruppen/Uploads) und Phase 3 (Community/Prüfung/PWA)
 werden nach Abschluss der Phase-1-Blöcke ebenfalls kleinschrittig geplant.

@@ -6,6 +6,7 @@ nav:
     main: Hauptnavigation
     start: Start
     learn: Lernen
+    progress: Fortschritt
     login: Anmelden
     logout: Abmelden
     register: Registrieren
@@ -133,6 +134,13 @@ learn:
         reviewed_by: 'Geprüft von %name% am %date%'
     exercises:
         title: Übungen
+        all_passed: 'Alle Übungen bestanden. Du kannst sie jederzeit wieder anzeigen und wiederholen.'
+        show_passed: 'Bestandene Übungen anzeigen'
+        hide_passed: 'Bestandene Übungen ausblenden'
+        status:
+            passed: 'Bestanden · %score% / 100'
+            attempted: 'Bearbeitet · bestes Ergebnis %score% / 100'
+            open: Offen
     exercise:
         title: Übung
         submit: 'Antwort prüfen'
@@ -326,3 +334,18 @@ exercise:
         hard: Schwer
     answer:
         label: 'Wähle deine Antwort(en)'
+
+progress:
+    title: 'Mein Fortschritt'
+    intro: 'Dein Übungsfortschritt pro Thema. Bestandene Übungen sind im Übungspool standardmäßig ausgeblendet.'
+    empty: 'Es sind noch keine Übungen verfügbar.'
+    topic:
+        total: Gesamt
+        attempted: Bearbeitet
+        passed: Bestanden
+        open: Offen
+        all_passed: 'Alle Übungen in diesem Thema bestanden. Über „Bestandene Übungen anzeigen“ kannst du sie wieder einblenden.'
+    exercise:
+        passed: 'Bestanden (%score% / 100)'
+        attempted: 'Bearbeitet (bestes Ergebnis %score% / 100)'
+        open: Offen

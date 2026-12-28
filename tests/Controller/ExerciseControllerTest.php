@@ -39,6 +39,61 @@ final class ExerciseControllerTest extends DatabaseWebTestCase
         self::assertStringContainsString('Was ist eine Klasse?', (string) $client->getResponse()->getContent());
     }
 
+    public function testLessonPoolHidesPassedExercisesByDefault(): void
+    {
+        $client = self::createClient();
+        [$profession, $topic, $lesson] = $this->createBaseContent();
+        [$passedExercise] = $this->createExercise($topic, $lesson, 'passed-exercise', ContentStatus::Published);
+        $this->createExercise($topic, $lesson, 'open-exercise', ContentStatus::Published);
+        $user = $this->createUser('azubi@example.com', 'SicheresPasswort1!');
+        $attempt = new Attempt($user, $passedExercise, ['selectedOptionIds' => []], 100);
+        $em = $this->entityManager();
+        $em->persist($attempt);
+        $em->flush();
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+
+        $lessonPath = '/learn/'.$profession->getSlug().'/'.$topic->getSlug().'/'.$lesson->getSlug();
+        $client->request('GET', $lessonPath);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('a[href="'.self::PATH.'open-exercise"]');
+        self::assertSelectorNotExists('a[href="'.self::PATH.'passed-exercise"]');
+        self::assertSelectorTextContains('body', 'Show passed exercises');
+
+        $client->request('GET', $lessonPath.'?show_passed=1');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('a[href="'.self::PATH.'passed-exercise"]');
+        self::assertSelectorTextContains('body', 'Passed · 100 / 100');
+        self::assertSelectorTextContains('body', 'Hide passed exercises');
+    }
+
+    public function testLessonShowsAllPassedMessageWhenOnlyPassedExercisesExist(): void
+    {
+        $client = self::createClient();
+        [$profession, $topic, $lesson] = $this->createBaseContent();
+        [$passedExercise] = $this->createExercise($topic, $lesson, 'passed-exercise', ContentStatus::Published);
+        $user = $this->createUser('azubi@example.com', 'SicheresPasswort1!');
+        $attempt = new Attempt($user, $passedExercise, ['selectedOptionIds' => []], 100);
+        $em = $this->entityManager();
+        $em->persist($attempt);
+        $em->flush();
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+
+        $lessonPath = '/learn/'.$profession->getSlug().'/'.$topic->getSlug().'/'.$lesson->getSlug();
+        $client->request('GET', $lessonPath);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('a[href="'.self::PATH.'passed-exercise"]');
+        self::assertSelectorTextContains('body', 'All exercises passed.');
+        self::assertSelectorTextContains('body', 'Show passed exercises');
+
+        $client->request('GET', $lessonPath.'?show_passed=1');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('a[href="'.self::PATH.'passed-exercise"]');
+        self::assertSelectorTextContains('body', 'Passed · 100 / 100');
+        self::assertSelectorTextContains('body', 'Hide passed exercises');
+    }
+
     public function testAnonymousIsRedirectedToLogin(): void
     {
         $client = self::createClient();

@@ -6,6 +6,7 @@ nav:
     main: 'Main navigation'
     start: Start
     learn: Learn
+    progress: Progress
     login: 'Log in'
     logout: 'Log out'
     register: Register
@@ -133,6 +134,13 @@ learn:
         reviewed_by: 'Reviewed by %name% on %date%'
     exercises:
         title: Exercises
+        all_passed: 'All exercises passed. You can show them again anytime to repeat.'
+        show_passed: 'Show passed exercises'
+        hide_passed: 'Hide passed exercises'
+        status:
+            passed: 'Passed · %score% / 100'
+            attempted: 'Attempted · best %score% / 100'
+            open: Open
     exercise:
         title: Exercise
         submit: 'Check answer'
@@ -326,3 +334,18 @@ exercise:
         hard: Hard
     answer:
         label: 'Choose your answer(s)'
+
+progress:
+    title: 'My progress'
+    intro: 'Your exercise progress by topic. Passed exercises are hidden from the pool by default.'
+    empty: 'No exercises are available yet.'
+    topic:
+        total: Total
+        attempted: Attempted
+        passed: Passed
+        open: Open
+        all_passed: 'All exercises in this topic passed. Use "Show passed exercises" to display them again.'
+    exercise:
+        passed: 'Passed (%score% / 100)'
+        attempted: 'Attempted (best %score% / 100)'
+        open: Open
