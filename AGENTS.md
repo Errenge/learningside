@@ -26,6 +26,7 @@ als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 - `docs/06-phase1-umsetzung.md` – Umsetzungskonzept/Status
 - `docs/07-daily-facts.md` – Daily-Fact-Konzept/Status
 - `docs/08-rebuild-plan.md` – Rebuild-Plan
+- `docs/decisions.md` – Entscheidungsprotokoll (append-only)
 
 ## Projektspezifische Regeln
 
@@ -62,8 +63,8 @@ als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 
 ## Aktueller Status
 
-**Rebuild (2026-12-10 bis 2026-12-22):** Anwendungscode neu aufgebaut in
-Blöcken 1–13 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
+**Rebuild (2026-12-10 bis 2026-12-28):** Anwendungscode neu aufgebaut in
+Blöcken 1–14 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -105,7 +106,13 @@ Blöcken 1–13 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   (Symfony Form + CSRF), serverseitige Auswertung über `McScoringService`,
   `Attempt` wird gespeichert, Ergebnis mit Score/Erklärung und „Nochmal versuchen“;
   die Lernseite listet veröffentlichte Übungen. Noch ohne Fortschrittsseite/Admin-Editor.
-- **Tests/CI:** `composer check` grün (282 Tests, 2561 Assertions); GitHub-Repo
+- **Fortschritt & Übungspool (Block 14):** `/progress` (nur eingeloggt) aggregiert
+  eigene `Attempt`s je Thema (gesamt/bearbeitet/bestanden/offen) und zeigt
+  Aufgabenstatus/Bestscore; Lernseite und `/progress` blenden bestandene Übungen
+  im Pool standardmäßig aus (`?show_passed=1` zeigt sie wieder) und zeigen
+  Status an; nur eigene Daten, nur veröffentlichte Übungen in veröffentlichten
+  Lektionen aktiver Berufe.
+- **Tests/CI:** `composer check` grün (291 Tests, 2709 Assertions); GitHub-Repo
   öffentlich (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 ## Sicherheitshinweis (Git-Historie)
@@ -144,4 +151,4 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Block: 14 – Fortschritt & Übungspool.
+KMK-Rahmenlehrplan verifiziert. Nächster Block: 15 – Admin-Aufgaben-Editor.
