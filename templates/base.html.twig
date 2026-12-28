@@ -47,6 +47,9 @@
                 <div class="flex flex-wrap items-center gap-3 text-sm sm:gap-5">
                     <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_learn') }}">{{ 'nav.learn'|trans }}</a>
                     {% if app.user %}
+                        <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_progress') }}">{{ 'nav.progress'|trans }}</a>
+                    {% endif %}
+                    {% if app.user %}
                         {% if is_granted('ROLE_MODERATOR') %}
                             <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_admin') }}">{{ 'nav.admin'|trans }}</a>
                         {% endif %}

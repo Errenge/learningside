@@ -32,6 +32,14 @@ final class AttemptRepository extends ServiceEntityRepository
         );
     }
 
+    /**
+     * @return list<Attempt>
+     */
+    public function findByUser(User $user): array
+    {
+        return $this->findBy(['user' => $user], ['createdAt' => 'DESC']);
+    }
+
     public function findOneByIdForUserAndExercise(string $id, User $user, Exercise $exercise): ?Attempt
     {
         try {

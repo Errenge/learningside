@@ -74,4 +74,33 @@ final class ExerciseRepository extends ServiceEntityRepository
 
         return $this->findBy($criteria, ['updatedAt' => 'DESC']);
     }
+
+    /**
+     * Published exercises whose lesson is published as well (used for progress/pool).
+     *
+     * @return list<Exercise>
+     */
+    public function findPublishedWithPublishedLesson(): array
+    {
+        $builder = $this->createQueryBuilder('e')
+            ->join('e.lesson', 'l')
+            ->join('e.topic', 't')
+            ->join('t.profession', 'p')
+            ->where('e.status = :published')
+            ->andWhere('l.status = :published')
+            ->andWhere('p.active = true')
+            ->orderBy('p.name', 'ASC')
+            ->addOrderBy('t.sortOrder', 'ASC')
+            ->addOrderBy('t.title', 'ASC')
+            ->addOrderBy('l.sortOrder', 'ASC')
+            ->addOrderBy('l.title', 'ASC')
+            ->addOrderBy('e.createdAt', 'ASC')
+            ->addOrderBy('e.slug', 'ASC')
+            ->setParameter('published', ContentStatus::Published->value);
+
+        /** @var list<Exercise> $result */
+        $result = $builder->getQuery()->getResult();
+
+        return $result;
+    }
 }
