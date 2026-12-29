@@ -15,7 +15,22 @@
             <div class="space-y-4">
                 {{ form_row(form.email, {attr: {class: inputClass}}) }}
                 {{ form_row(form.displayName, {attr: {class: inputClass}}) }}
-                {{ form_row(form.plainPassword, {attr: {class: inputClass}}) }}
+                {{ form_errors(form.plainPassword) }}
+                {{ form_row(form.plainPassword.first, {attr: {class: inputClass}}) }}
+                {{ form_row(form.plainPassword.second, {attr: {class: inputClass}}) }}
+                <div>
+                    {% set legalCheckboxAttr = {class: 'mt-0.5 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-2 focus:ring-slate-400 dark:border-slate-700 dark:bg-slate-800'} %}
+                    {% if form.acceptLegal.vars.errors|length > 0 %}
+                        {% set legalCheckboxAttr = legalCheckboxAttr|merge({'aria-invalid': 'true', 'aria-describedby': form.acceptLegal.vars.id ~ '_error1'}) %}
+                    {% endif %}
+                    <div class="flex items-start gap-2">
+                        {{ form_widget(form.acceptLegal, {attr: legalCheckboxAttr}) }}
+                        <label for="{{ form.acceptLegal.vars.id }}" class="text-sm text-slate-700 dark:text-slate-300">
+                            {{ 'registration.form.legal_accept_prefix'|trans }} <a class="underline" href="{{ path('app_legal_terms') }}">{{ 'terms.title'|trans({}, 'legal') }}</a> {{ 'registration.form.legal_accept_conjunction'|trans }} <a class="underline" href="{{ path('app_legal_privacy') }}">{{ 'privacy.title'|trans({}, 'legal') }}</a>{{ 'registration.form.legal_accept_suffix'|trans }}
+                        </label>
+                    </div>
+                    {{ form_errors(form.acceptLegal) }}
+                </div>
             </div>
         </fieldset>
 

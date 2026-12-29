@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'imprint.title'|trans({}, 'legal') }} – {{ 'app.name'|trans }}{% endblock %}
+
+{% block body %}
+    <h1 class="text-2xl font-bold tracking-tight">{{ 'imprint.title'|trans({}, 'legal') }}</h1>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ 'imprint.intro'|trans({}, 'legal') }}</p>
+
+    <div class="mt-6 space-y-6 text-sm leading-6 text-slate-700 dark:text-slate-200">
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'imprint.provider_title'|trans({}, 'legal') }}</h2>
+            <address class="mt-2 not-italic">
+                {{ legal_operator_name }}<br>
+                {{ legal_operator_address }}<br>
+                {{ 'imprint.phone'|trans({}, 'legal') }}: {{ legal_operator_phone }}<br>
+                {{ 'imprint.email'|trans({}, 'legal') }}: <a class="underline" href="mailto:{{ legal_contact_email }}">{{ legal_contact_email }}</a>
+            </address>
+            {% if legal_operator_details %}
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">{{ legal_operator_details }}</p>
+            {% endif %}
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'imprint.disclaimer_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'imprint.disclaimer_content'|trans({}, 'legal') }}</p>
+            <p class="mt-2">{{ 'imprint.disclaimer_links'|trans({}, 'legal') }}</p>
+        </section>
+    </div>
+
+    <p class="mt-8 text-xs text-slate-500 dark:text-slate-400">{{ 'last_updated'|trans({}, 'legal') }}</p>
+{% endblock %}

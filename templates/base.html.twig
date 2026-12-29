@@ -1,12 +1,13 @@
+{% set cspNonce = app.request.attributes.get('_csp_nonce') ?? '' %}
 <!DOCTYPE html>
 <html lang="{{ app.request.locale }}">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csp-nonce" content="{{ cspNonce }}">
         <title>{% block title %}{{ 'app.name'|trans }}{% endblock %}</title>
-        {# Applies the theme before the first paint (no flash of light theme).
-           Note for phase 1f: this inline script needs a CSP nonce/hash. #}
-        <script>
+        {# Applies the theme before the first paint (no flash of light theme). #}
+        <script nonce="{{ cspNonce }}">
             (function () {
                 var stored = null;
                 try {
@@ -28,7 +29,7 @@
             <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
         {% endblock %}
         {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
+            {% block importmap %}{{ importmap('app', {nonce: cspNonce}) }}{% endblock %}
         {% endblock %}
     </head>
     <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
@@ -126,5 +127,13 @@
         <main id="main" class="mx-auto w-full {{ containerWidth }} flex-1 px-4 py-8">
             {% block body %}{% endblock %}
         </main>
+
+        <footer class="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+            <nav class="mx-auto flex w-full {{ containerWidth }} flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 text-sm text-slate-600 dark:text-slate-400" aria-label="{{ 'nav.legal'|trans }}">
+                <a class="hover:underline" href="{{ path('app_legal_imprint') }}">{{ 'imprint.title'|trans({}, 'legal') }}</a>
+                <a class="hover:underline" href="{{ path('app_legal_privacy') }}">{{ 'privacy.title'|trans({}, 'legal') }}</a>
+                <a class="hover:underline" href="{{ path('app_legal_terms') }}">{{ 'terms.title'|trans({}, 'legal') }}</a>
+            </nav>
+        </footer>
     </body>
 </html>

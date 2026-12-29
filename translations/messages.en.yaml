@@ -12,6 +12,7 @@ nav:
     register: Register
     language: Language
     admin: Admin
+    legal: Legal
 
 home:
     title: LearningSide
@@ -59,6 +60,9 @@ registration:
         password_label: Password
         password_repeat_label: 'Repeat password'
         password_help: 'At least 10 characters, upper and lower case letters and a special character.'
+        legal_accept_prefix: 'I accept the'
+        legal_accept_conjunction: 'and acknowledge the'
+        legal_accept_suffix: '.'
     flash:
         verified: 'Your e-mail address has been confirmed.'
         already_verified: 'Your e-mail address was already confirmed.'
@@ -415,6 +419,18 @@ form:
         content: Content
         options: 'Answer options'
         account: 'Account details'
+
+error:
+    not_found:
+        title: 'Page not found'
+        text: 'The page you requested does not exist or has been moved.'
+    generic:
+        title: 'Something went wrong'
+        text: 'An unexpected error occurred. Please try again later.'
+    too_many_requests:
+        title: 'Too many requests'
+        text: 'Too many attempts in a short time. Please wait a moment and try again.'
+    back_home: 'Back to home'
 
 progress:
     title: 'My progress'

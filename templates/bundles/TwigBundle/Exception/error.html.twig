@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'error.generic.title'|trans }} – {{ 'app.name'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="text-center">
+        <p class="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ status_code|default(500) }}</p>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight">{{ 'error.generic.title'|trans }}</h1>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ 'error.generic.text'|trans }}</p>
+        <p class="mt-6">
+            <a class="btn-secondary" href="{{ path('app_home') }}">{{ 'error.back_home'|trans }}</a>
+        </p>
+    </div>
+{% endblock %}

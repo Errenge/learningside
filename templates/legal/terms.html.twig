@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'terms.title'|trans({}, 'legal') }} – {{ 'app.name'|trans }}{% endblock %}
+
+{% block body %}
+    <h1 class="text-2xl font-bold tracking-tight">{{ 'terms.title'|trans({}, 'legal') }}</h1>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ 'terms.intro'|trans({}, 'legal') }}</p>
+
+    <div class="mt-6 space-y-6 text-sm leading-6 text-slate-700 dark:text-slate-200">
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'terms.scope_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'terms.scope_text'|trans({}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'terms.account_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'terms.account_text'|trans({'%email%': legal_contact_email}, 'legal') }}</p>
+            <h3 class="mt-4 text-base font-semibold text-slate-900 dark:text-slate-100">{{ 'terms.minors_title'|trans({}, 'legal') }}</h3>
+            <p class="mt-2">{{ 'terms.minors_text'|trans({}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'terms.privacy_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">
+                {{ 'terms.privacy_text'|trans({}, 'legal') }}
+                <a class="underline" href="{{ path('app_legal_privacy') }}">{{ 'privacy.title'|trans({}, 'legal') }}</a>.
+            </p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'terms.usage_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'terms.usage_text'|trans({}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'terms.content_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'terms.content_text'|trans({}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'terms.availability_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'terms.availability_text'|trans({}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'terms.liability_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'terms.liability_text'|trans({}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'terms.changes_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'terms.changes_text'|trans({}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'terms.law_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'terms.law_text'|trans({}, 'legal') }}</p>
+        </section>
+    </div>
+
+    <p class="mt-8 text-xs text-slate-500 dark:text-slate-400">{{ 'last_updated'|trans({}, 'legal') }}</p>
+{% endblock %}

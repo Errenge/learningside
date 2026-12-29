@@ -25,6 +25,26 @@ final class RegistrationControllerTest extends DatabaseWebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Create account');
+        self::assertSelectorExists('input#registration_form_plainPassword_first.w-full');
+        self::assertSelectorExists('input#registration_form_plainPassword_second.w-full');
+    }
+
+    public function testRegistrationRejectsMismatchedPasswords(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/register');
+
+        $client->submit($crawler->selectButton('Register')->form([
+            'registration_form[email]' => 'mismatch@example.com',
+            'registration_form[displayName]' => 'Alex Azubi',
+            'registration_form[plainPassword][first]' => 'SicheresPasswort1!',
+            'registration_form[plainPassword][second]' => 'AnderesPasswort2!',
+            'registration_form[acceptLegal]' => '1',
+        ]));
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'The passwords do not match.');
+        self::assertNull($this->findUser('mismatch@example.com'));
     }
 
     public function testRegistrationCreatesUnverifiedUserAndSendsEmail(): void
@@ -236,6 +256,23 @@ final class RegistrationControllerTest extends DatabaseWebTestCase
         $client->submit($crawler->filter('form[action="/email/resend"]')->form());
     }
 
+    public function testRegistrationRequiresAcceptingTermsAndPrivacy(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/register');
+
+        $client->submit($crawler->selectButton('Register')->form([
+            'registration_form[email]' => 'legal@example.com',
+            'registration_form[displayName]' => 'Alex Azubi',
+            'registration_form[plainPassword][first]' => 'SicheresPasswort1!',
+            'registration_form[plainPassword][second]' => 'SicheresPasswort1!',
+        ]));
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Please accept the Terms of Use and acknowledge the Privacy Policy.');
+        self::assertNull($this->findUser('legal@example.com'));
+    }
+
     private function submitRegistration(KernelBrowser $client, string $email, string $password): void
     {
         $crawler = $client->request('GET', '/register');
@@ -245,6 +282,7 @@ final class RegistrationControllerTest extends DatabaseWebTestCase
             'registration_form[displayName]' => 'Alex Azubi',
             'registration_form[plainPassword][first]' => $password,
             'registration_form[plainPassword][second]' => $password,
+            'registration_form[acceptLegal]' => '1',
         ]));
     }
 

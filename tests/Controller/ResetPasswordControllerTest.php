@@ -48,6 +48,8 @@ final class ResetPasswordControllerTest extends DatabaseWebTestCase
         $crawler = $client->request('GET', $resetUrl);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Set new password');
+        self::assertSelectorExists('input#reset_password_form_plainPassword_first.w-full');
+        self::assertSelectorExists('input#reset_password_form_plainPassword_second.w-full');
 
         $client->submit($crawler->selectButton('Save password')->form([
             'reset_password_form[plainPassword][first]' => 'NeuesPasswort2!',
