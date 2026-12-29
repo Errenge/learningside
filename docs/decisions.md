@@ -153,3 +153,37 @@ Append-only: Einträge werden bei späteren Korrekturen ergänzt/markiert, nicht
 - **Merkposten vor öffentlichem Livegang (ausdrücklich von Gerde):** Impressum, Datenschutzerklärung und Nutzungsbedingungen vor Livegang noch einmal genau prüfen (Inhalt, Placeholder, Formulierungen, Rechtsgrundlagen). Zusätzlich: echte LEGAL_*-Werte, EU-Hoster/AVV, Mailversand EU/EWR, TLS/HTTPS + HSTS, Backup-Cron/Passphrase/EU-Speicher + Restore-Test, Log-Löschung 14 Tage, Checkbox-Akzeptanz-Nachweis.
 - **Kontext/Grund:** Freigabe durch Gerde am 2026-12-29; die Rechtstexte sind geprüfte Entwürfe, aber keine abschließende Rechtsberatung.
 - **Konsequenzen:** Vor dem ersten öffentlichen Deploy ist dieser Merkposten abzuarbeiten und erneut zu prüfen.
+
+## 2026-12-29 – Block 17: Gruppen & verwaltete Accounts (Scope/Design)
+
+- **Entscheidung:** Gerde hat als nächsten Block Phase 2a (Gruppen & verwaltete Accounts, Modus A) gewählt. Umgesetzt werden: `LearningGroup` + `User`-Erweiterungen (`username`, `managedBy`, `learningGroup`, `mustChangePassword`, `initialPasswordShownAt`, `active`, E-Mail nullable), Login per E-Mail oder Benutzername über `UserRepository::loadUserByIdentifier`, Rolle `ROLE_GROUP_MANAGER` (erbt `ROLE_CREATOR`; `ROLE_ADMIN` erbt sie), `LearningGroupVoter`/`ManagedAccountVoter`, UI `/groups` (Gruppen anlegen/bearbeiten/archivieren; verwaltete Konten mit/ohne Gruppe anlegen, Einmal-Passwort zurücksetzen, deaktivieren/reaktivieren), `/account/password` mit erzwungenem Passwortwechsel (`AccountEnforcementSubscriber`), Einmal-Passwörter nur gehasht gespeichert und nur einmal angezeigt, Rolle per `app:user:promote` vergebbar; Demo-Lehrer-Konto + Demo-Gruppe im Seeder. Datenschutzerklärung um Konto-/Gruppendaten verwalteter Konten ergänzt.
+- **Kontext/Grund:** Fortsetzung nach Phase 1 (Blöcke 1–16 gemergt). Regeln 36/37: Datensparsamkeit (keine E-Mail bei verwalteten Konten, keine Geburtsdaten), Einmal-Passwort nur einmal, Passwortwechsel serverseitig erzwungen; echte Nutzung mit Minderjährigen erst nach Klärung der Rechtsgrundlage.
+- **Alternativen:** Einladungen per Arbeits-E-Mail (Modus B) sofort mitbauen (als eigener Block verschoben); Fortschrittsübersicht direkt jetzt (ebenfalls eigener Block); eigene Login-Seite nur für verwaltete Konten (statt Login per E-Mail ODER Benutzername).
+- **Konsequenzen:** Phase 2 ist begonnen; als Nächstes folgen Einladungen (Modus B), Fortschrittsübersicht der Gruppen und Upload-Eingang. Vor echter Nutzung der Gruppenfunktion Rechtsgrundlage klären; `app:user:promote` ist derzeit der Weg, `ROLE_GROUP_MANAGER` zu vergeben.
+
+## 2026-12-29 – Block 17: Nachbesserungen aus manuellem Test (Gerde)
+
+- **Entscheidung:**
+  - **Navigation:** Header-/Footer-/Flash-Breite ist jetzt routenunabhängig einheitlich (`siteWidth = max-w-6xl`, responsiv mit `flex-wrap`); nur der Hauptinhalt bleibt für Admin-/Gruppenseiten breiter (`max-w-6xl`) bzw. für Lernseiten schmaler (`max-w-3xl`).
+  - **Zugangsdaten per E-Mail:** Auf der einmaligen Zugangsdaten-Seite (Anlegen/Reset) kann ein Manager die Daten an eine eingegebene E-Mail-Adresse senden; die Adresse wird nur für den Versand verwendet und nicht gespeichert; eigener Rate-Limiter `credentials_email` (20/Stunde pro Manager). Datenschutzerklärung entsprechend ergänzt.
+  - **Konten bearbeiten/zuwaisen:** Verwaltete Konten (mit/ohne Gruppe) können bearbeitet werden: Anzeigename ändern sowie Gruppe wechseln, entfernen oder ohne Gruppe zuweisen (`/groups/accounts/{id}/edit`, `ManagedAccountEditType`, `User::setDisplayName`/`setLearningGroup`).
+  - **Zwang-Passwortwechsel:** Kein erneutes Eingeben des aktuellen/alten Passworts mehr nötig (Session ist authentifiziert); das neue Passwort darf nicht mit dem bisherigen übereinstimmen (Hash-Vergleich serverseitig).
+  - **Statusdarstellung:** Deaktivierte Konten erhalten ein rotes Status-Badge; Gruppentitel zeigen „Aktiv“ (grün) bzw. „Archiviert“; archivierte Gruppenkarten werden abgeschwächt (`opacity-60`).
+- **Kontext/Grund:** Gerdes Rückmeldungen aus manuellem Test (Navigation springt je nach Seite, fehlender E-Mail-Versand, fehlende Kontobearbeitung/Gruppenwechsel, unnötiges altes Passwort, fehlende rote Deaktiviert-Anzeige, Archiv-/Aktiv-Status).
+- **Konsequenzen:** Weitere Tests für Kontobearbeitung/Gruppenwechsel, E-Mail-Versand (inkl. ungültiger Adresse, Adresse wird nicht gespeichert) und Passwortwechsel ohne altes Passwort; Datenschutzerklärung `privacy.data_email` ergänzt; vor Livegang weiterhin von Gerde zu prüfen.
+
+## 2026-12-29 – Block 17: Korrekturen nach zweitem Code-Review
+
+- **Entscheidung:**
+  - E-Mail-Versand von Zugangsdaten ist jetzt an das Konto gebunden (`accountId`), prüft `ManagedAccountVoter::MANAGE`, verwendet Anzeigename/Benutzername aus der Datenbank und validiert das eingegebene Einmal-Passwort gegen den aktuellen Hash (sonst Fehlermeldung „Zugangsdaten nicht mehr gültig“ und kein Versand); `mode` nur `created|reset`.
+  - Zwang-Passwortwechsel (`mustChangePassword`) fragt weiterhin kein altes Passwort ab; beim freiwilligen Passwortwechsel (`/account/password` durch normale eingeloggte Nutzer) bleibt das aktuelle Passwort Pflicht.
+  - Bearbeiten-Auswahl enthält immer die aktuelle Gruppe des Kontos (auch wenn Admin ein Konto in einer fremden Gruppe bearbeitet).
+  - Tests ergänzt: ungültiges CSRF-Token und veraltetes Passwort beim Zugangsdaten-Versand, Reset-Intro, Rate-Limit (429), Bearbeiten durch Admin in fremder Gruppe, freiwilliger Passwortwechsel mit aktuellem Passwort.
+- **Kontext/Grund:** Befunde aus dem zweiten Code-Review zu Block 17.
+- **Konsequenzen:** Zugangsdaten-Mails können nicht mehr mit manipulierten oder veralteten Daten versendet werden; Tests/Checks grün (359 Tests / 4232 Assertions); Doku-Zahlen aktualisiert.
+
+## 2026-12-29 – Block 17: Freigabe durch Gerde
+
+- **Entscheidung:** Block 17 (Gruppen & verwaltete Accounts, Phase 2a) ist durch Gerde freigegeben (nach Umsetzung der sechs Nachbesserungspunkte und Review-Fixes); Branch/Commit/Push/PR/CI/Merge folgen.
+- **Kontext/Grund:** Freigabe durch Gerde am 2026-12-29 im Anschluss an manuellen Test und zweite Code-/Inhalts-Reviews.
+- **Konsequenzen:** Phase 2 ist begonnen; als Nächstes folgen Einladungen per Arbeits-E-Mail (Modus B), Gruppen-Fortschrittsübersicht und Upload-Eingang. Hinweis Regel 37 (Rechtsgrundlage für Gruppen mit Minderjährigen) und Merkposten Livegang-Rechtstexte bleiben bestehen.

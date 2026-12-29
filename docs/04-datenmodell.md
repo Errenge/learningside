@@ -131,8 +131,9 @@ Freitext optional) → ReviewCase `open`.
 - `username` (unique, nullable – öffentliche Accounts nutzen E-Mail)
 - `managedBy` (FK User: Lehrer/Ausbilder, nullable) – Kennzeichnung verwalteter Account
 - `learningGroup` (FK LearningGroup, nullable – Gruppe ist **optional**)
-- `mustChangePassword` (bool) – erzwingt Passwortwechsel beim ersten Login
-- `initialPasswordShownAt` (timestamp) – Einmal-Passwort wurde angezeigt
+- `mustChangePassword` (bool) - erzwingt Passwortwechsel beim ersten Login
+- `initialPasswordShownAt` (timestamp) - Einmal-Passwort wurde angezeigt
+- `active` (bool) – Konto aktiv/deaktiviert; deaktivierte Konten können sich nicht anmelden und werden in bestehenden Sitzungen gesperrt
 - Öffentliche Accounts: E-Mail-Verifizierung wie gehabt; pseudonyme verwaltete
   Accounts haben **keine E-Mail** (Datensparsamkeit, Minderjährige)
 

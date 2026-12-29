@@ -32,7 +32,8 @@
 | 13 | Quiz-UI & serverseitige Auswertung | freigegeben (gemergt) |
 | 14 | Fortschritt & Übungspool | freigegeben (gemergt) |
 | 15 | Admin-Aufgaben-Editor | freigegeben (gemergt) |
-| 16 | Phase 1f – Rechtliches & Live-Bereitschaft | zur Freigabe |
+| 16 | Phase 1f – Rechtliches & Live-Bereitschaft | freigegeben (gemergt, PR #4) |
+| 17 | Gruppen & verwaltete Accounts (Phase 2a) | freigegeben (gemergt) |
 
 Reihenfolge änderbar – auf Zuruf.
 
@@ -109,6 +110,20 @@ eigene 404/429/500-Fehlerseiten ohne technische Details; Prod-Smoke-Test
 (`APP_ENV=prod APP_DEBUG=0`); Backup-/Restore-Konzept mit verschlüsselten
 DB-Dumps (`docs/09-backup.md`, `scripts/backup-db.sh`, `scripts/restore-db.sh`).
 Deploy/Hoster-/AVV-Entscheidung bleibt bei Gerde (Deployer-Setup danach).
+
+**Block 17 – Scope:** Start Phase 2 (Gruppen & verwaltete Accounts, Modus A):
+`LearningGroup` (Name, Art Schule/Betrieb, optionales Schuljahr, Manager,
+archivierbar) und `User`-Erweiterungen (`username`, `managedBy`,
+`learningGroup`, `mustChangePassword`, `initialPasswordShownAt`, `active`,
+E-Mail nullable); Login per E-Mail oder Benutzername; Rolle
+`ROLE_GROUP_MANAGER` + Voter; UI `/groups` für eigene Gruppen und verwaltete
+Konten (Benutzername aus Anzeigename, zufälliges Einmal-Passwort nur einmal
+sichtbar, nur Hash gespeichert, Reset und Deaktivieren/Reaktivieren durch den
+Manager); `/account/password` mit erzwungenem Passwortwechsel beim ersten
+Login; `app:user:promote`; Demo-Lehrer-Konto + Demo-Gruppe. Noch ohne
+Einladungen per Arbeits-E-Mail (Modus B), Fortschrittsübersicht und Uploads;
+echte Nutzung mit Minderjährigen erst nach Klärung der Rechtsgrundlage
+(Regel 37).
 
 **Nächste Phasen:** Phase 2 (Gruppen/Uploads) und Phase 3 (Community/Prüfung/PWA)
 werden nach Abschluss der Phase-1-Blöcke ebenfalls kleinschrittig geplant.
