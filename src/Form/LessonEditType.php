@@ -29,6 +29,7 @@ final class LessonEditType extends AbstractType
             ])
             ->add('bodyMarkdown', TextareaType::class, [
                 'label' => 'admin.form.lesson.body',
+                'help' => 'form.markdown_help',
                 'attr' => ['rows' => 18],
                 'empty_data' => '',
             ])

@@ -35,6 +35,10 @@ class Exercise
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Lesson $lesson = null;
 
+    #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Exercise $sourceExercise = null;
+
     #[ORM\Column(enumType: ExerciseType::class)]
     private ExerciseType $type;
 
@@ -140,6 +144,26 @@ class Exercise
     public function getLesson(): ?Lesson
     {
         return $this->lesson;
+    }
+
+    public function setLesson(?Lesson $lesson): void
+    {
+        if ($this->lesson === $lesson) {
+            return;
+        }
+
+        $this->lesson = $lesson;
+        $this->touch();
+    }
+
+    public function getSourceExercise(): ?self
+    {
+        return $this->sourceExercise;
+    }
+
+    public function setSourceExercise(?self $sourceExercise): void
+    {
+        $this->sourceExercise = $sourceExercise;
     }
 
     public function getType(): ExerciseType

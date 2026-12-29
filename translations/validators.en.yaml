@@ -59,6 +59,16 @@ admin:
         source_blank: 'Please enter a source.'
         source_too_long: 'The source must not exceed {{ limit }} characters.'
         source_url_invalid: 'The source URL must be a valid http(s) URL (max. 255 characters).'
+    exercise:
+        topic_required: 'Please choose a topic.'
+        slug_blank: 'Please enter a slug.'
+        slug_invalid: 'The slug must contain only lowercase letters (including ä, ö, ü, ß), digits and hyphens (max. 120 characters).'
+        question_blank: 'Please enter the question.'
+        explanation_blank: 'Please enter the explanation.'
+        options_min: 'Please provide at least two answer options.'
+        options_correct_required: 'Please mark at least one answer option as correct.'
+        options_single_correct: 'Single choice exercises must have exactly one correct answer option.'
+        option_text_blank: 'Please enter a text for each answer option.'
 
 exercise:
     answer:

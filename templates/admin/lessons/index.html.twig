@@ -1,4 +1,5 @@
 {% extends 'admin/layout.html.twig' %}
+{% import '_status_badge.html.twig' as statusBadge %}
 
 {% block title %}{{ 'admin.lessons.title'|trans }} – {{ 'app.name'|trans }}{% endblock %}
 
@@ -48,7 +49,7 @@
                             <td class="py-2 pr-3 align-top">{{ lesson.title }}</td>
                             <td class="py-2 pr-3 align-top">{{ lesson.topic.title }}</td>
                             <td class="whitespace-nowrap py-2 pr-3 align-top">
-                                <span class="rounded bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">{{ lesson.status.labelKey|trans }}</span>
+                                {{ statusBadge.badge(lesson.status) }}
                             </td>
                             <td class="whitespace-nowrap py-2 pr-3 align-top">
                                 {% if lesson.source.value == 'ai' %}
@@ -59,7 +60,7 @@
                             </td>
                             <td class="whitespace-nowrap py-2 pr-3 align-top text-slate-600 dark:text-slate-400">{{ lesson.updatedAt|date('d.m.Y') }}</td>
                             <td class="whitespace-nowrap py-2 align-top">
-                                <a class="underline" href="{{ path('app_admin_lesson_edit', {id: lesson.id.toRfc4122()}) }}">{{ 'admin.common.edit'|trans }}</a>
+                                <a class="btn-secondary" href="{{ path('app_admin_lesson_edit', {id: lesson.id.toRfc4122()}) }}">{{ 'admin.common.edit'|trans }}</a>
                             </td>
                         </tr>
                     {% endfor %}

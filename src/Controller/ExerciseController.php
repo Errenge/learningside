@@ -46,7 +46,7 @@ final class ExerciseController extends AbstractController
             'professionSlug' => '[a-z0-9-]+',
             'topicSlug' => '[a-z0-9-]+',
             'lessonSlug' => '[a-z0-9-]+',
-            'exerciseSlug' => '[a-z0-9-]+',
+            'exerciseSlug' => '[^/]+',
         ],
     )]
     public function show(

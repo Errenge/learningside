@@ -1,0 +1,92 @@
+{% extends 'admin/layout.html.twig' %}
+{% import '_status_badge.html.twig' as statusBadge %}
+
+{% block title %}{{ 'admin.exercises.title'|trans }} – {{ 'app.name'|trans }}{% endblock %}
+
+{% block admin_body %}
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-2xl font-bold tracking-tight">{{ 'admin.exercises.title'|trans }}</h1>
+        <a class="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white" href="{{ path('app_admin_exercise_new') }}">
+            {{ 'admin.exercises.new'|trans }}
+        </a>
+    </div>
+
+    <nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="{{ 'admin.common.status_filter'|trans }}">
+        <a
+            href="{{ path('app_admin_exercise_index') }}"
+            class="whitespace-nowrap rounded-md border px-2.5 py-1 {{ status is null ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900' : 'border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800' }}"
+            {% if status is null %}aria-current="page"{% endif %}
+        >{{ 'admin.common.all_statuses'|trans }}</a>
+        {% for option in statuses %}
+            <a
+                href="{{ path('app_admin_exercise_index', {status: option.value}) }}"
+                class="whitespace-nowrap rounded-md border px-2.5 py-1 {{ option == status ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900' : 'border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800' }}"
+                {% if option == status %}aria-current="page"{% endif %}
+            >{{ option.labelKey|trans }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if exercises is empty %}
+        <p class="mt-6 rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
+            {{ 'admin.exercises.empty'|trans }}
+        </p>
+    {% else %}
+        <div class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500" tabindex="0" role="region" aria-label="{{ 'admin.exercises.title'|trans }}">
+                <table class="w-full min-w-[64rem] text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+                        <tr>
+                            <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">{{ 'admin.exercises.question'|trans }}</th>
+                            <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">{{ 'admin.exercises.lesson_topic'|trans }}</th>
+                            <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">{{ 'admin.exercises.type'|trans }}</th>
+                            <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">{{ 'admin.common.status'|trans }}</th>
+                            <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">{{ 'admin.common.source'|trans }}</th>
+                            <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">{{ 'admin.common.actions'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                        {% for exercise in exercises %}
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-4 py-4 align-top">
+                                    <span class="inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">{{ exercise.slug }}</span>
+                                    <span class="mt-1.5 block max-w-md leading-6 text-slate-700 dark:text-slate-200">{{ exercise.questionMarkdown|length > 90 ? exercise.questionMarkdown|slice(0, 90) ~ '…' : exercise.questionMarkdown }}</span>
+                                    {% if exercise.sourceExercise %}
+                                        <span class="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                                            {{ 'admin.exercises.origin'|trans }}:
+                                            <a class="underline" href="{{ path('app_admin_exercise_edit', {id: exercise.sourceExercise.id.toRfc4122()}) }}">{{ exercise.sourceExercise.slug }}</a>
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-4 align-top">
+                                    {% if exercise.lesson %}
+                                        <span class="block font-medium leading-5">{{ exercise.lesson.title }}</span>
+                                    {% else %}
+                                        <span class="block font-medium leading-5">{{ 'admin.exercises.lesson_none'|trans }}</span>
+                                    {% endif %}
+                                    <span class="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">{{ exercise.topic.title }}</span>
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-4 align-top text-slate-600 dark:text-slate-300">{{ exercise.type.labelKey|trans }} · {{ exercise.difficulty.labelKey|trans }}</td>
+                                <td class="whitespace-nowrap px-4 py-4 align-top">
+                                    {{ statusBadge.badge(exercise.status) }}
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-4 align-top">
+                                    {% set sourceLabel = exercise.source.labelKey|trans %}
+                                    <span title="{{ sourceLabel }}">
+                                        <span aria-hidden="true">{{ ('content.source_short.' ~ exercise.source.value)|trans }}</span>
+                                        <span class="sr-only">{{ sourceLabel }}</span>
+                                    </span>
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-4 align-top">
+                                    <div class="flex flex-nowrap items-center gap-2">
+                                        <a class="btn-secondary" href="{{ path('app_admin_exercise_edit', {id: exercise.id.toRfc4122()}) }}">{{ 'admin.common.edit'|trans }}</a>
+                                        <a class="btn-secondary" href="{{ path('app_admin_exercise_history', {id: exercise.id.toRfc4122()}) }}">{{ 'admin.exercises.history_link'|trans }}</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
