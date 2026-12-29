@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Command;
 
 use App\Command\SeedDemoDataCommand;
+use App\Dev\DemoExerciseSeeder;
 use App\Entity\User;
 use App\Repository\UserRepository;
 use App\Tests\Support\DatabaseKernelTestCase;
@@ -100,6 +101,7 @@ final class SeedDemoDataCommandTest extends DatabaseKernelTestCase
             $this->service(UserRepository::class),
             $this->service(EntityManagerInterface::class),
             $this->service(UserPasswordHasherInterface::class),
+            $this->service(DemoExerciseSeeder::class),
             'prod',
         );
 
