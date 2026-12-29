@@ -107,15 +107,16 @@ LearningSide/
   Doctrine-Parameterbindung.
 - **Missbrauch:** Rate-Limiter auf Login, Registrierung, Voting, Content-Create,
   Report. Honeypot/Captcha erst bei Bedarf (Datensparsamkeit!).
-- **Header:** CSP (kein inline-Script außer Stimulus-Nonce falls nötig),
-  HSTS in Prod, X-Content-Type-Options, Referrer-Policy.
+- **Header:** `SecurityHeadersSubscriber` setzt pro Antwort CSP mit
+  Per-Request-Nonce (Importmap/Inline-Scripts), X-Content-Type-Options,
+  Referrer-Policy, X-Frame-Options, Permissions-Policy; HSTS in Prod.
 - **CSRF:** Symfony-7.4-Skeleton nutzt **stateless CSRF** (Origin-/Referer-Prüfung,
   Token-IDs `submit`, `authenticate`, `logout`). Bei Betrieb hinter Proxy/Load
   Balancer müssen `trusted_proxies` und `trusted_hosts` gesetzt sein, sonst
   schlägt die Prüfung fehl.
 - **Dark Mode:** Umschalter (hell/dunkel) mit `localStorage`-Persistenz und
-  System-Fallback; Initialzustand per Inline-Script im `<head>` (CSP-Nonce in 1f
-  ergänzen).
+  System-Fallback; Initialzustand per Inline-Script im `<head>` (nutzt die
+  CSP-Nonce aus dem Request-Attribut `_csp_nonce`).
 - **Sessions:** `save_path: var/sessions/<env>` (persistent im Bind-Mount).
   Für Live-Betrieb mit mehreren App-Servern Redis oder DB-Handler einsetzen.
 - **Secrets:** `.env.local` (gitignored) lokal; Prod via Server-Env.
@@ -131,6 +132,13 @@ LearningSide/
 - Bei Live-Switch: EU-Hosting (Kandidaten: Hetzner VPS ~4–5 €/Monat oder
   All-Inkl/netcup Managed), AVV, `.env`-Prod-Secrets, Deployer, rechtliche
   Seiten aktivieren. Keine Entscheidung jetzt nötig.
+- **Rechtsseiten:** `/imprint`, `/privacy`, `/terms` (DE/EN) mit
+  Betreiberdaten aus `LEGAL_OPERATOR_NAME`, `LEGAL_OPERATOR_ADDRESS`,
+  `LEGAL_CONTACT_EMAIL`, `LEGAL_OPERATOR_PHONE`, `LEGAL_OPERATOR_DETAILS`,
+  `LEGAL_HOSTING_PROVIDER`, `LEGAL_MAIL_PROVIDER` (Platzhalter in `.env`);
+  echte Angaben, EU-Hoster und AVV vor öffentlichem Deploy ergänzen;
+  Registrierung verlangt Zustimmung zu Nutzungsbedingungen/Datenschutz.
+  Backup-Konzept: `docs/09-backup.md`.
 - **Demo-Modus:** `app:demo:seed` (nur dev/test) legt zwei Demo-Konten
   (`ROLE_ADMIN`, `ROLE_USER`) für lokale Anmeldung/Quick-Login sowie Demo-Inhalte
   (LF5-Thema/Lektion und 12 `demo-*`-Übungen für alle Workflow-/Revisionsszenarien)

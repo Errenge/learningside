@@ -110,3 +110,46 @@ Append-only: Einträge werden bei späteren Korrekturen ergänzt/markiert, nicht
 - **Kontext/Grund:** Gerdes Wunsch, die Herkunft nicht nur im Editor/der Übersicht, sondern direkt in der History nachvollziehbar zu machen – auf beiden Seiten der Abspaltung.
 - **Alternativen:** Nur im `reviewNote` der archivierten Revision (schlecht lesbar/englisch), nur einseitig in der neuen Übung.
 - **Konsequenzen:** History-Seiten verlinken sich gegenseitig; kein Schemawechsel nötig.
+
+## 2026-12-29 – Block 16: Rechtliches & Live-Bereitschaft (Vorbereitung)
+
+- **Entscheidung:**
+  - Rechtsseiten `/imprint`, `/privacy`, `/terms` (DE/EN) mit Footer-Links; Betreiber-/Kontaktdaten kommen aus Env-Variablen `LEGAL_OPERATOR_NAME`, `LEGAL_OPERATOR_ADDRESS`, `LEGAL_CONTACT_EMAIL` mit klar markierten Platzhaltern in `.env` (echte Angaben + Hoster/AVV vor öffentlichem Livegang durch Gerde).
+  - Security-Header zentral per `SecurityHeadersSubscriber`: CSP mit Per-Request-Nonce für alle Inline-Scripts/Importmap, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`; HSTS nur in `prod`.
+  - Eigene Fehlerseiten 404/500 ohne technische Details; Prod-Smoke-Test mit `APP_ENV=prod APP_DEBUG=0`.
+  - Backup-/Restore-Konzept (`docs/09-backup.md`) plus Skripte `scripts/backup-db.sh`/`scripts/restore-db.sh` (verschlüsselte DB-Dumps, 14 Tage, EU-Speicher); Einrichtung von Cron/Passphrase und erster Restore-Test erst vor Livegang.
+- **Kontext/Grund:** Phase 1f verlangt Rechtsseiten und Live-Bereitschaft; echte Betreiber-/Hostingdaten und EU-Hoster-/AVV-Entscheidung liegen noch nicht vor (D22: Rechtsseiten vor Öffentlichkeit; Platzhalter bis dahin).
+- **Alternativen:** Rechtsseiten erst mit finalen Daten anlegen; CSP per Hash statt Nonce; NelmioSecurityBundle als neue Dependency.
+- **Konsequenzen:** Seiten und Header sind technisch fertig und getestet; vor öffentlichem Deploy müssen `LEGAL_OPERATOR_*` gesetzt, Hoster/AVV eingetragen, Backup-Cron/Passphrase eingerichtet und ein Restore-Test durchgeführt werden. Kein Deployer/keine Hoster-Entscheidung in diesem Block.
+
+## 2026-12-29 – Block 16: Ergänzungen nach Review (Rechtstexte, CSP, Backup, Registrierung)
+
+- **Entscheidung:**
+  - Rechtstexte präzisiert (zweiter Kontaktweg/Telefon + optionale Unternehmensangaben, Hoster-/Mail-Platzhalter, vollständige Datenkategorien inkl. Rate-Limits/Antwortauswahlen, Art.-21-/Art.-13-Hinweise, konkrete Aufbewahrung/Backups, Haftung/Änderungsklausel/Minderjährige/Beendigung, Verweis auf Datenschutz, Stand-Datum). § 18 Abs. 2 MStV als nicht einschlägige Pflichtangabe entfernt.
+  - Registrierung: Pflicht-Checkbox „Nutzungsbedingungen akzeptiert / Datenschutz zur Kenntnis genommen“ mit Links (`RegistrationInput::acceptLegal`).
+  - CSP: `style-src` erhält ebenfalls die Per-Request-Nonce (Turbo-Progress-Bar); Importmap-Polyfill (`es-module-shims` von jspm.io) deaktiviert, damit keine Drittanbieter-Skripte geladen werden.
+  - Backup/Restore: Dump/Entschlüsselung direkt per Pipe (kein Klartext-Tempfile); Restore erstellt automatisch ein verschlüsseltes Sicherheitsbackup, stoppt nginx/php, führt danach Migrationen aus; Restore-Risiken (neuere Tabellen) dokumentiert.
+  - Testwerte der Rechtsdaten fest in `.env.test` (unabhängig von `.env`-Platzhaltern).
+- **Kontext/Grund:** Befunde aus Code-Review und zwei unabhängigen Inhalts-Reviews (DE/EN).
+- **Konsequenzen:** Vor öffentlichem Livegang müssen `LEGAL_OPERATOR_NAME`, `LEGAL_OPERATOR_ADDRESS`, `LEGAL_CONTACT_EMAIL`, `LEGAL_OPERATOR_PHONE`, `LEGAL_OPERATOR_DETAILS`, `LEGAL_HOSTING_PROVIDER`, `LEGAL_MAIL_PROVIDER` mit echten Daten gefüllt, TLS/HTTPS aktiviert und die Backup-Einrichtung/Restore-Test durchgeführt werden.
+
+## 2026-12-29 – Block 16: Korrekturen aus manuellem Test (Passwortfelder, Dev-APP_SECRET)
+
+- **Entscheidung:**
+  - Registrierung und Passwort-Reset rendern die beiden Passwortfelder (`plainPassword.first`/`.second`) einzeln mit `inputClass`, damit die Eingabefelder genauso gestaltet werden wie die übrigen Felder; `form_errors(form.plainPassword)` bleibt für die Passwort-Mismatch-Meldung erhalten.
+  - `.env.dev` enthält kein `APP_SECRET=` mehr: `.env.dev` wird in `dev` nach `.env.local` geladen und überschrieb den lokalen Wert sonst mit einem leeren Wert (Fehler `EmptyParameterValueException: kernel.secret` bei der Registrierung).
+- **Kontext/Grund:** Manueller Test der Registrierung im Dev-Betrieb; `form_row(..., {attr: ...})` auf `RepeatedType` gab die CSS-Klasse nicht an die Kindfelder weiter, und der leere `APP_SECRET`-Eintrag in `.env.dev` überlagerte `.env.local`.
+- **Konsequenzen:** Dev-Registrierung funktioniert wieder; `.env.local` muss in `dev` weiterhin `APP_SECRET` enthalten (dokumentiert in `.env.dev`); Tests prüfen Passwortfeld-Styling und Mismatch-Meldung.
+
+## 2026-12-29 – Block 16: Dev-Rate-Limit & eigene 429-Fehlerseite
+
+- **Entscheidung:** Registrierungs-Rate-Limit in `dev` auf 50 Versuche/Stunde erhöht (`when@dev` in `config/packages/framework.yaml`); in `prod` bleibt es bei 5 Versuchen/Stunde. Eigene Fehlerseite `error429.html.twig` (DE/EN) ergänzt, damit in `prod` bei 429 eine verständliche Meldung statt der generischen Fehlerseite erscheint.
+- **Kontext/Grund:** Gerde hat beim Testen im Dev-Betrieb das Limit erreicht; außerdem zeigte `prod` für HTTP 429 bisher die generische Fehlerseite. Debug-Stacktraces erscheinen nur in `dev` (`APP_DEBUG=1`), in `prod` greifen die eigenen Fehlerseiten ohne technische Details.
+- **Konsequenzen:** `dev` erlaubt mehr Test-Registrierungen; `prod` behält den Schutz (5/Stunde) und zeigt eine eigene 429-Seite. Tests prüfen die 429-Seite ohne technische Details.
+
+## 2026-12-29 – Block 16: Freigabe durch Gerde + Merkposten vor Livegang
+
+- **Entscheidung:** Block 16 (Phase 1f – Rechtliches & Live-Bereitschaft) ist durch Gerde freigegeben; Merge nach Branch/PR/CI.
+- **Merkposten vor öffentlichem Livegang (ausdrücklich von Gerde):** Impressum, Datenschutzerklärung und Nutzungsbedingungen vor Livegang noch einmal genau prüfen (Inhalt, Placeholder, Formulierungen, Rechtsgrundlagen). Zusätzlich: echte LEGAL_*-Werte, EU-Hoster/AVV, Mailversand EU/EWR, TLS/HTTPS + HSTS, Backup-Cron/Passphrase/EU-Speicher + Restore-Test, Log-Löschung 14 Tage, Checkbox-Akzeptanz-Nachweis.
+- **Kontext/Grund:** Freigabe durch Gerde am 2026-12-29; die Rechtstexte sind geprüfte Entwürfe, aber keine abschließende Rechtsberatung.
+- **Konsequenzen:** Vor dem ersten öffentlichen Deploy ist dieser Merkposten abzuarbeiten und erneut zu prüfen.
