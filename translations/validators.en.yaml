@@ -12,6 +12,8 @@ registration:
         blank: 'Please enter a password.'
         policy: 'The password must be at least 10 characters long and contain upper and lower case letters and a special character.'
         mismatch: 'The passwords do not match.'
+    accept_legal:
+        required: 'Please accept the Terms of Use and acknowledge the Privacy Policy.'
 
 reset_password:
     email:

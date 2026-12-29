@@ -12,7 +12,9 @@
         <fieldset class="form-section form-section--meta">
             <legend>{{ 'form.section.account'|trans }}</legend>
             <div class="space-y-4">
-                {{ form_row(form.plainPassword, {attr: {class: inputClass}}) }}
+                {{ form_errors(form.plainPassword) }}
+                {{ form_row(form.plainPassword.first, {attr: {class: inputClass}}) }}
+                {{ form_row(form.plainPassword.second, {attr: {class: inputClass}}) }}
             </div>
         </fieldset>
 

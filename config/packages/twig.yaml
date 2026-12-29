@@ -2,6 +2,14 @@ twig:
     file_name_pattern: '*.twig'
     form_themes:
         - 'form_theme.html.twig'
+    globals:
+        legal_operator_name: '%app.legal_operator_name%'
+        legal_operator_address: '%app.legal_operator_address%'
+        legal_contact_email: '%app.legal_contact_email%'
+        legal_operator_phone: '%app.legal_operator_phone%'
+        legal_operator_details: '%app.legal_operator_details%'
+        legal_hosting_provider: '%app.legal_hosting_provider%'
+        legal_mail_provider: '%app.legal_mail_provider%'
 
 when@test:
     twig:

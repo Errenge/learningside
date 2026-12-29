@@ -26,6 +26,7 @@ als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 - `docs/06-phase1-umsetzung.md` – Umsetzungskonzept/Status
 - `docs/07-daily-facts.md` – Daily-Fact-Konzept/Status
 - `docs/08-rebuild-plan.md` – Rebuild-Plan
+- `docs/09-backup.md` – Backup-/Restore-Konzept (Phase 1f)
 - `docs/decisions.md` – Entscheidungsprotokoll (append-only)
 
 ## Projektspezifische Regeln
@@ -64,7 +65,7 @@ als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 ## Aktueller Status
 
 **Rebuild (2026-12-10 bis 2026-12-29):** Anwendungscode neu aufgebaut in
-Blöcken 1–15 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
+Blöcken 1–15 gemergt, Block 16 freigegeben (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -117,6 +118,22 @@ Blöcken 1–15 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   Revert wieder vorlegbar oder per Promote als neue Übung anlegbar), Thema und
   Lektion veröffentlichter Übungen gesperrt, alle Aktionen mit CSRF-Schutz;
   noch ohne Dashboard-Zähler für Übungen.
+- **Rechtliches & Live-Bereitschaft (Block 16):** Rechtsseiten `/imprint`,
+  `/privacy`, `/terms` (DE/EN, Footer-Links; Betreiber-/Kontakt-/Hoster-/Mail-
+  angaben als Platzhalter über `LEGAL_OPERATOR_NAME`, `LEGAL_OPERATOR_ADDRESS`,
+  `LEGAL_CONTACT_EMAIL`, `LEGAL_OPERATOR_PHONE`, `LEGAL_OPERATOR_DETAILS`,
+  `LEGAL_HOSTING_PROVIDER`, `LEGAL_MAIL_PROVIDER` – echte Angaben + EU-Hoster/
+  AVV vor öffentlichem Livegang eintragen); Pflicht-Checkbox für
+  Nutzungsbedingungen/Datenschutz bei der Registrierung; Security-Header mit
+  CSP-Nonce pro Request (`SecurityHeadersSubscriber`, Nonce auch für
+  `style-src`/Turbo, HSTS in Prod, X-Content-Type-Options, Referrer-Policy,
+  X-Frame-Options, Permissions-Policy; kein Drittanbieter-Importmap-Polyfill);
+  eigene 404/429/500-Seiten ohne technische Details; Prod-Smoke-Test
+  (`APP_ENV=prod APP_DEBUG=0`) grün; Backup-/Restore-Konzept + Skripte
+  (`docs/09-backup.md`, `scripts/backup-db.sh`, `scripts/restore-db.sh`;
+  verschlüsselte Pipes ohne Klartext-Temp, automatisches Sicherheitsbackup
+  und Migrationen beim Restore; Cron/Passphrase/EU-Speicher und erster
+  Restore-Test vor Livegang).
 - **Übungsmodell (Block 11):** `Exercise`, `ExerciseOption`, `Attempt` + Enums
   (`ExerciseType` nur MC, `Difficulty`), Repositories, `ExerciseVoter`,
   `McScoringService` (Single 100/0, Multiple Teilpunkte geklemmt 0–100,
@@ -141,8 +158,26 @@ Blöcken 1–15 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   im Pool standardmäßig aus (`?show_passed=1` zeigt sie wieder) und zeigen
   Status an; nur eigene Daten, nur veröffentlichte Übungen in veröffentlichten
   Lektionen aktiver Berufe.
-- **Tests/CI:** `composer check` grün (315 Tests, 3621 Assertions); GitHub-Repo
+- **Tests/CI:** `composer check` grün (325 Tests, 3756 Assertions); GitHub-Repo
   öffentlich (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
+
+## Vor öffentlichem Livegang – WICHTIG
+
+- **Rechtstexte vor Livegang nochmals genau prüfen:** Gerde hat bei der
+  Block-16-Freigabe ausdrücklich vermerkt, dass **Impressum,
+  Datenschutzerklärung und Nutzungsbedingungen** vor dem öffentlichen Livegang
+  noch einmal genau durchgesehen werden müssen (Inhalt, Formulierungen,
+  Rechtsgrundlagen, Platzhalter). Die aktuellen Texte sind geprüfte Entwürfe,
+  aber keine abschließende Rechtsberatung.
+- Vor Livegang außerdem zwingend: alle `LEGAL_*`-Variablen mit echten Daten
+  füllen (inkl. `LEGAL_OPERATOR_PHONE`, `LEGAL_OPERATOR_DETAILS`,
+  `LEGAL_HOSTING_PROVIDER`, `LEGAL_MAIL_PROVIDER`), EU-Hoster + AVV und
+  Mailversand ohne Drittlandbezug klären, TLS/HTTPS mit HSTS aktivieren
+  (Korrektes HTTPS-Handling für `cookie_secure: auto` sicherstellen),
+  Backup-Cron/Passphrase/EU-Speicher einrichten und Restore-Test durchführen,
+  Log-Löschung nach 14 Tagen konfigurieren/nachweisen sowie die
+  Checkbox-Akzeptanz (Nutzungsbedingungen/Datenschutz) bei Registrierung
+  dokumentieren/prüfen.
 
 ## Sicherheitshinweis (Git-Historie)
 
@@ -180,7 +215,7 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Block: 16 – Phase 1f (Rechtliches & Live-Bereitschaft).
+KMK-Rahmenlehrplan verifiziert. Nächster Schritt: Block 16 – Phase 1f (Rechtliches & Live-Bereitschaft) zur Freigabe; danach Deploy-Entscheidung (EU-Hoster/AVV).
 
 
 ## Server-Laufzeitumgebung (seit 2026-12-28)

@@ -33,4 +33,7 @@ final class RegistrationInput
     #[Assert\NotBlank(message: 'registration.password.blank')]
     #[StrongPassword]
     public string $plainPassword = '';
+
+    #[Assert\IsTrue(message: 'registration.accept_legal.required')]
+    public bool $acceptLegal = false;
 }

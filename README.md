@@ -13,7 +13,7 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–15 abgeschlossen (2026-12-29).** Der Anwendungscode wurde
+**Rebuild – Blöcke 1–15 abgeschlossen; Block 16 zur Freigabe (2026-12-29).** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
@@ -31,14 +31,22 @@ standardmäßig ausgeblendet, per Link wieder anzeigbar); Block 15 der
 Admin-Aufgaben-Editor unter `/admin/exercises` (Übungen mit Antwortoptionen
 anlegen/bearbeiten, Workflow einreichen/veröffentlichen/ablehnen, ausstehende
 Revisionsänderungen freigeben/ablehnen, aus Historie wiederherstellen oder als
-neue Übung anlegen).
-`composer check` grün (315 Tests / 3621 Assertions).
+neue Übung anlegen). Block 16 ergänzt die Rechtsseiten (`/imprint`, `/privacy`,
+`/terms`; Betreiber-/Hoster-/Mailangaben als Platzhalter über
+`LEGAL_OPERATOR_NAME`, `LEGAL_OPERATOR_ADDRESS`, `LEGAL_CONTACT_EMAIL`,
+`LEGAL_OPERATOR_PHONE`, `LEGAL_OPERATOR_DETAILS`, `LEGAL_HOSTING_PROVIDER`,
+`LEGAL_MAIL_PROVIDER`), Pflicht-Checkbox für Nutzungsbedingungen/Datenschutz
+bei der Registrierung, Security-Header mit CSP-Nonce pro Request (HSTS in
+Prod, kein Drittanbieter-Importmap-Polyfill), eigene 404/429/500-Seiten ohne
+technische Details, Prod-Smoke-Test und ein Backup-/Restore-Konzept inkl.
+Skripten (`docs/09-backup.md`).
+`composer check` grün (325 Tests / 3756 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Nächste Schritte:** Block 16 (Phase 1f – Rechtliches/Live-Bereitschaft).
+**Nächste Schritte:** Block 16 (Phase 1f – Rechtliches/Live-Bereitschaft) zur Freigabe; danach Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang eintragen.
 
 ## Stack
 
@@ -137,6 +145,7 @@ Bei Lektionen/Fakten führt eine Inhaltsänderung wie bisher zurück in den Revi
 - `/learn` – Lerninhalte, `/facts` – Faktenliste, Startseite mit „Fakt des Tages"
 - `/admin` – Admin-/Workflow-UI für `ROLE_MODERATOR`/`ROLE_ADMIN` (inkl. `/admin/exercises` für Übungen)
 - `/progress` – „Mein Fortschritt“ für eingeloggte Nutzer (Themen-Übersicht + Übungsstatus)
+- `/imprint`, `/privacy`, `/terms` – Impressum, Datenschutz, Nutzungsbedingungen (Platzhalter für Betreiber-/Hoster-Angaben bis vor Livegang; Env `LEGAL_OPERATOR_*`)
 - `/register`, `/login`, `/forgot-password`, `/reset-password/{token}`
 - Oberfläche auf **Englisch** (Standard) und **Deutsch** umschaltbar; die
   Browser-Sprache wird beim ersten Besuch erkannt (`Accept-Language`).
@@ -230,5 +239,6 @@ Details und Begründungen: [docs/03-architektur.md](docs/03-architektur.md).
 | [docs/06-phase1-umsetzung.md](docs/06-phase1-umsetzung.md) | Phase-1-Umsetzungskonzept: Increments 1a–1f, Tests, Abnahme (historisch) |
 | [docs/07-daily-facts.md](docs/07-daily-facts.md) | Daily Fact: Konzept & Umsetzung |
 | [docs/08-rebuild-plan.md](docs/08-rebuild-plan.md) | Rebuild-Plan: Blöcke, Arbeitsweise, Status |
+| [docs/09-backup.md](docs/09-backup.md) | Backup- & Restore-Konzept (verschlüsselte DB-Dumps, EU-Speicher, Restore-Test) |
 | [docs/decisions.md](docs/decisions.md) | Entscheidungsprotokoll (append-only) |
 | [AGENTS.md](AGENTS.md) | Verbindliche Regeln für KI-Sessions in diesem Repo |

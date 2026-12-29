@@ -12,6 +12,7 @@ nav:
     register: Registrieren
     language: Sprache
     admin: Admin
+    legal: Rechtliches
 
 home:
     title: LearningSide
@@ -59,6 +60,9 @@ registration:
         password_label: Passwort
         password_repeat_label: 'Passwort wiederholen'
         password_help: 'Mindestens 10 Zeichen, Groß- und Kleinbuchstaben sowie ein Sonderzeichen.'
+        legal_accept_prefix: 'Ich akzeptiere die'
+        legal_accept_conjunction: 'und habe die'
+        legal_accept_suffix: ' zur Kenntnis genommen.'
     flash:
         verified: 'Deine E-Mail-Adresse wurde bestätigt.'
         already_verified: 'Deine E-Mail-Adresse war bereits bestätigt.'
@@ -415,6 +419,18 @@ form:
         content: Inhalt
         options: Antwortoptionen
         account: Zugangsdaten
+
+error:
+    not_found:
+        title: 'Seite nicht gefunden'
+        text: 'Die angeforderte Seite existiert nicht oder wurde verschoben.'
+    generic:
+        title: 'Etwas ist schiefgelaufen'
+        text: 'Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es später erneut.'
+    too_many_requests:
+        title: 'Zu viele Anfragen'
+        text: 'Zu viele Versuche in kurzer Zeit. Bitte warte kurz und versuche es dann erneut.'
+    back_home: 'Zur Startseite'
 
 progress:
     title: 'Mein Fortschritt'

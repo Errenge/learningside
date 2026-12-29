@@ -12,6 +12,14 @@ parameters:
     app.verification_link_lifetime: 3600
     # Time zone used to determine "today" (fact of the day).
     app.timezone: 'Europe/Berlin'
+    # Legal page placeholders; override via environment variables before public launch.
+    app.legal_operator_name: '%env(LEGAL_OPERATOR_NAME)%'
+    app.legal_operator_address: '%env(LEGAL_OPERATOR_ADDRESS)%'
+    app.legal_contact_email: '%env(LEGAL_CONTACT_EMAIL)%'
+    app.legal_operator_phone: '%env(LEGAL_OPERATOR_PHONE)%'
+    app.legal_operator_details: '%env(LEGAL_OPERATOR_DETAILS)%'
+    app.legal_hosting_provider: '%env(LEGAL_HOSTING_PROVIDER)%'
+    app.legal_mail_provider: '%env(LEGAL_MAIL_PROVIDER)%'
 
 services:
     # default configuration for services in *this* file

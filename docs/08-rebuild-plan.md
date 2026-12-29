@@ -32,7 +32,7 @@
 | 13 | Quiz-UI & serverseitige Auswertung | freigegeben (gemergt) |
 | 14 | Fortschritt & Übungspool | freigegeben (gemergt) |
 | 15 | Admin-Aufgaben-Editor | freigegeben (gemergt) |
-| 16 | Phase 1f – Rechtliches & Live-Bereitschaft | offen |
+| 16 | Phase 1f – Rechtliches & Live-Bereitschaft | zur Freigabe |
 
 Reihenfolge änderbar – auf Zuruf.
 
@@ -95,6 +95,20 @@ sich als ausstehende Änderung wiederherstellen oder als neue Übung anlegen;
 Thema und Lektion veröffentlichter Übungen sind gesperrt; alle
 Workflow-Aktionen mit CSRF-Schutz. `app:demo:seed` legt (nur dev/test) für
 jedes Szenario ein Beispiel an. Noch ohne Dashboard-Zähler für Übungen.
+
+**Block 16 – Scope:** Rechtliches & Live-Bereitschaft (Vorbereitung): Seiten
+`/imprint`, `/privacy`, `/terms` (DE/EN) mit Footer-Links und konfigurierbaren
+Betreiberdaten (`LEGAL_OPERATOR_NAME`, `LEGAL_OPERATOR_ADDRESS`,
+`LEGAL_CONTACT_EMAIL`, `LEGAL_OPERATOR_PHONE`, `LEGAL_OPERATOR_DETAILS`,
+`LEGAL_HOSTING_PROVIDER`, `LEGAL_MAIL_PROVIDER`; echte Angaben + EU-Hoster/AVV
+vor öffentlichem Livegang); Pflicht-Checkbox Nutzungsbedingungen/Datenschutz
+bei Registrierung; Security-Header inkl. CSP-Nonce pro Request (auch
+`style-src`), HSTS in Prod, kein Drittanbieter-Importmap-Polyfill,
+X-Content-Type-Options, Referrer-Policy, X-Frame-Options, Permissions-Policy;
+eigene 404/429/500-Fehlerseiten ohne technische Details; Prod-Smoke-Test
+(`APP_ENV=prod APP_DEBUG=0`); Backup-/Restore-Konzept mit verschlüsselten
+DB-Dumps (`docs/09-backup.md`, `scripts/backup-db.sh`, `scripts/restore-db.sh`).
+Deploy/Hoster-/AVV-Entscheidung bleibt bei Gerde (Deployer-Setup danach).
 
 **Nächste Phasen:** Phase 2 (Gruppen/Uploads) und Phase 3 (Community/Prüfung/PWA)
 werden nach Abschluss der Phase-1-Blöcke ebenfalls kleinschrittig geplant.

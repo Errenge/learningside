@@ -12,6 +12,8 @@ registration:
         blank: 'Bitte gib ein Passwort ein.'
         policy: 'Das Passwort muss mindestens 10 Zeichen lang sein und Groß- und Kleinbuchstaben sowie ein Sonderzeichen enthalten.'
         mismatch: 'Die Passwörter stimmen nicht überein.'
+    accept_legal:
+        required: 'Bitte akzeptiere die Nutzungsbedingungen und nimm die Datenschutzerklärung zur Kenntnis.'
 
 reset_password:
     email:

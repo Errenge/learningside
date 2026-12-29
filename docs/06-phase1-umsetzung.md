@@ -141,12 +141,19 @@ kleine Commits, `composer check` grün vor Merge nach `main` (Regel A2/B6/B7).
 
 ### 1f – Rechtliches & Live-Bereitschaft
 
+> **Rebuild-Hinweis (Block 16):** Rechtsseiten (`/imprint`, `/privacy`, `/terms`,
+> DE/EN, Footer-Links; Betreiberdaten als Platzhalter über `LEGAL_OPERATOR_*`),
+> Security-Header mit CSP-Nonce/HSTS (Prod), eigene 404/429/500-Seiten,
+> Prod-Smoke-Test und Backup-/Restore-Konzept (`docs/09-backup.md`, Skripte)
+> sind umgesetzt; echte Betreiber-/Hoster-Angaben und der Deploy folgen vor
+> öffentlichem Livegang.
+
 - **Seiten:** Impressum, Datenschutzerklärung, Nutzungsbedingungen –
   **echte Angaben von Gerde nötig** (Platzhalter bis dahin; Regel D22:
   live vor Öffentlichkeit).
 - **Security-Header:** CSP (Importmap/Stimulus-kompatibel, Nonce-Konzept),
   X-Content-Type-Options, Referrer-Policy, Frame-Options; HSTS für Prod.
-- **Error-Pages** (404/500, keine Details in Prod, C19), Prod-Smoke-Test
+- **Error-Pages** (404/429/500, keine Details in Prod, C19), Prod-Smoke-Test
   (`APP_ENV=prod` lokal), Backup-Konzept vorbereiten (F32).
 - **Deploy-Entscheidung:** EU-Hoster (Hetzner/netcup/All-Inkl) + AVV durch
   Gerde am Ende der Phase; Deployer-Setup erst danach.

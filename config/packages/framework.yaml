@@ -32,6 +32,15 @@ framework:
             limit: 5
             interval: '1 hour'
 
+when@dev:
+    framework:
+        rate_limiter:
+            # Relax registration throttling during local testing; prod keeps 5/hour.
+            registration:
+                policy: 'sliding_window'
+                limit: 50
+                interval: '1 hour'
+
 when@test:
     framework:
         test: true

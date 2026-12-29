@@ -4,6 +4,9 @@ framework:
         paths:
             - assets/
         missing_import_mode: strict
+        # Modern browsers support import maps natively; avoid loading the
+        # third-party es-module-shims polyfill from jspm.io.
+        importmap_polyfill: false
 
 when@prod:
     framework:

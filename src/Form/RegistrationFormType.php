@@ -6,6 +6,7 @@ namespace App\Form;
 
 use App\Dto\RegistrationInput;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
@@ -44,6 +45,10 @@ final class RegistrationFormType extends AbstractType
                     'attr' => ['autocomplete' => 'new-password'],
                 ],
                 'invalid_message' => 'registration.password.mismatch',
+            ])
+            ->add('acceptLegal', CheckboxType::class, [
+                'label' => false,
+                'required' => true,
             ]);
     }
 

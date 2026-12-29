@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'privacy.title'|trans({}, 'legal') }} – {{ 'app.name'|trans }}{% endblock %}
+
+{% block body %}
+    <h1 class="text-2xl font-bold tracking-tight">{{ 'privacy.title'|trans({}, 'legal') }}</h1>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ 'privacy.intro'|trans({}, 'legal') }}</p>
+
+    <div class="mt-6 space-y-6 text-sm leading-6 text-slate-700 dark:text-slate-200">
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'privacy.controller_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'privacy.controller_text'|trans({'%name%': legal_operator_name, '%address%': legal_operator_address, '%email%': legal_contact_email}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'privacy.hosting_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'privacy.hosting_text'|trans({'%hosting%': legal_hosting_provider}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'privacy.data_title'|trans({}, 'legal') }}</h2>
+            <ul class="mt-2 list-disc space-y-2 pl-5">
+                <li>{{ 'privacy.data_account'|trans({}, 'legal') }}</li>
+                <li>{{ 'privacy.data_learning'|trans({}, 'legal') }}</li>
+                <li>{{ 'privacy.data_logs'|trans({}, 'legal') }}</li>
+                <li>{{ 'privacy.data_email'|trans({'%mail%': legal_mail_provider}, 'legal') }}</li>
+                <li>{{ 'privacy.data_security'|trans({}, 'legal') }}</li>
+                <li>{{ 'privacy.data_contact'|trans({}, 'legal') }}</li>
+            </ul>
+            <p class="mt-2">{{ 'privacy.transfer_text'|trans({}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'privacy.cookies_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'privacy.cookies_text'|trans({}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'privacy.retention_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'privacy.retention_text'|trans({'%email%': legal_contact_email}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'privacy.rights_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'privacy.rights_text'|trans({'%email%': legal_contact_email}, 'legal') }}</p>
+            <p class="mt-2">{{ 'privacy.objection_text'|trans({}, 'legal') }}</p>
+            <p class="mt-2">{{ 'privacy.necessity_text'|trans({}, 'legal') }}</p>
+            <p class="mt-2">{{ 'privacy.automated_text'|trans({}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'privacy.security_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'privacy.security_text'|trans({}, 'legal') }}</p>
+        </section>
+
+        <section>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'privacy.changes_title'|trans({}, 'legal') }}</h2>
+            <p class="mt-2">{{ 'privacy.changes_text'|trans({}, 'legal') }}</p>
+        </section>
+    </div>
+
+    <p class="mt-8 text-xs text-slate-500 dark:text-slate-400">{{ 'last_updated'|trans({}, 'legal') }}</p>
+{% endblock %}
