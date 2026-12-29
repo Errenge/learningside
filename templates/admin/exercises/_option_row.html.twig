@@ -1,0 +1,18 @@
+<fieldset class="min-w-0 rounded-md border border-slate-300 bg-white p-3 dark:border-slate-700 dark:bg-slate-900" data-exercise-option-row>
+    <legend class="sr-only" data-option-legend>{{ 'admin.form.exercise.option_legend'|trans({'%number%': number}) }}</legend>
+    <div class="flex flex-wrap items-start gap-3">
+        <div class="min-w-0 flex-1">
+            {{ form_row(option.text, {attr: {class: inputClass}}) }}
+        </div>
+        <div class="pt-7">
+            {{ form_row(option.isCorrect) }}
+        </div>
+        <button
+            type="button"
+            class="mt-6 rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:border-slate-700 dark:hover:bg-slate-800"
+            data-action="exercise-options#remove"
+            data-option-remove
+            aria-label="{{ 'admin.form.exercise.remove_option_number'|trans({'%number%': number}) }}"
+        >{{ 'admin.common.remove'|trans }}</button>
+    </div>
+</fieldset>

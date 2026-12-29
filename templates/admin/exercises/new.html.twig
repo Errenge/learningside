@@ -1,0 +1,13 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ 'admin.exercises.new'|trans }} – {{ 'app.name'|trans }}{% endblock %}
+
+{% block admin_width %}mx-auto max-w-3xl{% endblock %}
+
+{% block admin_body %}
+    <p class="text-sm"><a class="btn-secondary" href="{{ path('app_admin_exercise_index') }}"><span aria-hidden="true">←</span> {{ 'admin.exercises.back'|trans }}</a></p>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight">{{ 'admin.exercises.new'|trans }}</h1>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ 'admin.exercises.new_hint'|trans }}</p>
+
+    {% include 'admin/exercises/_form.html.twig' with {form: form, submitLabel: 'admin.common.create'} %}
+{% endblock %}

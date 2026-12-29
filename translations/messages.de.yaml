@@ -114,6 +114,9 @@ content:
     source:
         ai: 'KI-entworfen'
         human: 'Menschlich erstellt'
+    source_short:
+        ai: KI
+        human: M
     area:
         school: Schule
         company: Betrieb
@@ -180,6 +183,7 @@ admin:
         professions: Berufe
         topics: Themen
         lessons: Lektionen
+        exercises: Übungen
         facts: Fakten
     dashboard:
         title: 'Admin-Übersicht'
@@ -204,6 +208,7 @@ admin:
         edit: Bearbeiten
         create: Anlegen
         save: Speichern
+        remove: Entfernen
         preview: Vorschau
         status_filter: 'Nach Status filtern'
         all_statuses: 'Alle Status'
@@ -211,6 +216,8 @@ admin:
         publish: Veröffentlichen
         reject: Ablehnen
         review: Review
+        no_actions: 'Keine Aktionen'
+        confirm_publish: 'Diesen Inhalt veröffentlichen?'
     review:
         reviewed_by: 'Geprüft von %name% am %date%'
         not_reviewed: 'Noch nicht geprüft'
@@ -253,6 +260,40 @@ admin:
         draft_hint: 'Dieser Entwurf wurde noch nicht zum Review eingereicht.'
         review_hint: 'Inhalt prüfen und anschließend veröffentlichen oder ablehnen. Beim Ablehnen ist eine Begründung Pflicht.'
         published_hint: 'Diese Lektion ist veröffentlicht. Änderungen an Titel oder Inhalt senden sie zurück in den Review und löschen das bisherige Review.'
+    exercises:
+        title: Übungen
+        new: 'Neue Übung'
+        empty: 'Keine Übungen gefunden.'
+        question: Frage
+        topic: Thema
+        lesson: Lektion
+        lesson_topic: 'Lektion / Thema'
+        lesson_none: 'Keine Lektion'
+        type: Typ
+        slug: Slug
+        version: Version
+        back: 'Zurück zu den Übungen'
+        new_hint: 'Neue Übungen werden als menschlich erstellte Entwürfe angelegt und können danach zum Review eingereicht werden.'
+        edit_title: 'Übung bearbeiten'
+        draft_hint: 'Dieser Entwurf wurde noch nicht zum Review eingereicht.'
+        review_hint: 'Inhalt prüfen und anschließend veröffentlichen oder ablehnen. Beim Ablehnen ist eine Begründung Pflicht.'
+        published_hint: 'Diese Übung ist veröffentlicht. Änderungen werden als ausstehende Revision vorgemerkt und ersetzen die Live-Version erst nach Freigabe.'
+        pending_change_hint: 'Eine Änderung an dieser veröffentlichten Übung wartet auf Review. Die Live-Version bleibt sichtbar, bis die Änderung veröffentlicht wird.'
+        publish_change: 'Ausstehende Änderung veröffentlichen'
+        confirm_publish: 'Diese Übung veröffentlichen?'
+        confirm_publish_change: 'Ausstehende Änderung veröffentlichen und die Live-Version ersetzen?'
+        promote_title: 'Änderung in neue Übung umwandeln'
+        promote_hint: 'Alternativ bleibt die ursprüngliche Übung unverändert und aus der ausstehenden Änderung wird eine neue Übung.'
+        new_slug: 'Slug der neuen Übung'
+        promote: 'Neue Übung anlegen'
+        revert: 'Als ausstehende Änderung wiederherstellen'
+        origin: Ursprung
+        origin_note: 'Ursprung: entstanden aus'
+        derived_note: 'Daraus erstellte neue Übung'
+        history_link: History
+        history_title: 'Versionshistorie'
+        history_empty: 'Noch keine Versionshistorie vorhanden.'
+        locked_hint: 'Thema und Lektion können nicht geändert werden, solange die Übung veröffentlicht ist.'
     facts:
         title: Fakten
         new: 'Neuer Fakt'
@@ -273,8 +314,24 @@ admin:
             slug: Slug
             slug_help: 'Kleinbuchstaben, Ziffern und Bindestriche, z. B. einfuehrung-oop.'
             title: Titel
-            body: 'Inhalt (Markdown)'
+            body: Inhalt
             sort_order: Sortierung
+        exercise:
+            topic: Thema
+            lesson: Lektion
+            lesson_none: 'Keine Lektion'
+            slug: Slug
+            slug_help: 'Kleinbuchstaben (inkl. ä, ö, ü, ß), Ziffern und Bindestriche, z. B. oop-basics.'
+            type: Typ
+            difficulty: Schwierigkeit
+            question: Frage
+            explanation: Erklärung
+            options: Antwortoptionen
+            option_legend: 'Option %number%'
+            option_text: 'Text der Option'
+            option_correct: Richtig
+            remove_option_number: 'Option %number% entfernen'
+            add_option: 'Option hinzufügen'
         fact:
             key: Schlüssel
             key_help: 'Kleinbuchstaben, Ziffern und Bindestriche (3-80 Zeichen), z. B. php-1995.'
@@ -312,6 +369,17 @@ admin:
         lesson_submitted: 'Lektion zum Review eingereicht.'
         lesson_published: 'Lektion veröffentlicht.'
         lesson_rejected: 'Lektion abgelehnt.'
+        exercise_created: 'Übung als Entwurf angelegt.'
+        exercise_updated: 'Übung aktualisiert.'
+        exercise_change_staged: 'Änderung als ausstehende Revision gespeichert. Die Live-Übung bleibt bis zur Veröffentlichung unverändert.'
+        exercise_change_cancelled: 'Ausstehende Änderung verworfen, weil der Inhalt wieder mit der veröffentlichten Übung übereinstimmt.'
+        exercise_no_changes: 'Keine Änderungen zum Speichern.'
+        exercise_submitted: 'Übung zum Review eingereicht.'
+        exercise_published: 'Übung veröffentlicht.'
+        exercise_rejected: 'Übung abgelehnt.'
+        exercise_change_rejected: 'Ausstehende Änderung abgelehnt.'
+        exercise_revert_staged: 'Frühere Version als ausstehende Änderung vorgemerkt.'
+        exercise_promoted: 'Neue Übung aus der ausstehenden Änderung angelegt.'
         fact_created: 'Fakt als Entwurf angelegt.'
         fact_updated: 'Fakt aktualisiert.'
         fact_submitted: 'Fakt zum Review eingereicht.'
@@ -322,6 +390,11 @@ admin:
         profession_slug_taken: 'Ein Beruf mit diesem Slug existiert bereits.'
         topic_slug_taken: 'Für diesen Beruf existiert bereits ein Thema mit diesem Slug.'
         lesson_slug_taken: 'Für dieses Thema existiert bereits eine Lektion mit diesem Slug.'
+        exercise_lesson_topic: 'Die gewählte Lektion gehört nicht zum gewählten Thema.'
+        exercise_slug_taken: 'Für dieses Thema existiert bereits eine Übung mit diesem Slug.'
+        exercise_slug_invalid: 'Der Übungs-Slug darf nur Kleinbuchstaben (inkl. ä, ö, ü, ß), Ziffern und Bindestriche enthalten (max. 120 Zeichen).'
+        exercise_revision_not_found: 'Die gewählte Version wurde nicht gefunden.'
+        exercise_revert_invalid: 'Diese Version kann nicht als ausstehende Änderung wiederhergestellt werden.'
         fact_key_taken: 'Ein Fakt mit diesem Schlüssel existiert bereits.'
 
 exercise:
@@ -334,6 +407,14 @@ exercise:
         hard: Schwer
     answer:
         label: 'Wähle deine Antwort(en)'
+
+form:
+    markdown_help: 'Einfache Formatierung mit Textzeichen (Markdown), z. B. **fett**, *kursiv*, Aufzählung mit "- " und `Code`.'
+    section:
+        meta: 'Zuordnung & Einstellungen'
+        content: Inhalt
+        options: Antwortoptionen
+        account: Zugangsdaten
 
 progress:
     title: 'Mein Fortschritt'

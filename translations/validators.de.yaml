@@ -59,6 +59,16 @@ admin:
         source_blank: 'Bitte gib eine Quelle ein.'
         source_too_long: 'Die Quelle darf höchstens {{ limit }} Zeichen lang sein.'
         source_url_invalid: 'Die Quell-URL muss eine gültige http(s)-URL sein (max. 255 Zeichen).'
+    exercise:
+        topic_required: 'Bitte wähle ein Thema aus.'
+        slug_blank: 'Bitte gib einen Slug ein.'
+        slug_invalid: 'Der Slug darf nur Kleinbuchstaben (inkl. ä, ö, ü, ß), Ziffern und Bindestriche enthalten (max. 120 Zeichen).'
+        question_blank: 'Bitte gib die Frage ein.'
+        explanation_blank: 'Bitte gib die Erklärung ein.'
+        options_min: 'Bitte gib mindestens zwei Antwortoptionen an.'
+        options_correct_required: 'Bitte markiere mindestens eine Antwortoption als richtig.'
+        options_single_correct: 'Einfachauswahl-Übungen müssen genau eine richtige Antwortoption haben.'
+        option_text_blank: 'Bitte gib für jede Antwortoption einen Text ein.'
 
 exercise:
     answer:

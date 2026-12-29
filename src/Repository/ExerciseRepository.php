@@ -70,9 +70,30 @@ final class ExerciseRepository extends ServiceEntityRepository
      */
     public function findAllForAdmin(?ContentStatus $status = null): array
     {
-        $criteria = null !== $status ? ['status' => $status->value] : [];
+        $builder = $this->createQueryBuilder('e')
+            ->leftJoin('e.sourceExercise', 's')
+            ->addSelect('s')
+            ->orderBy('e.updatedAt', 'DESC')
+            ->addOrderBy('e.slug', 'ASC');
 
-        return $this->findBy($criteria, ['updatedAt' => 'DESC']);
+        if (null !== $status) {
+            $builder->where('e.status = :status')->setParameter('status', $status->value);
+        }
+
+        /** @var list<Exercise> $result */
+        $result = $builder->getQuery()->getResult();
+
+        return $result;
+    }
+
+    /**
+     * Exercises that were promoted from the given source exercise.
+     *
+     * @return list<Exercise>
+     */
+    public function findDerivedFrom(Exercise $sourceExercise): array
+    {
+        return $this->findBy(['sourceExercise' => $sourceExercise], ['createdAt' => 'ASC', 'slug' => 'ASC']);
     }
 
     /**

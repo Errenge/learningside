@@ -305,6 +305,20 @@ final class ExerciseControllerTest extends DatabaseWebTestCase
         self::assertStringNotContainsString('Eine Klasse ist der Bauplan für Objekte.', $content);
     }
 
+    public function testExerciseWithUmlautSlugCanBeOpened(): void
+    {
+        $client = self::createClient();
+        [, $topic, $lesson] = $this->createBaseContent();
+        $this->createExercise($topic, $lesson, 'übung-für-azubis', ContentStatus::Published);
+        $this->createUser('azubi@example.com', 'SicheresPasswort1!');
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+
+        $client->request('GET', self::PATH.rawurlencode('übung-für-azubis'));
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Was ist eine Klasse?');
+    }
+
     public function testUnpublishedOrUnknownExerciseIsNotFound(): void
     {
         $client = self::createClient();

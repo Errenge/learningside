@@ -32,6 +32,12 @@ final class AdminAccessTest extends AdminWebTestCase
 
         $client->request('GET', '/admin/lessons');
         self::assertResponseStatusCodeSame(403);
+
+        $client->request('GET', '/admin/exercises');
+        self::assertResponseStatusCodeSame(403);
+
+        $client->request('GET', '/admin/exercises/new');
+        self::assertResponseStatusCodeSame(403);
     }
 
     public function testModeratorSeesDashboardAndAllAdminSections(): void
@@ -46,7 +52,7 @@ final class AdminAccessTest extends AdminWebTestCase
         self::assertSelectorTextContains('h1', 'Admin dashboard');
         self::assertSelectorExists('a[href="/admin"]');
 
-        foreach (['/admin/professions', '/admin/topics', '/admin/lessons', '/admin/facts'] as $path) {
+        foreach (['/admin/professions', '/admin/topics', '/admin/lessons', '/admin/exercises', '/admin/facts'] as $path) {
             $client->request('GET', $path);
             self::assertResponseIsSuccessful($path);
         }

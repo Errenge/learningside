@@ -1,4 +1,5 @@
 {% extends 'admin/layout.html.twig' %}
+{% import '_status_badge.html.twig' as statusBadge %}
 
 {% block title %}{{ 'admin.dashboard.title'|trans }} – {{ 'app.name'|trans }}{% endblock %}
 
@@ -38,7 +39,7 @@
                     <li>
                         <a href="{{ path('app_admin_lesson_edit', {id: lesson.id.toRfc4122()}) }}" class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800">
                             <span class="font-medium">{{ lesson.title }}</span>
-                            <span class="rounded bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">{{ lesson.status.labelKey|trans }}</span>
+                            {{ statusBadge.badge(lesson.status) }}
                         </a>
                     </li>
                 {% endfor %}
@@ -58,7 +59,7 @@
                     <li>
                         <a href="{{ path('app_admin_fact_edit', {id: fact.id.toRfc4122()}) }}" class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800">
                             <span class="font-medium">{{ fact.key }}</span>
-                            <span class="rounded bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">{{ fact.status.labelKey|trans }}</span>
+                            {{ statusBadge.badge(fact.status) }}
                         </a>
                     </li>
                 {% endfor %}

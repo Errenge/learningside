@@ -114,6 +114,9 @@ content:
     source:
         ai: 'AI-generated'
         human: 'Human-authored'
+    source_short:
+        ai: AI
+        human: H
     area:
         school: School
         company: Company
@@ -180,6 +183,7 @@ admin:
         professions: Professions
         topics: Topics
         lessons: Lessons
+        exercises: Exercises
         facts: Facts
     dashboard:
         title: 'Admin dashboard'
@@ -204,6 +208,7 @@ admin:
         edit: Edit
         create: Create
         save: Save
+        remove: Remove
         preview: Preview
         status_filter: 'Filter by status'
         all_statuses: 'All statuses'
@@ -211,6 +216,8 @@ admin:
         publish: Publish
         reject: Reject
         review: Review
+        no_actions: 'No actions'
+        confirm_publish: 'Publish this content?'
     review:
         reviewed_by: 'Reviewed by %name% on %date%'
         not_reviewed: 'Not reviewed yet'
@@ -253,6 +260,40 @@ admin:
         draft_hint: 'This draft has not been submitted for review yet.'
         review_hint: 'Review the content, then publish or reject it. Rejecting requires a reason.'
         published_hint: 'This lesson is published. Changing title or body sends it back to review and clears the previous review.'
+    exercises:
+        title: Exercises
+        new: 'New exercise'
+        empty: 'No exercises found.'
+        question: Question
+        topic: Topic
+        lesson: Lesson
+        lesson_topic: 'Lesson / Topic'
+        lesson_none: 'No lesson'
+        type: Type
+        slug: Slug
+        version: Version
+        back: 'Back to exercises'
+        new_hint: 'New exercises are created as human-authored drafts and can be submitted for review afterwards.'
+        edit_title: 'Edit exercise'
+        draft_hint: 'This draft has not been submitted for review yet.'
+        review_hint: 'Review the content, then publish or reject it. Rejecting requires a reason.'
+        published_hint: 'This exercise is published. Changes are staged as a pending revision and only replace the live version after approval.'
+        pending_change_hint: 'A change to this published exercise is waiting for review. The live version stays visible until the change is published.'
+        publish_change: 'Publish pending change'
+        confirm_publish: 'Publish this exercise?'
+        confirm_publish_change: 'Publish the pending change and replace the live version?'
+        promote_title: 'Turn change into a new exercise'
+        promote_hint: 'Alternatively, keep the original exercise unchanged and create a new exercise from the pending change.'
+        new_slug: 'Slug of the new exercise'
+        promote: 'Create new exercise'
+        revert: 'Restore as pending change'
+        origin: Origin
+        origin_note: 'Origin: created from'
+        derived_note: 'New exercise created from this one'
+        history_link: History
+        history_title: 'Version history'
+        history_empty: 'No version history yet.'
+        locked_hint: 'Topic and lesson cannot be changed while the exercise is published.'
     facts:
         title: Facts
         new: 'New fact'
@@ -273,8 +314,24 @@ admin:
             slug: Slug
             slug_help: 'Lowercase letters, digits and hyphens, e.g. einfuehrung-oop.'
             title: Title
-            body: 'Body (Markdown)'
+            body: Body
             sort_order: 'Sort order'
+        exercise:
+            topic: Topic
+            lesson: Lesson
+            lesson_none: 'No lesson'
+            slug: Slug
+            slug_help: 'Lowercase letters (including ä, ö, ü, ß), digits and hyphens, e.g. oop-basics.'
+            type: Type
+            difficulty: Difficulty
+            question: Question
+            explanation: Explanation
+            options: Options
+            option_legend: 'Option %number%'
+            option_text: 'Option text'
+            option_correct: Correct
+            remove_option_number: 'Remove option %number%'
+            add_option: 'Add option'
         fact:
             key: Key
             key_help: 'Lowercase letters, digits and hyphens (3-80 characters), e.g. php-1995.'
@@ -312,6 +369,17 @@ admin:
         lesson_submitted: 'Lesson submitted for review.'
         lesson_published: 'Lesson published.'
         lesson_rejected: 'Lesson rejected.'
+        exercise_created: 'Exercise created as draft.'
+        exercise_updated: 'Exercise updated.'
+        exercise_change_staged: 'Change saved as pending revision. The live exercise stays unchanged until it is published.'
+        exercise_change_cancelled: 'Pending change discarded because the content matches the published exercise again.'
+        exercise_no_changes: 'No changes to save.'
+        exercise_submitted: 'Exercise submitted for review.'
+        exercise_published: 'Exercise published.'
+        exercise_rejected: 'Exercise rejected.'
+        exercise_change_rejected: 'Pending change rejected.'
+        exercise_revert_staged: 'Previous version staged as pending change.'
+        exercise_promoted: 'New exercise created from the pending change.'
         fact_created: 'Fact created as draft.'
         fact_updated: 'Fact updated.'
         fact_submitted: 'Fact submitted for review.'
@@ -322,6 +390,11 @@ admin:
         profession_slug_taken: 'A profession with this slug already exists.'
         topic_slug_taken: 'This profession already has a topic with this slug.'
         lesson_slug_taken: 'This topic already has a lesson with this slug.'
+        exercise_lesson_topic: 'The selected lesson does not belong to the selected topic.'
+        exercise_slug_taken: 'This topic already has an exercise with this slug.'
+        exercise_slug_invalid: 'The exercise slug must contain only lowercase letters (including ä, ö, ü, ß), digits and hyphens (max. 120 characters).'
+        exercise_revision_not_found: 'The selected version was not found.'
+        exercise_revert_invalid: 'This version cannot be restored as a pending change.'
         fact_key_taken: 'A fact with this key already exists.'
 
 exercise:
@@ -334,6 +407,14 @@ exercise:
         hard: Hard
     answer:
         label: 'Choose your answer(s)'
+
+form:
+    markdown_help: 'Simple formatting with text characters (Markdown), e.g. **bold**, *italic*, lists with "- " and `code`.'
+    section:
+        meta: 'Assignment & settings'
+        content: Content
+        options: 'Answer options'
+        account: 'Account details'
 
 progress:
     title: 'My progress'

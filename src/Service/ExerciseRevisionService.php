@@ -42,7 +42,7 @@ final class ExerciseRevisionService
             return $existing;
         }
 
-        $revision = $this->createRevisionFromExercise($exercise, 1, ContentStatus::Submitted);
+        $revision = $this->createRevisionFromExercise($exercise, 1, $exercise->getStatus());
         $this->entityManager->persist($revision);
 
         return $revision;
@@ -77,7 +77,14 @@ final class ExerciseRevisionService
         $options = $this->optionsSnapshotFromExercise($exercise);
 
         if (null === $latest) {
-            $revision = $this->createRevisionFromExercise($exercise, 1, $exercise->getStatus());
+            $revision = $this->createRevisionFromExercise(
+                $exercise,
+                1,
+                $exercise->getStatus(),
+                $exercise->getReviewedBy(),
+                $exercise->getReviewedAt(),
+                $exercise->getReviewNote(),
+            );
             $this->entityManager->persist($revision);
 
             return;
@@ -241,6 +248,7 @@ final class ExerciseRevisionService
         );
         $newExercise->syncOptions($revision->getOptionsForSync());
         $newExercise->setCreatedBy($actor);
+        $newExercise->setSourceExercise($sourceExercise);
         $this->entityManager->persist($newExercise);
         $this->entityManager->persist($this->createRevisionFromExercise($newExercise, 1, ContentStatus::Submitted));
 
@@ -379,8 +387,8 @@ final class ExerciseRevisionService
 
     private function assertValidSlug(string $slug): void
     {
-        if ('' === $slug || mb_strlen($slug) > 120 || 1 !== preg_match('/^[a-z0-9][a-z0-9-]*$/', $slug)) {
-            throw new \InvalidArgumentException('The exercise slug must match [a-z0-9-] and not exceed 120 characters.');
+        if ('' === $slug || mb_strlen($slug) > 120 || 1 !== preg_match('/^[a-z0-9äöüß][a-z0-9äöüß-]*$/u', $slug)) {
+            throw new \InvalidArgumentException('The exercise slug must match lowercase letters (a-z, ä, ö, ü, ß), digits and hyphens and not exceed 120 characters.');
         }
     }
 

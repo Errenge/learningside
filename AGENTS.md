@@ -63,8 +63,8 @@ als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 
 ## Aktueller Status
 
-**Rebuild (2026-12-10 bis 2026-12-28):** Anwendungscode neu aufgebaut in
-Blöcken 1–14 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
+**Rebuild (2026-12-10 bis 2026-12-29):** Anwendungscode neu aufgebaut in
+Blöcken 1–15 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -81,13 +81,42 @@ Blöcken 1–14 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   System-Fallback, Pre-Paint-Script im `<head>`, Tailwind `@custom-variant dark`).
 - **Demo (nur dev/test):** `app:demo:seed` legt zwei Demo-Konten an
   (admin@learningside.local / Admin!Test2026; azubi@learningside.local /
-  Azubi!Test2026); Quick-Login-Buttons auf der Login-Seite (`POST /dev/quick-login`).
+  Azubi!Test2026) sowie für jedes Übungs-Szenario ein Beispiel unter LF5
+  (`demo-draft`, `demo-draft-no-lesson`, `demo-submitted`, `demo-rejected`,
+  `demo-published`, `demo-pending-change`, `demo-rejected-change`,
+  `demo-versions`, `demo-revert-pending`, `demo-promoted`/`demo-promoted-copy`,
+  `demo-slug-change`; `DemoExerciseSeeder`, setzt nur diese `demo-*`-Übungen
+  zurück); Quick-Login-Buttons auf der Login-Seite (`POST /dev/quick-login`).
   Beide Funktionen sind außerhalb von `dev`/`test` gesperrt.
 - **Admin-/Workflow-UI:** `/admin` (nur `ROLE_MODERATOR`/`ROLE_ADMIN`, serverseitig
   per `access_control` + `#[IsGranted]`): Berufe, Themen, Lektionen und Daily
   Facts anlegen/bearbeiten; Workflow `draft → submitted → published/rejected`
   (Ablehnungsgrund in `reviewNote`; Inhaltsänderungen an veröffentlichten
-  Inhalten setzen zurück auf `submitted`). Aufgaben-Editor folgt in Block 15.
+  Inhalten setzen zurück auf `submitted`).
+- **Übungs-Admin-Editor (Block 15):** `/admin/exercises` (Liste mit Statusfilter,
+  eigener **Bearbeiten**- und **History**-Button je Zeile, Anzeige Lektion +
+  Thema, abgekürzte Quelle `M`/`KI` mit vollem Text als Tooltip/Screenreader-
+  Label, Karten-/Zeilenabstand), eigene History-Seite
+  `/admin/exercises/{id}/history` (übersichtliche Versionskarten mit Frage,
+  Review getrennt nach Person/Grund, Revert ohne Bearbeitungsformular, `-` wenn
+  keine Aktion möglich), Herkunft/Ursprung bei Promote auf beiden History-Seiten
+  als Vermerk verlinkt (`Exercise.sourceExercise`; Quell-Übung zeigt erstellte
+  neue Übung), Markdown-Hilfetext unter Textfeldern, farblich unterteilte
+  Formularbereiche durchs ganze Projekt (Meta/Settings blau, Inhalt violett,
+  Optionen amber, Auth blau) und farbige Status-Badges (Entwurf grau,
+  Eingereicht blau, In Prüfung indigo, Veröffentlicht grün, Abgelehnt rot,
+  Gemeldet amber, Archiviert violett), Bestätigungsdialog vor dem
+  Veröffentlichen, `/admin/exercises/new` (Weiterleitung zurück zur Liste nach
+  Anlegen; Slug-/Lektionsfehler inline am Formular) und
+  `/admin/exercises/{id}/edit` für MC-Übungen mit Antwortoptionen
+  (Stimulus-Controller zum Hinzufügen/Entfernen; Lektionstitel ohne doppeltes
+  Thema bei gesperrtem Thema); Slug erlaubt `ä/ö/ü/ß` (Kleinbuchstaben);
+  Workflow einreichen/veröffentlichen/ablehnen (Begründung Pflicht),
+  veröffentlichte Änderungen als ausstehende `ExerciseRevision` (Live-Version
+  bleibt, bis freigegeben/abgelehnt; frühere veröffentlichte Versionen per
+  Revert wieder vorlegbar oder per Promote als neue Übung anlegbar), Thema und
+  Lektion veröffentlichter Übungen gesperrt, alle Aktionen mit CSRF-Schutz;
+  noch ohne Dashboard-Zähler für Übungen.
 - **Übungsmodell (Block 11):** `Exercise`, `ExerciseOption`, `Attempt` + Enums
   (`ExerciseType` nur MC, `Difficulty`), Repositories, `ExerciseVoter`,
   `McScoringService` (Single 100/0, Multiple Teilpunkte geklemmt 0–100,
@@ -112,7 +141,7 @@ Blöcken 1–14 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   im Pool standardmäßig aus (`?show_passed=1` zeigt sie wieder) und zeigen
   Status an; nur eigene Daten, nur veröffentlichte Übungen in veröffentlichten
   Lektionen aktiver Berufe.
-- **Tests/CI:** `composer check` grün (291 Tests, 2709 Assertions); GitHub-Repo
+- **Tests/CI:** `composer check` grün (315 Tests, 3621 Assertions); GitHub-Repo
   öffentlich (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 ## Sicherheitshinweis (Git-Historie)
@@ -151,4 +180,15 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Block: 15 – Admin-Aufgaben-Editor.
+KMK-Rahmenlehrplan verifiziert. Nächster Block: 16 – Phase 1f (Rechtliches & Live-Bereitschaft).
+
+
+## Server-Laufzeitumgebung (seit 2026-12-28)
+
+- Laufzeit (Docker: `php`, `nginx`, `db`, `mailpit`) läuft auf `gerd-server`, nicht mehr auf dem Haupt-PC. Lokaler Ordner `D:\Projekte\LearningSide` (alter Pfad `C:\Users\Gerde\Desktop\Projekte` ist Junction auf `D:\Projekte`) bleibt Arbeits-/Quellkopie der Agents; auf dem Server liegt eine synchronisierte Laufzeitkopie unter `/home/gerd-server/projects/LearningSide` (inkl. `.git`-Arbeitsstand und `.env*`; DB nur auf dem Server).
+- Web im Heimnetz: <http://192.168.178.188:8080>; von außen per Tailscale-SSH-Tunnel. SSH-Zugang, Sync und Server-Befehle: globale Doku `C:\Users\Gerde\.config\opencode\SERVER.de.md`.
+- Codeänderungen vor dem Ausführen/Testen auf dem Server syncen:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\Gerde\Desktop\Server-Setup\sync-project.ps1 -Project LearningSide`
+  (überträgt Code ohne `vendor/`, `var/`, `.phpunit.cache/`, `assets/vendor/`; führt `composer install`, Migrationen und `tailwind:build` aus; gelöschte Dateien werden auf dem Server nicht automatisch entfernt).
+- Checks/Tests auf dem Server: im Server-Projektordner `docker compose exec -T php composer check`; Test-DB `learningside_test` ist eingerichtet.
+- Keine Commits/Pushes/Branchwechsel ohne Freigabe des Users (unverändert).
