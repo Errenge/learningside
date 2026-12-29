@@ -84,13 +84,13 @@ kleine Commits, `composer check` grün vor Merge nach `main` (Regel A2/B6/B7).
 
 ### 1c – MC-Übungen & Auswertung
 
-> **Rebuild-Hinweis (Blöcke 11–14):** Entities, Migration, Repositories,
+> **Rebuild-Hinweis (Blöcke 11–15):** Entities, Migration, Repositories,
 > `ExerciseVoter` und der `McScoringService` (Block 11), YAML-Import,
 > Versionierung/Historie (`ExerciseRevision`) und Review-CLI (`app:exercises:publish`,
 > `reject`, `history`, `revert`, `promote`) (Block 12), die Quiz-UI mit
-> gespeicherten Versuchen und Erklärung (Block 13) sowie Fortschrittsseite,
-> Statusanzeige und Übungspool (Block 14) sind umgesetzt. Der Admin-Aufgaben-Editor
-> folgt in Block 15.
+> gespeicherten Versuchen und Erklärung (Block 13), Fortschrittsseite,
+> Statusanzeige und Übungspool (Block 14) sowie der Admin-Aufgaben-Editor unter
+> `/admin/exercises` (Block 15) sind umgesetzt.
 
 - **Entities:** `Exercise` (`type`: nur `mc_single|mc_multiple` – weitere Typen
   erst Phase 2/3, `difficulty`, `questionMarkdown`, `explanationMarkdown`
@@ -124,8 +124,8 @@ kleine Commits, `composer check` grün vor Merge nach `main` (Regel A2/B6/B7).
 
 > **Rebuild-Hinweis (Block 10):** Umgesetzt ist die Admin-/Workflow-UI für die
 > vorhandenen Entitäten Profession, Topic, Lesson und DailyFact (inkl.
-> Ablehnungsgrund in `reviewNote`). Der Exercise-/Optionen-Editor folgt, sobald
-> das Übungsmodell im Rebuild existiert.
+> Ablehnungsgrund in `reviewNote`). Der Exercise-/Optionen-Editor ist inzwischen
+> in Block 15 umgesetzt (`/admin/exercises`).
 
 - **Admin-CRUD** (`/admin`, nur `ROLE_ADMIN`/Moderator je Objekt): Profession,
   Topic, Lesson, Exercise (+ Optionen) – Symfony-Forms, Validierung, CSRF.

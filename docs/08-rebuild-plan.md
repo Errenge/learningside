@@ -31,7 +31,7 @@
 | 12 | Übungsimport & Review-Veröffentlichung | freigegeben (gemergt) |
 | 13 | Quiz-UI & serverseitige Auswertung | freigegeben (gemergt) |
 | 14 | Fortschritt & Übungspool | freigegeben (gemergt) |
-| 15 | Admin-Aufgaben-Editor | offen |
+| 15 | Admin-Aufgaben-Editor | freigegeben (gemergt) |
 | 16 | Phase 1f – Rechtliches & Live-Bereitschaft | offen |
 
 Reihenfolge änderbar – auf Zuruf.
@@ -72,6 +72,29 @@ Thema gesamt/bearbeitet/bestanden/offen sowie Aufgabenstatus; Lernseite und
 `/progress` blenden bestandene Übungen im Übungspool standardmäßig aus
 (`?show_passed=1` zeigt sie wieder) und zeigen bearbeitet/bestanden/offen am
 Aufgabenlink. Noch ohne Admin-Aufgaben-Editor; nur eigene Fortschrittsdaten.
+
+**Block 15 – Scope:** Admin-Aufgaben-Editor unter `/admin/exercises` (nur
+`ROLE_MODERATOR`/`ROLE_ADMIN`): Liste mit Statusfilter, Lektion/Thema-Spalte,
+abgekürzter Quelle (`M`/`KI` mit Tooltip/Screenreader-Label), getrennten
+Buttons für Bearbeiten und History und mehr Abstand/Kartenlayout; eigene
+History-Seite `/admin/exercises/{id}/history` (übersichtliche Versionskarten
+mit Frage, Review getrennt nach Person und Grund, Revert, `-` ohne Aktion,
+ohne Bearbeitungsformular); Ursprung bei Promote auf beiden History-Seiten als
+Vermerk verlinkt (`Exercise.sourceExercise`, Quell-Übung zeigt neue Übung);
+Markdown-Hilfetext unter Textfeldern;
+durchgängig farblich getrennte Formularbereiche (Meta blau, Inhalt violett,
+Optionen amber) und farbige Status-Badges; Bestätigungsdialog vor dem
+Veröffentlichen; Anlegen als menschlicher Entwurf inkl. Antwortoptionen
+(hinzufügen/entfernen per Stimulus; danach zurück zur Übersicht;
+Slug-/Lektionsfehler inline am Feld), Bearbeiten; Slug-Umlaute `ä/ö/ü/ß`
+erlaubt; Workflow einreichen/veröffentlichen/ablehnen (Begründung Pflicht);
+Änderungen an veröffentlichten Übungen werden als ausstehende Revision
+vorgemerkt (Live-Version bleibt sichtbar); ausstehende Änderungen können
+veröffentlicht oder abgelehnt werden; frühere veröffentlichte Versionen lassen
+sich als ausstehende Änderung wiederherstellen oder als neue Übung anlegen;
+Thema und Lektion veröffentlichter Übungen sind gesperrt; alle
+Workflow-Aktionen mit CSRF-Schutz. `app:demo:seed` legt (nur dev/test) für
+jedes Szenario ein Beispiel an. Noch ohne Dashboard-Zähler für Übungen.
 
 **Nächste Phasen:** Phase 2 (Gruppen/Uploads) und Phase 3 (Community/Prüfung/PWA)
 werden nach Abschluss der Phase-1-Blöcke ebenfalls kleinschrittig geplant.

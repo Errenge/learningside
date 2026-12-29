@@ -13,7 +13,7 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–14 abgeschlossen (2026-12-28).** Der Anwendungscode wurde
+**Rebuild – Blöcke 1–15 abgeschlossen (2026-12-29).** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
@@ -27,14 +27,18 @@ Quiz-UI: Übungsliste auf der Lernseite, Antwortformular (Single/Multiple
 Choice), serverseitige Auswertung, gespeicherte Versuche und Ergebnis mit
 Erklärung; Block 14 die Fortschrittsseite (`/progress`), Statusanzeige und
 Übungspool (bestandene Übungen sind auf Lernseite und Fortschrittsseite
-standardmäßig ausgeblendet, per Link wieder anzeigbar).
-`composer check` grün (291 Tests / 2709 Assertions).
+standardmäßig ausgeblendet, per Link wieder anzeigbar); Block 15 der
+Admin-Aufgaben-Editor unter `/admin/exercises` (Übungen mit Antwortoptionen
+anlegen/bearbeiten, Workflow einreichen/veröffentlichen/ablehnen, ausstehende
+Revisionsänderungen freigeben/ablehnen, aus Historie wiederherstellen oder als
+neue Übung anlegen).
+`composer check` grün (315 Tests / 3621 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Nächste Schritte:** Block 15 (Admin-Aufgaben-Editor), danach Phase 1f (Rechtliches/Live-Bereitschaft).
+**Nächste Schritte:** Block 16 (Phase 1f – Rechtliches/Live-Bereitschaft).
 
 ## Stack
 
@@ -131,7 +135,7 @@ Bei Lektionen/Fakten führt eine Inhaltsänderung wie bisher zurück in den Revi
 ### Seiten & Sprachen
 
 - `/learn` – Lerninhalte, `/facts` – Faktenliste, Startseite mit „Fakt des Tages"
-- `/admin` – Admin-/Workflow-UI für `ROLE_MODERATOR`/`ROLE_ADMIN`
+- `/admin` – Admin-/Workflow-UI für `ROLE_MODERATOR`/`ROLE_ADMIN` (inkl. `/admin/exercises` für Übungen)
 - `/progress` – „Mein Fortschritt“ für eingeloggte Nutzer (Themen-Übersicht + Übungsstatus)
 - `/register`, `/login`, `/forgot-password`, `/reset-password/{token}`
 - Oberfläche auf **Englisch** (Standard) und **Deutsch** umschaltbar; die
@@ -153,6 +157,21 @@ sich außerhalb von `dev`/`test` – Demo-Zugangsdaten dürfen nie produktiv sei
 Der Demo-Admin dient zugleich als Reviewer für `app:content:publish` und
 `app:facts:publish`.
 
+Zusätzlich legt `app:demo:seed` **für jedes Übungs-Szenario ein Beispiel** unter
+LF5 (`sql-grundlagen`) an; bei jedem Lauf werden nur diese `demo-*`-Übungen
+zurückgesetzt, andere Übungen bleiben unverändert:
+
+- `demo-draft`, `demo-draft-no-lesson` – Entwurf (mit/ohne Lektion)
+- `demo-submitted` – eingereicht (Mehrfachauswahl)
+- `demo-rejected` – abgelehnt (mit Begründung)
+- `demo-published` – veröffentlicht (nur aktuelle Version)
+- `demo-pending-change` – veröffentlicht mit ausstehender Änderung
+- `demo-rejected-change` – veröffentlicht mit abgelehnter Änderung in der History
+- `demo-versions` – zwei veröffentlichte Versionen (Revert möglich)
+- `demo-revert-pending` – veröffentlicht mit ausstehendem Revert
+- `demo-promoted` + `demo-promoted-copy` – Änderung in neue Übung übernommen
+- `demo-slug-change` – veröffentlicht mit ausstehender Slug-Änderung
+
 ### Schnell-Anmeldung (nur dev/test)
 
 Auf der Login-Seite gibt es in `dev`/`test` zusätzlich zwei Buttons
@@ -166,7 +185,7 @@ wechseln. Die Auswahl wird im Browser gespeichert (`localStorage`), ohne
 gespeicherte Auswahl gilt die Systemeinstellung (`prefers-color-scheme`).
 Der Initialzustand wird per Inline-Script im `<head>` vor dem ersten Paint gesetzt.
 
-### Admin-/Workflow-UI (Block 10)
+### Admin-/Workflow-UI (Blöcke 10 & 15)
 
 Unter `/admin` (nur `ROLE_MODERATOR`/`ROLE_ADMIN`, serverseitig über
 `access_control` und `#[IsGranted]` geschützt) lassen sich Berufe, Themen,
@@ -176,8 +195,26 @@ Pflicht-Begründung abgelehnt (`reviewNote`); Änderungen an veröffentlichten
 Inhalten führen automatisch zurück in den Review. Die CLI-Befehle
 (`app:content:publish`, `app:facts:publish`) nutzen denselben
 `ContentWorkflow`-Service. Abgelehnte Inhalte sind im MVP ein Endstatus
-(Überarbeitung + erneute Einreichung ist ein möglicher Ausbau). Ein
-Aufgaben-Editor folgt, sobald das Übungsmodell im Rebuild vorhanden ist.
+(Überarbeitung + erneute Einreichung ist ein möglicher Ausbau).
+
+Unter `/admin/exercises` (Block 15) lassen sich MC-Übungen samt
+Antwortoptionen anlegen und bearbeiten (Optionen per Stimulus hinzufügen/
+entfernen). Formulare im gesamten Projekt nutzen einheitliche Farbbereiche
+(Zuordnung/Einstellungen blau, Inhalt violett, Optionen amber; Status-Badges
+farbig je Status). Nach dem Anlegen geht es zurück zur Übersicht,
+Validierungsfehler erscheinen direkt am Feld. Die Übersicht zeigt **Lektion +
+Thema**, kürzt die Quelle ab (`M`/`KI`, voller Text als Tooltip/Screenreader-
+Label) und hat getrennte **Bearbeiten**- und **History**-Buttons; die History
+ist eine eigene Seite mit übersichtlichen Versionskarten (Frage, Review
+getrennt nach Person und Grund, Revert). Beim Umwandeln in eine neue Übung
+wird der **Ursprung** in beiden History-Seiten als Vermerk mit Link vermerkt
+(neue Übung → Quell-Übung, Quell-Übung → neue Übung). Textfelder
+erklären Markdown kurz als Hilfe unter dem Feld. Veröffentlichen fragt vorher
+nach; Slug-Umlaute (`ä`, `ö`, `ü`, `ß`) sind erlaubt. Veröffentlichte Übungen
+bleiben bei Änderungen live und werden als ausstehende Revision vorgemerkt,
+bis sie freigegeben oder abgelehnt werden; frühere Versionen können
+wiederhergestellt oder als neue Übung angelegt werden. Thema und Lektion
+veröffentlichter Übungen sind gesperrt.
 
 Details und Begründungen: [docs/03-architektur.md](docs/03-architektur.md).
 

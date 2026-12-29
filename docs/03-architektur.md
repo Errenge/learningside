@@ -132,7 +132,10 @@ LearningSide/
   All-Inkl/netcup Managed), AVV, `.env`-Prod-Secrets, Deployer, rechtliche
   Seiten aktivieren. Keine Entscheidung jetzt nötig.
 - **Demo-Modus:** `app:demo:seed` (nur dev/test) legt zwei Demo-Konten
-  (`ROLE_ADMIN`, `ROLE_USER`) für lokale Anmeldung/Quick-Login an – keine Inhalte.
+  (`ROLE_ADMIN`, `ROLE_USER`) für lokale Anmeldung/Quick-Login sowie Demo-Inhalte
+  (LF5-Thema/Lektion und 12 `demo-*`-Übungen für alle Workflow-/Revisionsszenarien)
+  an; bei jedem Lauf werden nur diese Demo-Übungen zurückgesetzt. Außerhalb von
+  `dev`/`test` ist der Befehl gesperrt.
 
 ## Uploads & KI-Anbindung (Phase 2, Konzept)
 
