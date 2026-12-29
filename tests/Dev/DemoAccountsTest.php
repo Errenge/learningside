@@ -21,7 +21,7 @@ final class DemoAccountsTest extends TestCase
     public function testEmailsMatchAccounts(): void
     {
         self::assertSame(
-            ['admin@learningside.local', 'azubi@learningside.local'],
+            ['admin@learningside.local', 'azubi@learningside.local', 'lehrer@learningside.local'],
             DemoAccounts::emails(),
         );
         self::assertNotContains('ADMIN@learningside.local', DemoAccounts::emails());
@@ -38,5 +38,7 @@ final class DemoAccountsTest extends TestCase
 
         self::assertSame('admin@learningside.local', DemoAccounts::ACCOUNTS[0]['email']);
         self::assertSame('ROLE_ADMIN', DemoAccounts::ACCOUNTS[0]['role']);
+        self::assertSame('lehrer@learningside.local', DemoAccounts::ACCOUNTS[2]['email']);
+        self::assertSame('ROLE_GROUP_MANAGER', DemoAccounts::ACCOUNTS[2]['role']);
     }
 }

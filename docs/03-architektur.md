@@ -139,8 +139,9 @@ LearningSide/
   echte Angaben, EU-Hoster und AVV vor öffentlichem Deploy ergänzen;
   Registrierung verlangt Zustimmung zu Nutzungsbedingungen/Datenschutz.
   Backup-Konzept: `docs/09-backup.md`.
-- **Demo-Modus:** `app:demo:seed` (nur dev/test) legt zwei Demo-Konten
-  (`ROLE_ADMIN`, `ROLE_USER`) für lokale Anmeldung/Quick-Login sowie Demo-Inhalte
+- **Demo-Modus:** `app:demo:seed` (nur dev/test) legt drei Demo-Konten
+  (`ROLE_ADMIN`, `ROLE_USER`, `ROLE_GROUP_MANAGER` mit Demo-Gruppe) für lokale
+  Anmeldung/Quick-Login sowie Demo-Inhalte
   (LF5-Thema/Lektion und 12 `demo-*`-Übungen für alle Workflow-/Revisionsszenarien)
   an; bei jedem Lauf werden nur diese Demo-Übungen zurückgesetzt. Außerhalb von
   `dev`/`test` ist der Befehl gesperrt.

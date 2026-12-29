@@ -13,7 +13,7 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–15 abgeschlossen; Block 16 zur Freigabe (2026-12-29).** Der Anwendungscode wurde
+**Rebuild – Blöcke 1–17 abgeschlossen; Block 17 freigegeben (2026-12-29).** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
@@ -39,14 +39,23 @@ neue Übung anlegen). Block 16 ergänzt die Rechtsseiten (`/imprint`, `/privacy`
 bei der Registrierung, Security-Header mit CSP-Nonce pro Request (HSTS in
 Prod, kein Drittanbieter-Importmap-Polyfill), eigene 404/429/500-Seiten ohne
 technische Details, Prod-Smoke-Test und ein Backup-/Restore-Konzept inkl.
-Skripten (`docs/09-backup.md`).
-`composer check` grün (325 Tests / 3756 Assertions).
+Skripten (`docs/09-backup.md`). Block 17 startet Phase 2: Lerngruppen
+(`LearningGroup`), Rolle `ROLE_GROUP_MANAGER`, Login per E-Mail oder
+Benutzername sowie verwaltete (pseudonyme) Azubi-Konten mit generiertem
+Benutzernamen, Einmal-Passwort (nur einmal sichtbar), erzwungenem
+Passwortwechsel beim ersten Login, Passwort-Reset und Deaktivieren durch den
+Manager; Einladungen per E-Mail, Fortschrittsübersicht und Uploads folgen.
+Konten lassen sich bearbeiten (Anzeigename, Gruppenwechsel bzw. Zuordnung/Entfernen
+der Gruppe); die Zugangsdaten können einmalig an eine eingegebene E-Mail-Adresse
+versendet werden (Adresse wird nicht gespeichert). Beim erzwungenen
+Passwortwechsel ist keine Eingabe des alten Passworts nötig.
+`composer check` grün (359 Tests / 4232 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Nächste Schritte:** Block 16 (Phase 1f – Rechtliches/Live-Bereitschaft) zur Freigabe; danach Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang eintragen.
+**Nächste Schritte:** Phase-2-Blöcke (Einladungen per Arbeits-E-Mail, Gruppen-Fortschrittsübersicht, Upload-Eingang) sowie die Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang.
 
 ## Stack
 
@@ -144,6 +153,8 @@ Bei Lektionen/Fakten führt eine Inhaltsänderung wie bisher zurück in den Revi
 
 - `/learn` – Lerninhalte, `/facts` – Faktenliste, Startseite mit „Fakt des Tages"
 - `/admin` – Admin-/Workflow-UI für `ROLE_MODERATOR`/`ROLE_ADMIN` (inkl. `/admin/exercises` für Übungen)
+- `/groups` – Gruppenverwaltung für `ROLE_GROUP_MANAGER` (Lehrer/Ausbilder) inkl. verwalteter Azubi-Konten (nur eigene Gruppen; Admin sieht alle)
+- `/account/password` – Passwort ändern (Pflicht bei verwalteten Konten beim ersten Login)
 - `/progress` – „Mein Fortschritt“ für eingeloggte Nutzer (Themen-Übersicht + Übungsstatus)
 - `/imprint`, `/privacy`, `/terms` – Impressum, Datenschutz, Nutzungsbedingungen (Platzhalter für Betreiber-/Hoster-Angaben bis vor Livegang; Env `LEGAL_OPERATOR_*`)
 - `/register`, `/login`, `/forgot-password`, `/reset-password/{token}`
@@ -160,9 +171,12 @@ docker compose exec php php bin/console app:demo:seed
 |---|---|---|
 | `admin@learningside.local` | `Admin!Test2026` | `ROLE_ADMIN` |
 | `azubi@learningside.local` | `Azubi!Test2026` | `ROLE_USER` |
+| `lehrer@learningside.local` | `Lehrer!Test2026` | `ROLE_GROUP_MANAGER` |
 
-Idempotent (bestehende Konten bleiben unverändert). Der Befehl verweigert
-sich außerhalb von `dev`/`test` – Demo-Zugangsdaten dürfen nie produktiv sein.
+Idempotent (bestehende Konten bleiben unverändert). Der Befehl legt zusätzlich
+die Demo-Gruppe „Demo-Gruppe FIAE“ (Schule, 2026) für das Demo-Lehrer-Konto an
+und verweigert sich außerhalb von `dev`/`test` – Demo-Zugangsdaten dürfen nie
+produktiv sein.
 Der Demo-Admin dient zugleich als Reviewer für `app:content:publish` und
 `app:facts:publish`.
 
@@ -183,9 +197,26 @@ zurückgesetzt, andere Übungen bleiben unverändert:
 
 ### Schnell-Anmeldung (nur dev/test)
 
-Auf der Login-Seite gibt es in `dev`/`test` zusätzlich zwei Buttons
-(„Admin (Demo)", „Azubi (Demo)"), die dich ohne Passwort direkt anmelden
-(`POST /dev/quick-login`, CSRF + Allowlist). Außerhalb von `dev`/`test` nicht erreichbar.
+Auf der Login-Seite gibt es in `dev`/`test` zusätzlich drei Buttons
+(„Admin (Demo)“, „Azubi (Demo)“, „Lehrer (Demo)“), die dich ohne Passwort
+direkt anmelden (`POST /dev/quick-login`, CSRF + Allowlist). Außerhalb von
+`dev`/`test` nicht erreichbar.
+
+### Gruppen & verwaltete Konten (Block 17)
+
+Unter `/groups` (nur `ROLE_GROUP_MANAGER`/`ROLE_ADMIN`, serverseitig über
+`access_control`, `#[IsGranted]` und Voter) verwalten Lehrer/Ausbilder eigene
+Lerngruppen (Name, Art Schule/Betrieb, optionales Schuljahr, archivieren).
+Gruppen sind optional. Für Azubis lassen sich pseudonyme, verwaltete Konten
+ohne E-Mail anlegen: Das System erzeugt einen eindeutigen Benutzernamen
+(Namens-Slug mit Kollisions-Suffix) und ein zufälliges Einmal-Passwort, das
+**nur einmal** angezeigt wird und nur gehasht gespeichert wird. Beim ersten
+Login ist ein Passwortwechsel serverseitig erzwungen (`AccountEnforcementSubscriber`);
+der Manager kann jederzeit ein neues Einmal-Passwort erzeugen oder das Konto
+deaktivieren/reaktivieren. Anmeldung ist mit **E-Mail oder Benutzername**
+möglich. `ROLE_GROUP_MANAGER` wird per `app:user:promote <E-Mail|Benutzername>
+ROLE_GROUP_MANAGER` vergeben. Hinweis: Vor echter Nutzung mit Minderjährigen
+muss die Rechtsgrundlage geklärt werden (Regel 37); bis dahin nur Demo-Daten.
 
 ### Dark Mode
 

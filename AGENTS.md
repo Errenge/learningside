@@ -54,7 +54,7 @@ als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 8. **Auth/Sicherheit (projektspezifisch):** E-Mail-Verifizierung ist Voraussetzung
    für Schreibrechte (Erstellen, Bewerten, Melden); Login-Throttling und
    Rate-Limits für sensible Endpunkte; aktuell Rollen `ROLE_USER`, `ROLE_CREATOR`,
-   `ROLE_MODERATOR`, `ROLE_ADMIN` (geplant ab Phase 2: `ROLE_GROUP_MANAGER`, siehe
+   `ROLE_GROUP_MANAGER`, `ROLE_MODERATOR`, `ROLE_ADMIN` (siehe
    `docs/03-architektur.md`); Details in `docs/02-regeln.md` und
    `docs/03-architektur.md`.
 9. **Scope:** MVP = Phase 1 laut Projektplan; UGC-Editor, Voting,
@@ -65,7 +65,7 @@ als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 ## Aktueller Status
 
 **Rebuild (2026-12-10 bis 2026-12-29):** Anwendungscode neu aufgebaut in
-Blöcken 1–15 gemergt, Block 16 freigegeben (alter Stand im Branch `archive/phase-1`). Stand:
+Blöcken 1–17 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -80,9 +80,10 @@ Blöcken 1–15 gemergt, Block 16 freigegeben (alter Stand im Branch `archive/ph
   `app:facts:publish` (`content/facts.yaml`, geprüft).
 - **Dark Mode:** Umschalter hell/dunkel in der Navigation (`localStorage` +
   System-Fallback, Pre-Paint-Script im `<head>`, Tailwind `@custom-variant dark`).
-- **Demo (nur dev/test):** `app:demo:seed` legt zwei Demo-Konten an
+- **Demo (nur dev/test):** `app:demo:seed` legt drei Demo-Konten an
   (admin@learningside.local / Admin!Test2026; azubi@learningside.local /
-  Azubi!Test2026) sowie für jedes Übungs-Szenario ein Beispiel unter LF5
+  Azubi!Test2026; lehrer@learningside.local / Lehrer!Test2026 mit
+  `ROLE_GROUP_MANAGER` und Demo-Gruppe „Demo-Gruppe FIAE“) sowie für jedes Übungs-Szenario ein Beispiel unter LF5
   (`demo-draft`, `demo-draft-no-lesson`, `demo-submitted`, `demo-rejected`,
   `demo-published`, `demo-pending-change`, `demo-rejected-change`,
   `demo-versions`, `demo-revert-pending`, `demo-promoted`/`demo-promoted-copy`,
@@ -134,6 +135,26 @@ Blöcken 1–15 gemergt, Block 16 freigegeben (alter Stand im Branch `archive/ph
   verschlüsselte Pipes ohne Klartext-Temp, automatisches Sicherheitsbackup
   und Migrationen beim Restore; Cron/Passphrase/EU-Speicher und erster
   Restore-Test vor Livegang).
+- **Gruppen & verwaltete Accounts (Block 17, Phase 2a):** `LearningGroup`
+  (`kind`: Schule/Betrieb, `manager`, optionales Schuljahr, archivierbar) und
+  `User`-Erweiterungen (`username` unique nullable, `managedBy`,
+  `learningGroup`, `mustChangePassword`, `initialPasswordShownAt`, `active`,
+  E-Mail nullable für verwaltete Konten). Login per **E-Mail oder
+  Benutzername** (`UserRepository::loadUserByIdentifier`), Rolle
+  `ROLE_GROUP_MANAGER` (erbt `ROLE_CREATOR`), `LearningGroupVoter`/
+  `ManagedAccountVoter`, `app:user:promote`. UI unter `/groups`: eigene Gruppen
+  anlegen/bearbeiten/archivieren, verwaltete Konten (auch ohne Gruppe) anlegen
+  (Benutzername aus Anzeigename + Kollisions-Suffix, zufälliges Einmal-Passwort
+  nur einmal angezeigt, nur Hash gespeichert), Einmal-Passwort zurücksetzen,
+  Konto deaktivieren/reaktivieren; `/account/password` mit Zwang zum
+  Passwortwechsel beim ersten Login (`AccountEnforcementSubscriber`),
+  deaktivierte Konten werden bei Login und in bestehenden Sitzungen gesperrt.
+  Konten können bearbeitet werden (Anzeigename, Gruppe wechseln/zuweisen/entfernen);
+  Zugangsdaten lassen sich einmalig an eine eingegebene E-Mail-Adresse senden
+  (Adresse wird nicht gespeichert); beim Zwang-Passwortwechsel ist kein altes
+  Passwort nötig. Noch ohne Einladungen per Arbeits-E-Mail (Modus B), Fortschrittsübersicht
+  und Uploads; echte Nutzung mit Minderjährigen erst nach Klärung der
+  Rechtsgrundlage (Regel 37).
 - **Übungsmodell (Block 11):** `Exercise`, `ExerciseOption`, `Attempt` + Enums
   (`ExerciseType` nur MC, `Difficulty`), Repositories, `ExerciseVoter`,
   `McScoringService` (Single 100/0, Multiple Teilpunkte geklemmt 0–100,
@@ -158,7 +179,7 @@ Blöcken 1–15 gemergt, Block 16 freigegeben (alter Stand im Branch `archive/ph
   im Pool standardmäßig aus (`?show_passed=1` zeigt sie wieder) und zeigen
   Status an; nur eigene Daten, nur veröffentlichte Übungen in veröffentlichten
   Lektionen aktiver Berufe.
-- **Tests/CI:** `composer check` grün (325 Tests, 3756 Assertions); GitHub-Repo
+- **Tests/CI:** `composer check` grün (359 Tests, 4232 Assertions); GitHub-Repo
   öffentlich (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 ## Vor öffentlichem Livegang – WICHTIG
@@ -215,7 +236,7 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Schritt: Block 16 – Phase 1f (Rechtliches & Live-Bereitschaft) zur Freigabe; danach Deploy-Entscheidung (EU-Hoster/AVV).
+KMK-Rahmenlehrplan verifiziert. Nächster Schritt: Phase-2-Blöcke (Einladungen per Arbeits-E-Mail, Fortschrittsübersicht, Uploads) und Deploy-Entscheidung (EU-Hoster/AVV).
 
 
 ## Server-Laufzeitumgebung (seit 2026-12-28)

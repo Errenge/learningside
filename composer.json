@@ -108,6 +108,7 @@
         "stan": "phpstan analyse --no-progress --memory-limit=512M",
         "test": [
             "@php bin/console doctrine:migrations:migrate --env=test --allow-no-migration --no-interaction",
+            "@php bin/console doctrine:schema:validate --env=test --no-interaction",
             "phpunit"
         ],
         "auto-scripts": {

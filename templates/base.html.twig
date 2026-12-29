@@ -34,7 +34,8 @@
     </head>
     <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
         {% set currentRoute = app.request.attributes.get('_route') ?? '' %}
-        {% set containerWidth = currentRoute starts with 'app_admin' ? 'max-w-6xl' : 'max-w-3xl' %}
+        {% set siteWidth = 'max-w-6xl' %}
+        {% set containerWidth = (currentRoute starts with 'app_admin' or currentRoute starts with 'app_group') ? 'max-w-6xl' : 'max-w-3xl' %}
 
         <a
             href="#main"
@@ -42,13 +43,16 @@
         >{{ 'nav.skip'|trans }}</a>
 
         <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-            <nav class="mx-auto flex w-full {{ containerWidth }} flex-wrap items-center justify-between gap-3 px-4 py-3" aria-label="{{ 'nav.main'|trans }}">
+            <nav class="mx-auto flex w-full {{ siteWidth }} flex-wrap items-center justify-between gap-3 px-4 py-3" aria-label="{{ 'nav.main'|trans }}">
                 <a href="{{ path('app_home') }}" class="text-lg font-bold tracking-tight">{{ 'app.name'|trans }}</a>
 
                 <div class="flex flex-wrap items-center gap-3 text-sm sm:gap-5">
                     <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_learn') }}">{{ 'nav.learn'|trans }}</a>
                     {% if app.user %}
                         <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_progress') }}">{{ 'nav.progress'|trans }}</a>
+                    {% endif %}
+                    {% if app.user and is_granted('ROLE_GROUP_MANAGER') %}
+                        <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_group_index') }}">{{ 'nav.groups'|trans }}</a>
                     {% endif %}
                     {% if app.user %}
                         {% if is_granted('ROLE_MODERATOR') %}
@@ -99,9 +103,9 @@
             </nav>
         </header>
 
-        {% if app.user and not app.user.emailVerified %}
+        {% if app.user and app.user.email is not null and not app.user.emailVerified %}
             <div class="border-b border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950">
-                <div class="mx-auto flex w-full {{ containerWidth }} flex-wrap items-center gap-2 px-4 py-2 text-sm text-amber-900 dark:text-amber-100">
+                <div class="mx-auto flex w-full {{ siteWidth }} flex-wrap items-center gap-2 px-4 py-2 text-sm text-amber-900 dark:text-amber-100">
                     <span>{{ 'registration.resend.text'|trans }}</span>
                     <form method="post" action="{{ path('app_resend_verification_email') }}" class="inline">
                         <input type="hidden" name="_token" value="{{ csrf_token('resend_verification') }}">
@@ -117,7 +121,7 @@
                 error: 'border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100',
                 info: 'border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-100',
             }[type]|default('border-slate-300 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100') %}
-            <div class="mx-auto mt-4 w-full {{ containerWidth }} space-y-2 px-4">
+            <div class="mx-auto mt-4 w-full {{ siteWidth }} space-y-2 px-4">
                 {% for message in messages %}
                     <div class="rounded-md border px-4 py-3 text-sm {{ tone }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ message|trans }}</div>
                 {% endfor %}
@@ -129,7 +133,7 @@
         </main>
 
         <footer class="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-            <nav class="mx-auto flex w-full {{ containerWidth }} flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 text-sm text-slate-600 dark:text-slate-400" aria-label="{{ 'nav.legal'|trans }}">
+            <nav class="mx-auto flex w-full {{ siteWidth }} flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 text-sm text-slate-600 dark:text-slate-400" aria-label="{{ 'nav.legal'|trans }}">
                 <a class="hover:underline" href="{{ path('app_legal_imprint') }}">{{ 'imprint.title'|trans({}, 'legal') }}</a>
                 <a class="hover:underline" href="{{ path('app_legal_privacy') }}">{{ 'privacy.title'|trans({}, 'legal') }}</a>
                 <a class="hover:underline" href="{{ path('app_legal_terms') }}">{{ 'terms.title'|trans({}, 'legal') }}</a>

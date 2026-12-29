@@ -9,6 +9,7 @@ nav:
     progress: Fortschritt
     login: Anmelden
     logout: Abmelden
+    groups: Gruppen
     register: Registrieren
     language: Sprache
     admin: Admin
@@ -33,6 +34,7 @@ verify:
 login:
     title: Anmelden
     email: 'E-Mail-Adresse'
+    identifier: 'E-Mail-Adresse oder Benutzername'
     password: Passwort
     submit: Anmelden
     no_account: 'Noch kein Konto?'
@@ -105,6 +107,14 @@ email:
         button: 'Neues Passwort setzen'
         validity: 'Der Link ist %minutes% Minuten gültig und kann nur einmal verwendet werden.'
         ignore: 'Du hast nichts angefordert? Dann ignoriere diese E-Mail.'
+    credentials:
+        subject: 'Deine Zugangsdaten für LearningSide'
+        heading: 'Deine Zugangsdaten für LearningSide'
+        intro_created: 'Für dich wurde ein Konto bei LearningSide angelegt. Mit diesen Zugangsdaten kannst du dich anmelden:'
+        intro_reset: 'Dein Einmal-Passwort für LearningSide wurde neu gesetzt. Mit diesen Zugangsdaten kannst du dich anmelden:'
+        must_change: 'Du musst dieses Einmal-Passwort bei deinem nächsten Login ändern.'
+        button: 'Zur Anmeldung'
+        confidentiality: 'Bitte bewahre diese Zugangsdaten sicher auf und gib sie nicht weiter.'
 
 content:
     status:
@@ -446,3 +456,102 @@ progress:
         passed: 'Bestanden (%score% / 100)'
         attempted: 'Bearbeitet (bestes Ergebnis %score% / 100)'
         open: Offen
+
+groups:
+    title: Gruppen
+    intro: 'Verwalte deine Lerngruppen und verwalteten Azubi-Konten.'
+    legal_notice: 'Hinweis: Verwaltete Konten und Gruppen sind für den Einsatz in Schule und Betrieb vorbereitet. Vor der echten Nutzung mit Minderjährigen muss die Rechtsgrundlage geklärt werden; bis dahin nur Demo-/Testdaten verwenden.'
+    kind:
+        school: Schule
+        company: Betrieb
+    index:
+        new_group: 'Neue Gruppe'
+        new_account: 'Konto anlegen'
+        groups_title: 'Deine Gruppen'
+        no_groups: 'Noch keine Gruppen angelegt.'
+        archived: Archiviert
+        members_count: 'Mitglieder: %count%'
+        accounts_without_group: 'Konten ohne Gruppe'
+        no_accounts: 'Noch keine verwalteten Konten ohne Gruppe.'
+    show:
+        back: 'Zurück zu den Gruppen'
+        edit: 'Gruppe bearbeiten'
+        archive: 'Gruppe archivieren'
+        unarchive: 'Gruppe reaktivieren'
+        archived_notice: 'Diese Gruppe ist archiviert. Neue Konten können erst nach dem Reaktivieren angelegt werden.'
+        members_title: Mitglieder
+        no_members: 'Noch keine Konten in dieser Gruppe.'
+        create_account: 'Konto in dieser Gruppe anlegen'
+        username: Benutzername
+        status_active: Aktiv
+        status_inactive: Deaktiviert
+        status_must_change: 'Passwortwechsel ausstehend'
+        reset_password: 'Passwort zurücksetzen'
+        deactivate: Deaktivieren
+        activate: Aktivieren
+        edit_account: 'Bearbeiten'
+        edit_account_label: 'Bearbeiten – %name%'
+        reset_password_label: 'Passwort zurücksetzen – %name%'
+        deactivate_label: 'Deaktivieren – %name%'
+        activate_label: 'Aktivieren – %name%'
+    form:
+        new_title: 'Neue Gruppe'
+        edit_title: 'Gruppe bearbeiten'
+        name: Name
+        kind: Art
+        school_year: 'Schuljahr (optional)'
+        submit_create: 'Gruppe anlegen'
+        submit_save: Speichern
+        cancel: Abbrechen
+    account:
+        new_title: 'Verwaltetes Konto anlegen'
+        new_intro: 'Gib nur einen Anzeigenamen ein. Das System erzeugt einen Benutzernamen und ein sicheres Einmal-Passwort; das Passwort wird nur einmal angezeigt. Der Azubi muss es beim ersten Login ändern.'
+        edit_title: 'Verwaltetes Konto bearbeiten'
+        edit_intro: 'Ändere den Anzeigenamen oder ordne das Konto (Benutzername: %username%) einer anderen Gruppe zu.'
+        display_name: Anzeigename
+        group: 'Gruppe (optional)'
+        no_group: 'Keine Gruppe'
+        submit: 'Konto anlegen'
+        submit_save: Speichern
+    credentials:
+        created_title: 'Konto angelegt'
+        reset_title: 'Neues Einmal-Passwort'
+        shown_once: 'Wichtig: Zugangsdaten jetzt kopieren oder ausdrucken. Das Passwort wird nur dieses eine Mal angezeigt und kann nicht wiederhergestellt werden.'
+        display_name: Anzeigename
+        username: Benutzername
+        password: 'Einmal-Passwort'
+        must_change_hint: 'Der Benutzer muss dieses Passwort beim nächsten Login ändern.'
+        send_title: 'Zugangsdaten per E-Mail senden'
+        recipient_email: 'Empfänger-E-Mail-Adresse'
+        send_button: 'E-Mail senden'
+        send_hint: 'Die E-Mail-Adresse wird nur für diesen Versand verwendet und nicht in unserer Anwendung gespeichert.'
+        email_sent: 'Zugangsdaten wurden an %email% gesendet.'
+        email_invalid: 'Bitte gib eine gültige E-Mail-Adresse ein.'
+        email_stale: 'Diese Zugangsdaten sind nicht mehr gültig. Bitte setze das Passwort erneut zurück.'
+        back_to_group: 'Zurück zur Gruppe'
+        back_to_groups: 'Zurück zu den Gruppen'
+    flash:
+        group_created: 'Gruppe angelegt.'
+        group_updated: 'Gruppe gespeichert.'
+        group_archived: 'Gruppe archiviert.'
+        group_unarchived: 'Gruppe reaktiviert.'
+        account_deactivated: 'Konto deaktiviert.'
+        account_activated: 'Konto aktiviert.'
+        account_updated: 'Konto gespeichert.'
+
+account:
+    password:
+        title: 'Passwort ändern'
+        forced_notice: 'Du musst dein Einmal-Passwort ändern, bevor du fortfahren kannst.'
+        current_password: 'Aktuelles Passwort'
+        new_password: 'Neues Passwort'
+        new_password_repeat: 'Neues Passwort wiederholen'
+        submit: 'Passwort speichern'
+        flash_changed: 'Dein Passwort wurde geändert.'
+        current_invalid: 'Das aktuelle Passwort ist falsch.'
+        same_as_current: 'Das neue Passwort muss sich vom aktuellen Passwort unterscheiden.'
+        current_blank: 'Bitte gib dein aktuelles Passwort ein.'
+        mismatch: 'Die Passwörter stimmen nicht überein.'
+    flash:
+        disabled: 'Dein Konto wurde deaktiviert.'
+        no_email: 'Dieses Konto hat keine E-Mail-Adresse.'

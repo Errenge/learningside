@@ -129,6 +129,12 @@ final class RegistrationController extends AbstractController
             throw new AccessDeniedHttpException('Invalid CSRF token.');
         }
 
+        if (null === $user->getEmail()) {
+            $this->addFlash('error', 'account.flash.no_email');
+
+            return $this->redirectToRoute('app_home');
+        }
+
         if ($user->isEmailVerified()) {
             $this->addFlash('info', 'registration.flash.already_verified');
 
@@ -151,6 +157,12 @@ final class RegistrationController extends AbstractController
 
     private function sendVerificationEmail(User $user): void
     {
+        $recipientEmail = $user->getEmail();
+
+        if (null === $recipientEmail) {
+            throw new \LogicException('Managed accounts have no e-mail address.');
+        }
+
         $url = $this->urlGenerator->generate('app_verify_email', [
             'id' => $user->getId()->toRfc4122(),
         ], UrlGeneratorInterface::ABSOLUTE_URL);
@@ -162,7 +174,7 @@ final class RegistrationController extends AbstractController
 
         $email = (new TemplatedEmail())
             ->from(new Address($this->mailerFrom, 'LearningSide'))
-            ->to($user->getEmail())
+            ->to($recipientEmail)
             ->subject($this->translator->trans('registration.email.subject'))
             ->htmlTemplate('email/verify_email.html.twig')
             ->textTemplate('email/verify_email.txt.twig')

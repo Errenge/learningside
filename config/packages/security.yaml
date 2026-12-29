@@ -6,14 +6,15 @@ security:
         app_user_provider:
             entity:
                 class: App\Entity\User
-                property: email
 
-    # ROLE_ADMIN can do everything moderators and creators may do.
+    # ROLE_ADMIN can do everything moderators, creators and group managers may do.
     # ROLE_MODERATOR and ROLE_CREATOR stay separate (moderation != content creation).
+    # ROLE_GROUP_MANAGER (teachers/trainers) inherits creator rights.
     role_hierarchy:
         ROLE_CREATOR: [ROLE_USER]
+        ROLE_GROUP_MANAGER: [ROLE_CREATOR]
         ROLE_MODERATOR: [ROLE_USER]
-        ROLE_ADMIN: [ROLE_MODERATOR, ROLE_CREATOR]
+        ROLE_ADMIN: [ROLE_GROUP_MANAGER, ROLE_MODERATOR, ROLE_CREATOR]
 
     firewalls:
         dev:
@@ -23,6 +24,7 @@ security:
         main:
             lazy: true
             provider: app_user_provider
+            user_checker: App\Security\UserChecker
             form_login:
                 login_path: app_login
                 check_path: app_login
@@ -39,6 +41,7 @@ security:
     # Only the first matching rule is applied.
     access_control:
         - { path: ^/admin, roles: ROLE_MODERATOR }
+        - { path: ^/groups, roles: ROLE_GROUP_MANAGER }
 
 when@test:
     security:
