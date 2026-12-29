@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Dev\DemoAccounts;
+use App\Dev\DemoExerciseSeeder;
 use App\Entity\User;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,6 +30,7 @@ final class SeedDemoDataCommand extends Command
         private readonly UserRepository $users,
         private readonly EntityManagerInterface $entityManager,
         private readonly UserPasswordHasherInterface $passwordHasher,
+        private readonly DemoExerciseSeeder $demoExercises,
         #[Autowire('%kernel.environment%')]
         private readonly string $environment,
     ) {
@@ -76,7 +78,6 @@ final class SeedDemoDataCommand extends Command
         $this->entityManager->flush();
 
         $io->table(['E-mail', 'Roles', 'Status'], $rows);
-        $io->success(\sprintf('%d demo account(s) created (%s).', $created, $this->environment));
 
         if ([] !== $createdEmails) {
             $io->writeln('<comment>Passwords for newly created accounts (dev/test only):</comment>');
@@ -86,6 +87,15 @@ final class SeedDemoDataCommand extends Command
                 }
             }
         }
+
+        $scenarios = $this->demoExercises->seed();
+        $io->table(['Slug', 'Status', 'Scenario'], $scenarios);
+        $io->success(\sprintf(
+            '%d demo account(s) created, %d demo exercise scenario(s) seeded (%s).',
+            $created,
+            \count($scenarios),
+            $this->environment,
+        ));
 
         return Command::SUCCESS;
     }
