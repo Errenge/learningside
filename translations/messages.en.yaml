@@ -9,6 +9,7 @@ nav:
     progress: Progress
     login: 'Log in'
     logout: 'Log out'
+    groups: Groups
     register: Register
     language: Language
     admin: Admin
@@ -33,6 +34,7 @@ verify:
 login:
     title: 'Log in'
     email: 'E-mail address'
+    identifier: 'E-mail address or username'
     password: Password
     submit: 'Log in'
     no_account: 'No account yet?'
@@ -105,6 +107,14 @@ email:
         button: 'Set new password'
         validity: 'The link is valid for %minutes% minutes and can be used once.'
         ignore: 'Did not request it? Ignore this e-mail.'
+    credentials:
+        subject: 'Your LearningSide credentials'
+        heading: 'Your LearningSide credentials'
+        intro_created: 'An account has been created for you on LearningSide. You can log in with these credentials:'
+        intro_reset: 'Your one-time password for LearningSide has been reset. You can log in with these credentials:'
+        must_change: 'You must change this one-time password at your next login.'
+        button: 'Go to login'
+        confidentiality: 'Please keep these credentials safe and do not share them.'
 
 content:
     status:
@@ -446,3 +456,102 @@ progress:
         passed: 'Passed (%score% / 100)'
         attempted: 'Attempted (best %score% / 100)'
         open: Open
+
+groups:
+    title: Groups
+    intro: 'Manage your learning groups and managed apprentice accounts.'
+    legal_notice: 'Note: Managed accounts and groups are prepared for school/company use. Before real use with minors, the legal basis must be clarified; until then only use demo/test data.'
+    kind:
+        school: School
+        company: Company
+    index:
+        new_group: 'New group'
+        new_account: 'Create account'
+        groups_title: 'Your groups'
+        no_groups: 'No groups created yet.'
+        archived: Archived
+        members_count: 'Members: %count%'
+        accounts_without_group: 'Accounts without group'
+        no_accounts: 'No managed accounts without a group yet.'
+    show:
+        back: 'Back to groups'
+        edit: 'Edit group'
+        archive: 'Archive group'
+        unarchive: 'Reactivate group'
+        archived_notice: 'This group is archived. New accounts can only be created after reactivating it.'
+        members_title: Members
+        no_members: 'No accounts in this group yet.'
+        create_account: 'Create account in this group'
+        username: Username
+        status_active: Active
+        status_inactive: Inactive
+        status_must_change: 'Password change required'
+        reset_password: 'Reset password'
+        deactivate: Deactivate
+        activate: Activate
+        edit_account: 'Edit'
+        edit_account_label: 'Edit account %name%'
+        reset_password_label: 'Reset password for %name%'
+        deactivate_label: 'Deactivate %name%'
+        activate_label: 'Activate %name%'
+    form:
+        new_title: 'New group'
+        edit_title: 'Edit group'
+        name: Name
+        kind: Kind
+        school_year: 'School year (optional)'
+        submit_create: 'Create group'
+        submit_save: Save
+        cancel: Cancel
+    account:
+        new_title: 'Create managed account'
+        new_intro: 'Only enter a display name. The system generates a username and a secure one-time password; the password is shown only once. The apprentice must change it at the first login.'
+        edit_title: 'Edit managed account'
+        edit_intro: 'Change the display name or assign the account (username: %username%) to another group.'
+        display_name: 'Display name'
+        group: 'Group (optional)'
+        no_group: 'No group'
+        submit: 'Create account'
+        submit_save: Save
+    credentials:
+        created_title: 'Account created'
+        reset_title: 'New one-time password'
+        shown_once: 'Important: copy or print these credentials now. The password is shown only this once and cannot be recovered.'
+        display_name: 'Display name'
+        username: Username
+        password: 'One-time password'
+        must_change_hint: 'The user must change this password at the next login.'
+        send_title: 'Send credentials by e-mail'
+        recipient_email: 'Recipient e-mail address'
+        send_button: 'Send e-mail'
+        send_hint: 'The e-mail address is only used for this send and is not stored in our application.'
+        email_sent: 'Credentials were sent to %email%.'
+        email_invalid: 'Please enter a valid e-mail address.'
+        email_stale: 'These credentials are no longer valid. Please reset the password again.'
+        back_to_group: 'Back to group'
+        back_to_groups: 'Back to groups'
+    flash:
+        group_created: 'Group created.'
+        group_updated: 'Group updated.'
+        group_archived: 'Group archived.'
+        group_unarchived: 'Group reactivated.'
+        account_deactivated: 'Account deactivated.'
+        account_activated: 'Account activated.'
+        account_updated: 'Account updated.'
+
+account:
+    password:
+        title: 'Change password'
+        forced_notice: 'You must change your one-time password before you can continue.'
+        current_password: 'Current password'
+        new_password: 'New password'
+        new_password_repeat: 'Repeat new password'
+        submit: 'Save password'
+        flash_changed: 'Your password has been changed.'
+        current_invalid: 'The current password is incorrect.'
+        same_as_current: 'The new password must be different from the current password.'
+        current_blank: 'Please enter your current password.'
+        mismatch: 'The passwords do not match.'
+    flash:
+        disabled: 'Your account has been deactivated.'
+        no_email: 'This account has no e-mail address.'

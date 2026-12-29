@@ -125,6 +125,13 @@ final class ResetPasswordController extends AbstractController
             return;
         }
 
+        $recipientEmail = $user->getEmail();
+
+        if (null === $recipientEmail) {
+            // Managed accounts have no e-mail address and cannot use the self-service reset.
+            return;
+        }
+
         try {
             $resetToken = $this->resetPasswordHelper->generateResetToken($user);
         } catch (ResetPasswordExceptionInterface) {
@@ -138,7 +145,7 @@ final class ResetPasswordController extends AbstractController
 
         $email = (new TemplatedEmail())
             ->from(new Address($this->mailerFrom, 'LearningSide'))
-            ->to($user->getEmail())
+            ->to($recipientEmail)
             ->subject($this->translator->trans('reset_password.email.subject'))
             ->htmlTemplate('reset_password/email.html.twig')
             ->textTemplate('reset_password/email.txt.twig')

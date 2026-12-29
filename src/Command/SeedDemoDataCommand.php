@@ -6,7 +6,10 @@ namespace App\Command;
 
 use App\Dev\DemoAccounts;
 use App\Dev\DemoExerciseSeeder;
+use App\Entity\LearningGroup;
 use App\Entity\User;
+use App\Enum\LearningGroupKind;
+use App\Repository\LearningGroupRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -31,6 +34,7 @@ final class SeedDemoDataCommand extends Command
         private readonly EntityManagerInterface $entityManager,
         private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly DemoExerciseSeeder $demoExercises,
+        private readonly LearningGroupRepository $groups,
         #[Autowire('%kernel.environment%')]
         private readonly string $environment,
     ) {
@@ -77,7 +81,24 @@ final class SeedDemoDataCommand extends Command
 
         $this->entityManager->flush();
 
+        $teacher = $this->users->findOneByEmail('lehrer@learningside.local');
+        $groupStatus = 'skipped';
+        $groupName = 'Demo-Gruppe FIAE';
+
+        if ($teacher instanceof User) {
+            $existingGroup = $this->groups->findOneBy(['manager' => $teacher, 'name' => $groupName]);
+
+            if (null === $existingGroup) {
+                $this->entityManager->persist(new LearningGroup($groupName, LearningGroupKind::School, $teacher, '2026'));
+                $this->entityManager->flush();
+                $groupStatus = 'created';
+            } else {
+                $groupStatus = 'already exists';
+            }
+        }
+
         $io->table(['E-mail', 'Roles', 'Status'], $rows);
+        $io->table(['Demo group', 'Manager', 'Status'], [[$groupName, 'lehrer@learningside.local', $groupStatus]]);
 
         if ([] !== $createdEmails) {
             $io->writeln('<comment>Passwords for newly created accounts (dev/test only):</comment>');

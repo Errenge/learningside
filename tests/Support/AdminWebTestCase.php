@@ -38,7 +38,7 @@ abstract class AdminWebTestCase extends DatabaseWebTestCase
     protected function actingAsStaff(KernelBrowser $client, string $role = User::ROLE_MODERATOR): User
     {
         $user = $this->createStaff($role);
-        $email = $user->getEmail();
+        $email = $user->getEmail() ?? throw new \LogicException('Staff accounts must have an e-mail address.');
         $this->login($client, $email, 'SicheresPasswort1!');
         $client->followRedirect();
 

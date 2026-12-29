@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'groups.title'|trans }} - {{ 'app.name'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight">{{ 'groups.title'|trans }}</h1>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ 'groups.intro'|trans }}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a class="btn-secondary" href="{{ path('app_group_account_new') }}">{{ 'groups.index.new_account'|trans }}</a>
+            <a class="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white" href="{{ path('app_group_new') }}">{{ 'groups.index.new_group'|trans }}</a>
+        </div>
+    </div>
+
+    <p class="mt-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="note">
+        {{ 'groups.legal_notice'|trans }}
+    </p>
+
+    <section class="mt-8" aria-labelledby="groups-list-title">
+        <h2 id="groups-list-title" class="text-lg font-semibold">{{ 'groups.index.groups_title'|trans }}</h2>
+
+        {% if groups is empty %}
+            <p class="mt-3 rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
+                {{ 'groups.index.no_groups'|trans }}
+            </p>
+        {% else %}
+            <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+                {% for group in groups %}
+                    <li>
+                        <a href="{{ path('app_group_show', {id: group.id.toRfc4122()}) }}" class="block rounded-lg border border-slate-200 bg-white p-4 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800{{ group.archived ? ' opacity-60' : '' }}">
+                            <span class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-semibold">{{ group.name }}</span>
+                                {% if group.archived %}
+                                    <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-700 dark:text-slate-200">{{ 'groups.index.archived'|trans }}</span>
+                                {% else %}
+                                    <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-900 dark:bg-emerald-900 dark:text-emerald-100">{{ 'groups.show.status_active'|trans }}</span>
+                                {% endif %}
+                            </span>
+                            <span class="mt-1 block text-sm text-slate-600 dark:text-slate-400">
+                                {{ group.kind.labelKey|trans }}{% if group.schoolYear %} · {{ group.schoolYear }}{% endif %}
+                            </span>
+                            <span class="mt-2 block text-sm text-slate-600 dark:text-slate-400">
+                                {{ 'groups.index.members_count'|trans({'%count%': memberCounts[group.id.toRfc4122()] ?? 0}) }}
+                            </span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    <section class="mt-8" aria-labelledby="accounts-without-group-title">
+        <h2 id="accounts-without-group-title" class="text-lg font-semibold">{{ 'groups.index.accounts_without_group'|trans }}</h2>
+
+        {% if accountsWithoutGroup is empty %}
+            <p class="mt-3 rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
+                {{ 'groups.index.no_accounts'|trans }}
+            </p>
+        {% else %}
+            <ul class="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+                {% for account in accountsWithoutGroup %}
+                    <li class="flex flex-wrap items-start justify-between gap-3 px-4 py-3 text-sm">
+                        <div>
+                            <p>
+                                <span class="font-medium">{{ account.displayName }}</span>
+                                <span class="text-slate-600 dark:text-slate-400">({{ account.username }})</span>
+                            </p>
+                            <p class="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                                {% if account.active %}
+                                    <span class="rounded-full bg-emerald-100 px-2 py-0.5 font-medium text-emerald-900 dark:bg-emerald-900 dark:text-emerald-100">{{ 'groups.show.status_active'|trans }}</span>
+                                {% else %}
+                                    <span class="rounded-full bg-red-100 px-2 py-0.5 font-medium text-red-900 dark:bg-red-900 dark:text-red-100">{{ 'groups.show.status_inactive'|trans }}</span>
+                                {% endif %}
+                                {% if account.passwordChangeRequired %}
+                                    <span class="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">{{ 'groups.show.status_must_change'|trans }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <a class="btn-secondary" aria-label="{{ 'groups.show.edit_account_label'|trans({'%name%': account.displayName}) }}" href="{{ path('app_group_account_edit', {id: account.id.toRfc4122()}) }}">{{ 'groups.show.edit_account'|trans }}</a>
+                            <form method="post" action="{{ path('app_group_account_reset_password', {id: account.id.toRfc4122()}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('managed_account_reset_' ~ account.id.toRfc4122()) }}">
+                                <button type="submit" class="btn-secondary" aria-label="{{ 'groups.show.reset_password_label'|trans({'%name%': account.displayName}) }}">{{ 'groups.show.reset_password'|trans }}</button>
+                            </form>
+                            <form method="post" action="{{ path('app_group_account_toggle_active', {id: account.id.toRfc4122()}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('managed_account_toggle_' ~ account.id.toRfc4122()) }}">
+                                <button type="submit" class="btn-secondary" aria-label="{{ (account.active ? 'groups.show.deactivate_label' : 'groups.show.activate_label')|trans({'%name%': account.displayName}) }}">{{ account.active ? 'groups.show.deactivate'|trans : 'groups.show.activate'|trans }}</button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -31,6 +31,11 @@ framework:
             policy: 'sliding_window'
             limit: 5
             interval: '1 hour'
+        # Credential e-mails for managed accounts (per manager).
+        credentials_email:
+            policy: 'sliding_window'
+            limit: 20
+            interval: '1 hour'
 
 when@dev:
     framework:

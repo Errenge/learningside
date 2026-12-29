@@ -6,7 +6,9 @@ namespace App\Tests\Command;
 
 use App\Command\SeedDemoDataCommand;
 use App\Dev\DemoExerciseSeeder;
+use App\Entity\LearningGroup;
 use App\Entity\User;
+use App\Repository\LearningGroupRepository;
 use App\Repository\UserRepository;
 use App\Tests\Support\DatabaseKernelTestCase;
 use Doctrine\ORM\EntityManagerInterface;
@@ -39,6 +41,14 @@ final class SeedDemoDataCommandTest extends DatabaseKernelTestCase
         self::assertSame([User::ROLE_USER], $azubi->getRoles());
         self::assertTrue($azubi->isEmailVerified());
         self::assertTrue($passwordHasher->isPasswordValid($azubi, 'Azubi!Test2026'));
+
+        $teacher = $this->service(UserRepository::class)->findOneByEmail('lehrer@learningside.local');
+        self::assertNotNull($teacher);
+        self::assertContains(User::ROLE_GROUP_MANAGER, $teacher->getRoles());
+        self::assertTrue($passwordHasher->isPasswordValid($teacher, 'Lehrer!Test2026'));
+
+        $group = $this->service(LearningGroupRepository::class)->findOneBy(['manager' => $teacher, 'name' => 'Demo-Gruppe FIAE']);
+        self::assertInstanceOf(LearningGroup::class, $group);
     }
 
     public function testSeedingIsIdempotent(): void
@@ -54,7 +64,9 @@ final class SeedDemoDataCommandTest extends DatabaseKernelTestCase
         self::assertStringContainsString('already exists', $secondRun->getDisplay());
         self::assertStringNotContainsString('Admin!Test2026', $secondRun->getDisplay());
         self::assertStringNotContainsString('Azubi!Test2026', $secondRun->getDisplay());
-        self::assertSame(2, $repository->count([]));
+        self::assertStringNotContainsString('Lehrer!Test2026', $secondRun->getDisplay());
+        self::assertSame(3, $repository->count([]));
+        self::assertSame(1, $this->service(LearningGroupRepository::class)->count([]));
     }
 
     public function testSeedingDoesNotModifyExistingAccounts(): void
@@ -77,7 +89,7 @@ final class SeedDemoDataCommandTest extends DatabaseKernelTestCase
         self::assertStringContainsString('created', $tester->getDisplay());
         self::assertStringNotContainsString('Admin!Test2026', $tester->getDisplay());
         self::assertStringContainsString('Azubi!Test2026', $tester->getDisplay());
-        self::assertSame(2, $this->service(UserRepository::class)->count([]));
+        self::assertSame(3, $this->service(UserRepository::class)->count([]));
 
         /** @var EntityManagerInterface $entityManager */
         $entityManager = $this->service(EntityManagerInterface::class);
@@ -102,6 +114,7 @@ final class SeedDemoDataCommandTest extends DatabaseKernelTestCase
             $this->service(EntityManagerInterface::class),
             $this->service(UserPasswordHasherInterface::class),
             $this->service(DemoExerciseSeeder::class),
+            $this->service(LearningGroupRepository::class),
             'prod',
         );
 

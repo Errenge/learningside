@@ -30,6 +30,12 @@ final class DemoAccounts
             'password' => 'Azubi!Test2026',
             'role' => null,
         ],
+        [
+            'email' => 'lehrer@learningside.local',
+            'name' => 'Lehrer (Demo)',
+            'password' => 'Lehrer!Test2026',
+            'role' => User::ROLE_GROUP_MANAGER,
+        ],
     ];
 
     /**

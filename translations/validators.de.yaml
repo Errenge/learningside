@@ -4,6 +4,8 @@ registration:
         invalid: 'Bitte gib eine gültige E-Mail-Adresse ein.'
         too_long: 'Die E-Mail-Adresse ist zu lang.'
         duplicate: 'Diese E-Mail-Adresse ist bereits registriert.'
+    username:
+        duplicate: 'Dieser Benutzername ist bereits vergeben.'
     display_name:
         blank: 'Bitte gib einen Anzeigenamen ein.'
         too_short: 'Der Anzeigename muss mindestens {{ limit }} Zeichen lang sein.'
@@ -75,3 +77,14 @@ admin:
 exercise:
     answer:
         required: 'Bitte wähle mindestens eine Antwort aus.'
+
+groups:
+    validation:
+        name_blank: 'Bitte gib einen Gruppennamen ein.'
+        name_too_short: 'Der Gruppenname muss mindestens {{ limit }} Zeichen lang sein.'
+        name_too_long: 'Der Gruppenname darf höchstens {{ limit }} Zeichen lang sein.'
+        school_year_too_long: 'Das Schuljahr darf höchstens {{ limit }} Zeichen lang sein.'
+
+account:
+    password:
+        mismatch: 'Die Passwörter stimmen nicht überein.'
