@@ -64,8 +64,8 @@ als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 
 ## Aktueller Status
 
-**Rebuild (2026-12-10 bis 2026-12-29):** Anwendungscode neu aufgebaut in
-Blöcken 1–17 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
+**Rebuild (2026-12-10 bis 2026-12-30):** Anwendungscode neu aufgebaut in
+Blöcken 1–18 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -152,9 +152,22 @@ Blöcken 1–17 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   Konten können bearbeitet werden (Anzeigename, Gruppe wechseln/zuweisen/entfernen);
   Zugangsdaten lassen sich einmalig an eine eingegebene E-Mail-Adresse senden
   (Adresse wird nicht gespeichert); beim Zwang-Passwortwechsel ist kein altes
-  Passwort nötig. Noch ohne Einladungen per Arbeits-E-Mail (Modus B), Fortschrittsübersicht
-  und Uploads; echte Nutzung mit Minderjährigen erst nach Klärung der
-  Rechtsgrundlage (Regel 37).
+  Passwort nötig.
+- **Einladungen per Arbeits-E-Mail (Block 18, Modus B):** `Invite`-Entity +
+  `InviteStatus` (`pending`/`accepted`/`expired`/`revoked`), Migration;
+  `InviteService` erzeugt 7-Tage-Token (Raw-Token nur in E-Mail, DB speichert
+  SHA-256-Hash), versendet Einladungs-Mail und legt bei Annahme einen
+  verifizierten `User` (optional in der Gruppe) an; `InviteVoter` schützt
+  Widerruf durch den Einladenden/Admin. UI: `/groups/invites/new` (E-Mail,
+  optional Anzeigename/Gruppe), offene Einladungen mit Widerruf unter `/groups`
+  und Gruppendetail, öffentliche Annahme `/invite/{token}` mit Pflicht-Checkbox
+  Nutzungsbedingungen/Datenschutz; Rate-Limit `invites` (20/Std. pro Manager);
+  abgelaufene/widerrufene/bereits angenommene Links liefern 410, unbekannte
+  404, E-Mail-Konflikt 409. Angenommene Einladungen erscheinen als
+  Gruppenmitglieder. `app:invites:expire` (täglich per Cron) läuft abgelaufene
+  offene Einladungen ab und anonymisiert sie (E-Mail/Anzeigename/Gruppe leer,
+  Token-Hash/Status/Zeitstempel bleiben); Fortschrittsübersicht und Uploads
+  folgen.
 - **Übungsmodell (Block 11):** `Exercise`, `ExerciseOption`, `Attempt` + Enums
   (`ExerciseType` nur MC, `Difficulty`), Repositories, `ExerciseVoter`,
   `McScoringService` (Single 100/0, Multiple Teilpunkte geklemmt 0–100,
@@ -179,7 +192,7 @@ Blöcken 1–17 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   im Pool standardmäßig aus (`?show_passed=1` zeigt sie wieder) und zeigen
   Status an; nur eigene Daten, nur veröffentlichte Übungen in veröffentlichten
   Lektionen aktiver Berufe.
-- **Tests/CI:** `composer check` grün (359 Tests, 4232 Assertions); GitHub-Repo
+- **Tests/CI:** `composer check` grün (374 Tests, 4569 Assertions); GitHub-Repo
   öffentlich (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 ## Vor öffentlichem Livegang – WICHTIG
@@ -236,7 +249,7 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Schritt: Phase-2-Blöcke (Einladungen per Arbeits-E-Mail, Fortschrittsübersicht, Uploads) und Deploy-Entscheidung (EU-Hoster/AVV).
+KMK-Rahmenlehrplan verifiziert. Nächster Schritt: Block 19 – Gruppen-Fortschrittsübersicht; danach Upload-Eingang und Deploy-Entscheidung (EU-Hoster/AVV).
 
 
 ## Server-Laufzeitumgebung (seit 2026-12-28)
