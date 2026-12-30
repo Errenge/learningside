@@ -96,7 +96,7 @@ LearningSide/
   E-Mail-Verifizierung (Signed URL) für öffentliche Accounts; verwaltete Accounts
   werden vom Lehrer/Ausbilder angelegt (Modus A: Einmal-Passwort, erzwungener
   Wechsel beim ersten Login; Modus B: Einladung per Arbeits-E-Mail mit
-  signiertem, ablaufendem Link, Azubi setzt eigenes Passwort). Passwort-Reset:
+  einmaligem, 7 Tage gültigem Zufallstoken (nur SHA-256-Hash gespeichert); Azubi setzt eigenes Passwort). Passwort-Reset:
   Selbstbedienung via E-Mail (Symfony ResetPasswordBundle) bzw. Manager-Reset
   für verwaltete Accounts.
 - **AuthZ:** Rollen `ROLE_USER`, `ROLE_CREATOR`, `ROLE_GROUP_MANAGER`

@@ -10,6 +10,8 @@ parameters:
     app.mailer_from: 'noreply@learningside.local'
     # Lifetime of the e-mail verification link in seconds (1 hour).
     app.verification_link_lifetime: 3600
+    # Lifetime of an invitation link in seconds (7 days).
+    app.invite_link_lifetime: 604800
     # Time zone used to determine "today" (fact of the day).
     app.timezone: 'Europe/Berlin'
     # Legal page placeholders; override via environment variables before public launch.

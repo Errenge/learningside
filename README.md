@@ -13,7 +13,7 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–17 abgeschlossen; Block 17 freigegeben (2026-12-29).** Der Anwendungscode wurde
+**Rebuild – Blöcke 1–18 abgeschlossen; Block 18 freigegeben (2026-12-30).** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
@@ -48,14 +48,20 @@ Manager; Einladungen per E-Mail, Fortschrittsübersicht und Uploads folgen.
 Konten lassen sich bearbeiten (Anzeigename, Gruppenwechsel bzw. Zuordnung/Entfernen
 der Gruppe); die Zugangsdaten können einmalig an eine eingegebene E-Mail-Adresse
 versendet werden (Adresse wird nicht gespeichert). Beim erzwungenen
-Passwortwechsel ist keine Eingabe des alten Passworts nötig.
-`composer check` grün (359 Tests / 4232 Assertions).
+Passwortwechsel ist keine Eingabe des alten Passworts nötig. Block 18 ergänzt
+Einladungen per Arbeits-E-Mail (Modus B): Manager senden einen 7 Tage
+gültigen, einmaligen Einladungslink (Token nur gehasht gespeichert,
+Rate-Limit); eingeladene Personen setzen auf `/invite/{token}` ihr Passwort
+(mit Pflicht-Checkbox Nutzungsbedingungen/Datenschutz) und erhalten einen
+verifizierten Account, optional mit Gruppe; offene Einladungen sind unter
+`/groups` sichtbar und widerrufbar.
+`composer check` grün (374 Tests / 4569 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Nächste Schritte:** Phase-2-Blöcke (Einladungen per Arbeits-E-Mail, Gruppen-Fortschrittsübersicht, Upload-Eingang) sowie die Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang.
+**Nächste Schritte:** Block 19 (Gruppen-Fortschrittsübersicht) sowie danach Upload-Eingang, Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang.
 
 ## Stack
 
@@ -153,7 +159,8 @@ Bei Lektionen/Fakten führt eine Inhaltsänderung wie bisher zurück in den Revi
 
 - `/learn` – Lerninhalte, `/facts` – Faktenliste, Startseite mit „Fakt des Tages"
 - `/admin` – Admin-/Workflow-UI für `ROLE_MODERATOR`/`ROLE_ADMIN` (inkl. `/admin/exercises` für Übungen)
-- `/groups` – Gruppenverwaltung für `ROLE_GROUP_MANAGER` (Lehrer/Ausbilder) inkl. verwalteter Azubi-Konten (nur eigene Gruppen; Admin sieht alle)
+- `/groups` – Gruppenverwaltung für `ROLE_GROUP_MANAGER` (Lehrer/Ausbilder) inkl. verwalteter Azubi-Konten und Einladungen (nur eigene Gruppen; Admin sieht alle)
+- `/invite/{token}` – öffentliche Einladungs-Annahme (Passwort setzen, Konto aktivieren)
 - `/account/password` – Passwort ändern (Pflicht bei verwalteten Konten beim ersten Login)
 - `/progress` – „Mein Fortschritt“ für eingeloggte Nutzer (Themen-Übersicht + Übungsstatus)
 - `/imprint`, `/privacy`, `/terms` – Impressum, Datenschutz, Nutzungsbedingungen (Platzhalter für Betreiber-/Hoster-Angaben bis vor Livegang; Env `LEGAL_OPERATOR_*`)
@@ -217,6 +224,22 @@ deaktivieren/reaktivieren. Anmeldung ist mit **E-Mail oder Benutzername**
 möglich. `ROLE_GROUP_MANAGER` wird per `app:user:promote <E-Mail|Benutzername>
 ROLE_GROUP_MANAGER` vergeben. Hinweis: Vor echter Nutzung mit Minderjährigen
 muss die Rechtsgrundlage geklärt werden (Regel 37); bis dahin nur Demo-Daten.
+
+### Einladungen per Arbeits-E-Mail (Block 18)
+
+Gruppen-Manager können unter `/groups/invites/new` (bzw. „Azubi einladen“ in
+Gruppe/Übersicht) Azubis per E-Mail-Adresse einladen – optional mit
+Anzeigename und Gruppe. Der Versand läuft über den konfigurierten Mailer
+(7 Tage gültiger, einmaliger Link; Token nur gehasht gespeichert; Rate-Limit
+20/Stunde pro Manager). Die eingeladene Person setzt auf `/invite/{token}` ihr
+Passwort (starke Passwortregel, Pflicht-Checkbox Nutzungsbedingungen/
+Datenschutz) und erhält einen verifizierten Account (optional in der Gruppe).
+Offene Einladungen werden unter `/groups` bzw. in der Gruppe angezeigt und
+können widerrufen werden; abgelaufene, widerrufene oder bereits angenommene
+Links liefern eine verständliche Fehlermeldung. Angenommene Einladungen
+erscheinen als Gruppenmitglieder (ohne verwaltete Konto-Aktionen). Der Befehl
+`app:invites:expire` (täglich per Cron) läuft ab und anonymisiert nie
+aufgerufene Einladungen nach Ablauf.
 
 ### Dark Mode
 

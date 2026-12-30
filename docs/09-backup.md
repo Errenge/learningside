@@ -46,6 +46,13 @@ Cron-Beispiel (täglich 03:15 Uhr, Ausgabe in Logdatei):
 15 3 * * * cd /home/gerd-server/projects/LearningSide && BACKUP_DIR=/home/gerd-server/backups/LearningSide /usr/bin/bash scripts/backup-db.sh >> /home/gerd-server/backups/LearningSide/backup.log 2>&1
 ```
 
+Zusätzlich vor Livegang einrichten – abgelaufene offene Einladungen ablaufen
+lassen und anonymisieren (Block 18, Datenschutz):
+
+```cron
+30 3 * * * cd /home/gerd-server/projects/LearningSide && docker compose exec -T php php bin/console app:invites:expire --no-interaction >> /home/gerd-server/backups/LearningSide/backup.log 2>&1
+```
+
 > Vor dem ersten öffentlichen Deploy: Cron einrichten, eine zusätzliche
 > verschlüsselte Kopie an einen getrennten EU-Speicherort bringen und den
 > Restore-Test (unten) mit der echten Server-Konfiguration durchführen.

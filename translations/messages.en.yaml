@@ -107,6 +107,14 @@ email:
         button: 'Set new password'
         validity: 'The link is valid for %minutes% minutes and can be used once.'
         ignore: 'Did not request it? Ignore this e-mail.'
+    invite:
+        subject: 'Your invitation to LearningSide'
+        heading: 'Your invitation to LearningSide'
+        intro: 'You have been invited to LearningSide. Open the link to set your password and activate your account:'
+        button: 'Accept invitation'
+        validity: 'The link is valid for %days% days and can be redeemed only once.'
+        ignore: 'If you did not expect this invitation, you can ignore this e-mail.'
+        further_info: 'Further information:'
     credentials:
         subject: 'Your LearningSide credentials'
         heading: 'Your LearningSide credentials'
@@ -429,6 +437,7 @@ form:
         content: Content
         options: 'Answer options'
         account: 'Account details'
+        account_data: 'Account details'
 
 error:
     not_found:
@@ -467,10 +476,13 @@ groups:
     index:
         new_group: 'New group'
         new_account: 'Create account'
+        new_invite: 'Invite apprentice'
         groups_title: 'Your groups'
         no_groups: 'No groups created yet.'
         archived: Archived
         members_count: 'Members: %count%'
+        pending_invites: 'Pending invitations'
+        no_invites: 'No pending invitations.'
         accounts_without_group: 'Accounts without group'
         no_accounts: 'No managed accounts without a group yet.'
     show:
@@ -482,7 +494,9 @@ groups:
         members_title: Members
         no_members: 'No accounts in this group yet.'
         create_account: 'Create account in this group'
+        invite: 'Invite apprentice'
         username: Username
+        email: 'E-mail'
         status_active: Active
         status_inactive: Inactive
         status_must_change: 'Password change required'
@@ -538,6 +552,44 @@ groups:
         account_deactivated: 'Account deactivated.'
         account_activated: 'Account activated.'
         account_updated: 'Account updated.'
+        invite_sent: 'Invitation sent.'
+        invite_revoked: 'Invitation revoked.'
+        invite_not_pending: 'This invitation is no longer pending.'
+    invite:
+        new_title: 'Invite apprentice by e-mail'
+        new_intro: 'The apprentice receives a link to set a password and confirm the e-mail address. The link is valid for %days% days.'
+        email: 'E-mail address'
+        display_name: 'Display name (optional)'
+        group: 'Group (optional)'
+        no_group: 'No group'
+        submit: 'Send invitation'
+        revoke: 'Revoke'
+        revoke_label: 'Revoke invitation for %email%'
+        expires_at: 'Valid until'
+        status_pending: 'Pending'
+        status_accepted: 'Accepted'
+        status_expired: 'Expired'
+        status_revoked: 'Revoked'
+        unavailable: 'This e-mail address cannot be invited (an account or pending invitation may already exist).'
+        send_failed: 'The invitation e-mail could not be sent. Please try again later.'
+
+invite:
+    accept:
+        title: 'Activate account'
+        intro: 'Set your password to activate your LearningSide account for %email%.'
+        display_name: 'Display name'
+        submit: 'Activate account'
+    invalid:
+        title: 'Invalid invitation'
+        back_login: 'Back to login'
+    error:
+        invalid: 'This invitation link is invalid.'
+        expired: 'This invitation has expired.'
+        revoked: 'This invitation has been revoked.'
+        accepted: 'This invitation has already been accepted.'
+        email_taken: 'An account with this e-mail address already exists. Please log in instead.'
+    flash:
+        accepted: 'Your account has been activated. You can log in now.'
 
 account:
     password:

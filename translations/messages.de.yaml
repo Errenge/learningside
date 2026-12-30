@@ -107,6 +107,14 @@ email:
         button: 'Neues Passwort setzen'
         validity: 'Der Link ist %minutes% Minuten gültig und kann nur einmal verwendet werden.'
         ignore: 'Du hast nichts angefordert? Dann ignoriere diese E-Mail.'
+    invite:
+        subject: 'Deine Einladung zu LearningSide'
+        heading: 'Deine Einladung zu LearningSide'
+        intro: 'Du wurdest zu LearningSide eingeladen. Öffne den Link, um dein Passwort zu setzen und dein Konto zu aktivieren:'
+        button: 'Einladung annehmen'
+        validity: 'Der Link ist %days% Tage gültig und kann nur einmal eingelöst werden.'
+        ignore: 'Falls du keine Einladung erwartet hast, kannst du diese E-Mail ignorieren.'
+        further_info: 'Weitere Informationen:'
     credentials:
         subject: 'Deine Zugangsdaten für LearningSide'
         heading: 'Deine Zugangsdaten für LearningSide'
@@ -429,6 +437,7 @@ form:
         content: Inhalt
         options: Antwortoptionen
         account: Zugangsdaten
+        account_data: Kontodaten
 
 error:
     not_found:
@@ -467,10 +476,13 @@ groups:
     index:
         new_group: 'Neue Gruppe'
         new_account: 'Konto anlegen'
+        new_invite: 'Azubi einladen'
         groups_title: 'Deine Gruppen'
         no_groups: 'Noch keine Gruppen angelegt.'
         archived: Archiviert
         members_count: 'Mitglieder: %count%'
+        pending_invites: 'Offene Einladungen'
+        no_invites: 'Keine offenen Einladungen.'
         accounts_without_group: 'Konten ohne Gruppe'
         no_accounts: 'Noch keine verwalteten Konten ohne Gruppe.'
     show:
@@ -482,7 +494,9 @@ groups:
         members_title: Mitglieder
         no_members: 'Noch keine Konten in dieser Gruppe.'
         create_account: 'Konto in dieser Gruppe anlegen'
+        invite: 'Azubi einladen'
         username: Benutzername
+        email: 'E-Mail'
         status_active: Aktiv
         status_inactive: Deaktiviert
         status_must_change: 'Passwortwechsel ausstehend'
@@ -538,6 +552,44 @@ groups:
         account_deactivated: 'Konto deaktiviert.'
         account_activated: 'Konto aktiviert.'
         account_updated: 'Konto gespeichert.'
+        invite_sent: 'Einladung gesendet.'
+        invite_revoked: 'Einladung widerrufen.'
+        invite_not_pending: 'Diese Einladung ist nicht mehr offen.'
+    invite:
+        new_title: 'Azubi per E-Mail einladen'
+        new_intro: 'Der Azubi erhält einen Link, um ein Passwort zu setzen und die E-Mail-Adresse zu bestätigen. Der Link ist %days% Tage gültig.'
+        email: 'E-Mail-Adresse'
+        display_name: 'Anzeigename (optional)'
+        group: 'Gruppe (optional)'
+        no_group: 'Keine Gruppe'
+        submit: 'Einladung senden'
+        revoke: 'Widerrufen'
+        revoke_label: 'Einladung für %email% widerrufen'
+        expires_at: 'Gültig bis'
+        status_pending: 'Offen'
+        status_accepted: 'Angenommen'
+        status_expired: 'Abgelaufen'
+        status_revoked: 'Widerrufen'
+        unavailable: 'Diese E-Mail-Adresse kann nicht eingeladen werden (möglicherweise existiert bereits ein Konto oder eine offene Einladung).'
+        send_failed: 'Die Einladungs-E-Mail konnte nicht versendet werden. Bitte versuche es später erneut.'
+
+invite:
+    accept:
+        title: 'Konto aktivieren'
+        intro: 'Setze dein Passwort, um dein LearningSide-Konto für %email% zu aktivieren.'
+        display_name: 'Anzeigename'
+        submit: 'Konto aktivieren'
+    invalid:
+        title: 'Einladung nicht gültig'
+        back_login: 'Zur Anmeldung'
+    error:
+        invalid: 'Dieser Einladungslink ist ungültig.'
+        expired: 'Diese Einladung ist abgelaufen.'
+        revoked: 'Diese Einladung wurde widerrufen.'
+        accepted: 'Diese Einladung wurde bereits angenommen.'
+        email_taken: 'Ein Konto mit dieser E-Mail-Adresse existiert bereits. Bitte melde dich stattdessen an.'
+    flash:
+        accepted: 'Dein Konto wurde aktiviert. Du kannst dich jetzt anmelden.'
 
 account:
     password:

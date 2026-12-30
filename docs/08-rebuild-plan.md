@@ -34,6 +34,7 @@
 | 15 | Admin-Aufgaben-Editor | freigegeben (gemergt) |
 | 16 | Phase 1f – Rechtliches & Live-Bereitschaft | freigegeben (gemergt, PR #4) |
 | 17 | Gruppen & verwaltete Accounts (Phase 2a) | freigegeben (gemergt) |
+| 18 | Einladungen per Arbeits-E-Mail (Phase 2b) | freigegeben (gemergt) |
 
 Reihenfolge änderbar – auf Zuruf.
 
@@ -127,3 +128,15 @@ echte Nutzung mit Minderjährigen erst nach Klärung der Rechtsgrundlage
 
 **Nächste Phasen:** Phase 2 (Gruppen/Uploads) und Phase 3 (Community/Prüfung/PWA)
 werden nach Abschluss der Phase-1-Blöcke ebenfalls kleinschrittig geplant.
+
+**Block 18 – Scope:** Einladungen per Arbeits-E-Mail (Modus B): `Invite`
+(E-Mail, optional Anzeigename/Gruppe, einladende Person, SHA-256-Token-Hash,
+7 Tage Ablauf, Status, angenommen-Zeitpunkt), `InviteStatus`,
+`InviteService` (Versand + Annahme), `InviteVoter`; Rate-Limit 20/Std. pro
+Manager; öffentliche Annahme `/invite/{token}` mit Passwortregel und
+Pflicht-Checkbox Nutzungsbedingungen/Datenschutz, markiert E-Mail als
+verifiziert und ordnet optional die Gruppe zu; offene Einladungen und
+Widerruf unter `/groups`/Gruppendetail; Fehlermeldungen für ungültig,
+abgelaufen, widerrufen, bereits angenommen, E-Mail bereits registriert.
+Angenommene Einladungen erscheinen als Gruppenmitglieder; noch ohne
+Fortschrittsübersicht und Uploads.

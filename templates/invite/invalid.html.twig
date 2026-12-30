@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'invite.invalid.title'|trans }} - {{ 'app.name'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="text-center">
+        <h1 class="text-2xl font-bold tracking-tight">{{ 'invite.invalid.title'|trans }}</h1>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ reason|trans }}</p>
+        <p class="mt-6">
+            <a class="btn-secondary" href="{{ path('app_login') }}">{{ 'invite.invalid.back_login'|trans }}</a>
+        </p>
+    </div>
+{% endblock %}

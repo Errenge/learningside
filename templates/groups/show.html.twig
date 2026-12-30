@@ -20,6 +20,7 @@
         <div class="flex flex-wrap items-center gap-2">
             {% if canCreateAccounts and not group.archived %}
                 <a class="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white" href="{{ path('app_group_account_new', {group: group.id.toRfc4122()}) }}">{{ 'groups.show.create_account'|trans }}</a>
+                <a class="btn-secondary" href="{{ path('app_group_invite_new', {group: group.id.toRfc4122()}) }}">{{ 'groups.show.invite'|trans }}</a>
             {% endif %}
             <a class="btn-secondary" href="{{ path('app_group_edit', {id: group.id.toRfc4122()}) }}">{{ 'groups.show.edit'|trans }}</a>
             <form method="post" action="{{ path('app_group_toggle_archive', {id: group.id.toRfc4122()}) }}">
@@ -49,7 +50,11 @@
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div>
                                 <p class="font-semibold">{{ account.displayName }}</p>
-                                <p class="text-sm text-slate-600 dark:text-slate-400">{{ 'groups.show.username'|trans }}: <code>{{ account.username }}</code></p>
+                                {% if account.managed %}
+                                    <p class="text-sm text-slate-600 dark:text-slate-400">{{ 'groups.show.username'|trans }}: <code>{{ account.username }}</code></p>
+                                {% elseif account.email %}
+                                    <p class="text-sm text-slate-600 dark:text-slate-400">{{ 'groups.show.email'|trans }}: {{ account.email }}</p>
+                                {% endif %}
                                 <p class="mt-1 flex flex-wrap gap-2 text-xs">
                                     {% if account.active %}
                                         <span class="rounded-full bg-emerald-100 px-2 py-0.5 font-medium text-emerald-900 dark:bg-emerald-900 dark:text-emerald-100">{{ 'groups.show.status_active'|trans }}</span>
@@ -61,18 +66,53 @@
                                     {% endif %}
                                 </p>
                             </div>
-                            <div class="flex flex-wrap gap-2">
-                                <a class="btn-secondary" aria-label="{{ 'groups.show.edit_account_label'|trans({'%name%': account.displayName}) }}" href="{{ path('app_group_account_edit', {id: account.id.toRfc4122()}) }}">{{ 'groups.show.edit_account'|trans }}</a>
-                                <form method="post" action="{{ path('app_group_account_reset_password', {id: account.id.toRfc4122()}) }}">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('managed_account_reset_' ~ account.id.toRfc4122()) }}">
-                                    <button type="submit" class="btn-secondary" aria-label="{{ 'groups.show.reset_password_label'|trans({'%name%': account.displayName}) }}">{{ 'groups.show.reset_password'|trans }}</button>
-                                </form>
-                                <form method="post" action="{{ path('app_group_account_toggle_active', {id: account.id.toRfc4122()}) }}">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('managed_account_toggle_' ~ account.id.toRfc4122()) }}">
-                                    <button type="submit" class="btn-secondary" aria-label="{{ (account.active ? 'groups.show.deactivate_label' : 'groups.show.activate_label')|trans({'%name%': account.displayName}) }}">{{ account.active ? 'groups.show.deactivate'|trans : 'groups.show.activate'|trans }}</button>
-                                </form>
-                            </div>
+                            {% if account.managed %}
+                                <div class="flex flex-wrap gap-2">
+                                    <a class="btn-secondary" aria-label="{{ 'groups.show.edit_account_label'|trans({'%name%': account.displayName}) }}" href="{{ path('app_group_account_edit', {id: account.id.toRfc4122()}) }}">{{ 'groups.show.edit_account'|trans }}</a>
+                                    <form method="post" action="{{ path('app_group_account_reset_password', {id: account.id.toRfc4122()}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('managed_account_reset_' ~ account.id.toRfc4122()) }}">
+                                        <button type="submit" class="btn-secondary" aria-label="{{ 'groups.show.reset_password_label'|trans({'%name%': account.displayName}) }}">{{ 'groups.show.reset_password'|trans }}</button>
+                                    </form>
+                                    <form method="post" action="{{ path('app_group_account_toggle_active', {id: account.id.toRfc4122()}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('managed_account_toggle_' ~ account.id.toRfc4122()) }}">
+                                        <button type="submit" class="btn-secondary" aria-label="{{ (account.active ? 'groups.show.deactivate_label' : 'groups.show.activate_label')|trans({'%name%': account.displayName}) }}">{{ account.active ? 'groups.show.deactivate'|trans : 'groups.show.activate'|trans }}</button>
+                                    </form>
+                                </div>
+                            {% endif %}
                         </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    <section class="mt-8" aria-labelledby="group-invites-title">
+        <h2 id="group-invites-title" class="text-lg font-semibold">{{ 'groups.index.pending_invites'|trans }}</h2>
+
+        {% if pendingInvites is empty %}
+            <p class="mt-3 rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
+                {{ 'groups.index.no_invites'|trans }}
+            </p>
+        {% else %}
+            <ul class="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+                {% for invite in pendingInvites %}
+                    <li class="flex flex-wrap items-start justify-between gap-3 px-4 py-3 text-sm">
+                        <div>
+                            <p>
+                                <span class="font-medium">{{ invite.email }}</span>
+                                {% if invite.displayName %}
+                                    <span class="text-slate-600 dark:text-slate-400">({{ invite.displayName }})</span>
+                                {% endif %}
+                            </p>
+                            <p class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+                                <span>{{ 'groups.invite.expires_at'|trans }}: {{ invite.expiresAt|date('d.m.Y H:i') }}</span>
+                                <span class="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">{{ 'groups.invite.status_pending'|trans }}</span>
+                            </p>
+                        </div>
+                        <form method="post" action="{{ path('app_group_invite_revoke', {id: invite.id.toRfc4122()}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('group_invite_revoke_' ~ invite.id.toRfc4122()) }}">
+                            <button type="submit" class="btn-secondary" aria-label="{{ 'groups.invite.revoke_label'|trans({'%email%': invite.email}) }}">{{ 'groups.invite.revoke'|trans }}</button>
+                        </form>
                     </li>
                 {% endfor %}
             </ul>

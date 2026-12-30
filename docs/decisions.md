@@ -187,3 +187,28 @@ Append-only: Einträge werden bei späteren Korrekturen ergänzt/markiert, nicht
 - **Entscheidung:** Block 17 (Gruppen & verwaltete Accounts, Phase 2a) ist durch Gerde freigegeben (nach Umsetzung der sechs Nachbesserungspunkte und Review-Fixes); Branch/Commit/Push/PR/CI/Merge folgen.
 - **Kontext/Grund:** Freigabe durch Gerde am 2026-12-29 im Anschluss an manuellen Test und zweite Code-/Inhalts-Reviews.
 - **Konsequenzen:** Phase 2 ist begonnen; als Nächstes folgen Einladungen per Arbeits-E-Mail (Modus B), Gruppen-Fortschrittsübersicht und Upload-Eingang. Hinweis Regel 37 (Rechtsgrundlage für Gruppen mit Minderjährigen) und Merkposten Livegang-Rechtstexte bleiben bestehen.
+
+## 2026-12-29 – Block 18: Einladungen per Arbeits-E-Mail (Scope/Design)
+
+- **Entscheidung:** Nach Block 17 startet Gerde mit „go next“ den nächsten Block; umgesetzt wird Modus B (Einladungen per Arbeits-E-Mail). `Invite` speichert E-Mail, optional Anzeigename, Gruppe, einladende Person, SHA-256-Hash des 7-Tage-Tokens, Status (`pending`/`accepted`/`expired`/`revoked`), Ablauf und Annahmezeitpunkt; der Rohtoken liegt nur in der E-Mail. `InviteService` versendet die Einladung und legt bei Annahme einen verifizierten `User` (optional mit Gruppe, ohne verwaltete Konto-Aktionen) an. UI: `/groups/invites/new`, offene Einladungen mit Widerruf (CSRF, `InviteVoter`), öffentliche Annahme `/invite/{token}` mit Passwortregel und Pflicht-Checkbox Nutzungsbedingungen/Datenschutz; Fehlercodes 404/410/409; Rate-Limit `invites` 20/Std. pro Manager. Datenschutzerklärung um Einladungsdaten ergänzt.
+- **Kontext/Grund:** Fortsetzung von Phase 2 nach Block 17; Regeln 43 (signierte/einmalige/ablaufende/widerrufbare Links, Token nur gehasht, Rate-Limit, Rechtsgrundlage) und globale Arbeitsweise.
+- **Alternativen:** Fortschrittsübersicht oder Uploads zuerst; Einladung ohne Status-Enum; Token im Klartext speichern.
+- **Konsequenzen:** Azubis mit Arbeits-E-Mail erhalten verifizierte Accounts; Einladungen sind sicht-/widerrufbar; Fortschrittsübersicht und Uploads folgen in eigenen Blöcken. Rechtstexte vor Livegang weiterhin von Gerde zu prüfen.
+
+## 2026-12-29 – Block 18: Korrekturen nach Code-/Inhalts-Reviews
+
+- **Entscheidung:**
+  - `Invite` anonymisiert E-Mail-Adresse, Anzeigename und Gruppe bei Annahme, Widerruf und Ablauf (Token-Hash, Status, Zeitstempel bleiben). Neuer Befehl `app:invites:expire` (täglich per Cron, in `docs/09-backup.md` dokumentiert) läuft nie aufgerufene offene Einladungen ab und anonymisiert sie.
+  - Einladungsversand löscht die Einladung bei Mailfehler wieder (kein verwaister Pending-Datensatz); Controller zeigt generische Fehlermeldung `groups.invite.unavailable` für „Konto existiert/pending existiert“ (keine E-Mail-Enumeration), `groups.invite.send_failed` bei Versandfehler. Fehlende Status-Übersetzungen (`accepted`/`expired`/`revoked`) ergänzt.
+  - Bei Annahme wird eine inzwischen archivierte Gruppe nicht zugewiesen.
+  - Datenschutztexte präzisiert: `data_email` trennt System-Mails von Manager-ausgelösten Mails und stellt klar, dass nur die im Zugangsdaten-Formular eingegebene Adresse nicht gespeichert wird; `data_invite` nennt Zweck, Herkunft, Sichtbarkeit offener Einladungen, Anonymisierung und Rechtsgrundlage Art. 6(1)(b)+(f); `data_account` nennt Gruppenzuordnung auch für eingeladene Konten und die Sichtbarkeit der E-Mail eingeladener Mitglieder; `retention_text` ergänzt Einladungs-Anonymisierung. Einladungs-Mail enthält Datenschutz-Link und Hinweis für unerwartete Einladungen; „Kontodaten“-Legende und „nur einmal einlösbar“ präzisiert.
+  - Doku: `docs/03` beschreibt den 256-Bit-Zufallstoken (nur SHA-256-Hash gespeichert) statt „signiertem Link“; Abweichung zu Regel-43-Formulierung im Entscheidungslog festgehalten.
+  - Tests ergänzt: Anonymisierung, Expire-Command, Mailfehler-Cleanup, starke Passwortregel getrennt, archivierte Gruppe, fremde Einladungsliste nicht sichtbar, ungültiges CSRF beim Widerruf.
+- **Kontext/Grund:** Befunde aus Code-Review und zwei unabhängigen Inhalts-Reviews zu Block 18.
+- **Konsequenzen:** `composer check` grün (374 Tests / 4569 Assertions); vor Livegang Cron für `app:invites:expire` einrichten und Rechtstexte wie dokumentiert von Gerde prüfen.
+
+## 2026-12-30 – Block 18: Freigabe durch Gerde + Start Block 19
+
+- **Entscheidung:** Block 18 (Einladungen per Arbeits-E-Mail) ist durch Gerde freigegeben; Merge nach Branch/PR/CI. Gerde hat direkt den nächsten Block beauftragt: Block 19 – Gruppen-Fortschrittsübersicht.
+- **Kontext/Grund:** Freigabe durch Gerde am 2026-12-30 nach manuellen Tests und abgeschlossenen Code-/Inhalts-Reviews.
+- **Konsequenzen:** Block 19 folgt als eigener Branch/PR; Cron für `app:invites:expire` bleibt Vor-Livegang-Aufgabe.

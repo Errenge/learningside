@@ -164,10 +164,10 @@ verifizierter Account (optional Gruppe zugeordnet). Kein Einmal-Passwort nötig.
 
 ### Invite (Einladung, Modus B)
 
-- `id`, `email`, `invitedBy` (FK User), `learningGroup` (FK, nullable)
-- `tokenHash` (Token nur gehasht gespeichert), `expiresAt`, `acceptedAt` (nullable)
+- `id`, `email`, `displayName` (optional), `invitedBy` (FK User), `learningGroup` (FK, nullable)
+- `tokenHash` (SHA-256 des 7-Tage-Tokens, Rohtoken nur in der E-Mail), `expiresAt`, `acceptedAt` (nullable), `createdAt`
 - `status` (Enum: `pending` | `accepted` | `expired` | `revoked`)
-- Rate-Limit auf Einladungen; Widerruf durch Einladenden möglich.
+- Rate-Limit auf Einladungen (20/Stunde pro Manager); Widerruf durch Einladenden/Admin möglich.
 - Firmen-E-Mail = personenbezogenes Datum → Rechtsgrundlage (Ausbildungs-
   verhältnis) in Datenschutzerklärung dokumentieren.
 

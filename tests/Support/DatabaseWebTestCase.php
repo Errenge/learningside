@@ -48,6 +48,7 @@ abstract class DatabaseWebTestCase extends WebTestCase
         $connection->executeStatement('DELETE FROM topic');
         $connection->executeStatement('DELETE FROM profession');
         $connection->executeStatement('DELETE FROM reset_password_request');
+        $connection->executeStatement('DELETE FROM invite');
         $connection->executeStatement('DELETE FROM learning_group');
         $connection->executeStatement('DELETE FROM app_user');
     }
