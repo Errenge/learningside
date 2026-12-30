@@ -92,3 +92,13 @@ groups:
 account:
     password:
         mismatch: 'The passwords do not match.'
+
+uploads:
+    validation:
+        file_required: 'Please choose a file.'
+        file_too_large: 'The file is too large (max. 10 MB).'
+        file_type_invalid: 'Only JPG, PNG, WebP and PDF files are allowed.'
+        file_invalid: 'The file could not be processed.'
+        note_too_long: 'The note must not exceed {{ limit }} characters.'
+        rights_required: 'Please confirm that you have the rights to this material and that it contains no personal data of third parties.'
+        quota_exceeded: 'You have reached the upload quota (max. 20 active uploads). Please wait until uploads have been rejected or archived.'

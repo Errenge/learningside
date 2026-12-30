@@ -92,3 +92,13 @@ groups:
 account:
     password:
         mismatch: 'Die Passwörter stimmen nicht überein.'
+
+uploads:
+    validation:
+        file_required: 'Bitte wähle eine Datei aus.'
+        file_too_large: 'Die Datei ist zu groß (max. 10 MB).'
+        file_type_invalid: 'Erlaubt sind nur JPG-, PNG-, WebP- und PDF-Dateien.'
+        file_invalid: 'Die Datei konnte nicht verarbeitet werden.'
+        note_too_long: 'Die Notiz darf höchstens {{ limit }} Zeichen lang sein.'
+        rights_required: 'Bitte bestätige, dass du die Rechte an diesem Material hast und dass keine personenbezogenen Daten Dritter enthalten sind.'
+        quota_exceeded: 'Du hast das Upload-Kontingent erreicht (max. 20 aktive Uploads). Bitte warte, bis Uploads abgelehnt oder archiviert wurden.'

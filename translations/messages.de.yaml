@@ -10,6 +10,7 @@ nav:
     login: Anmelden
     logout: Abmelden
     groups: Gruppen
+    uploads: Uploads
     register: Registrieren
     language: Sprache
     admin: Admin
@@ -617,3 +618,28 @@ account:
     flash:
         disabled: 'Dein Konto wurde deaktiviert.'
         no_email: 'Dieses Konto hat keine E-Mail-Adresse.'
+
+uploads:
+    title: 'Meine Uploads'
+    intro: 'Lade Dateien hoch, die später geprüft werden (z. B. Klausurfotos oder PDFs). Uploads sind privat und nur für dich und berechtigte Personen (Moderatoren, Gruppen-Manager, Admins) sichtbar.'
+    new_button: 'Datei hochladen'
+    list_title: 'Hochgeladene Dateien'
+    empty: 'Du hast noch keine Dateien hochgeladen.'
+    download: 'Herunterladen'
+    status:
+        new: Neu
+        in_review: 'In Prüfung'
+        converted: 'In Aufgabe übernommen'
+        rejected: Abgelehnt
+        archived: Archiviert
+    form:
+        title: 'Datei hochladen'
+        intro: 'Uploads werden privat außerhalb des öffentlichen Webbereichs gespeichert; nur du und berechtigte Personen (Moderatoren, Gruppen-Manager, Admins) haben Zugriff.'
+        file: Datei
+        file_help: 'JPG, PNG, WebP oder PDF, max. 10 MB. Bitte schwärze Namen oder personenbezogene Daten Dritter vor dem Hochladen.'
+        note: 'Notiz (optional)'
+        rights_label: 'Ich bestätige, dass ich die Rechte an diesem Material habe und dass keine personenbezogenen Daten Dritter enthalten sind (andernfalls habe ich sie vor dem Hochladen geschwärzt).'
+        rights_hint: 'Lade keine Original-IHK-Prüfungsaufgaben hoch.'
+        submit: 'Hochladen'
+    flash:
+        created: 'Datei hochgeladen.'

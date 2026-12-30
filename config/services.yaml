@@ -12,6 +12,10 @@ parameters:
     app.verification_link_lifetime: 3600
     # Lifetime of an invitation link in seconds (7 days).
     app.invite_link_lifetime: 604800
+    # Private upload storage outside the webroot (per environment), max size and active quota per user.
+    app.upload_dir: '%kernel.project_dir%/var/uploads/%kernel.environment%'
+    app.upload_max_bytes: 10485760
+    app.upload_user_quota: 20
     # Time zone used to determine "today" (fact of the day).
     app.timezone: 'Europe/Berlin'
     # Legal page placeholders; override via environment variables before public launch.
@@ -41,3 +45,9 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+when@test:
+    parameters:
+        # Keep test uploads separate from dev/prod and avoid root-owned directories
+        # blocking the php-fpm user in shared var/uploads.
+        app.upload_dir: '%kernel.project_dir%/var/uploads_test/%kernel.environment%'

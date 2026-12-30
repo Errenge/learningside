@@ -10,6 +10,7 @@ nav:
     login: 'Log in'
     logout: 'Log out'
     groups: Groups
+    uploads: Uploads
     register: Register
     language: Language
     admin: Admin
@@ -617,3 +618,28 @@ account:
     flash:
         disabled: 'Your account has been deactivated.'
         no_email: 'This account has no e-mail address.'
+
+uploads:
+    title: 'My uploads'
+    intro: 'Upload files that will be reviewed later (e.g. exam photos or PDFs). Uploads are private and only visible to you and authorised persons (moderators, group managers, admins).'
+    new_button: 'Upload file'
+    list_title: 'Uploaded files'
+    empty: 'You have not uploaded any files yet.'
+    download: 'Download'
+    status:
+        new: New
+        in_review: 'In review'
+        converted: 'Used in exercise'
+        rejected: Rejected
+        archived: Archived
+    form:
+        title: 'Upload file'
+        intro: 'Uploads are stored privately outside the public web area; only you and authorised persons (moderators, group managers, admins) can access them.'
+        file: File
+        file_help: 'JPG, PNG, WebP or PDF, max. 10 MB. Please black out names or other personal data of third parties before uploading.'
+        note: 'Note (optional)'
+        rights_label: 'I confirm that I have the rights to this material and that it contains no personal data of third parties (otherwise I have blacked it out before uploading).'
+        rights_hint: 'Do not upload original IHK exam papers.'
+        submit: 'Upload'
+    flash:
+        created: 'File uploaded.'

@@ -50,6 +50,7 @@
                     <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_learn') }}">{{ 'nav.learn'|trans }}</a>
                     {% if app.user %}
                         <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_progress') }}">{{ 'nav.progress'|trans }}</a>
+                        <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_upload_index') }}">{{ 'nav.uploads'|trans }}</a>
                     {% endif %}
                     {% if app.user and is_granted('ROLE_GROUP_MANAGER') %}
                         <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_group_index') }}">{{ 'nav.groups'|trans }}</a>
