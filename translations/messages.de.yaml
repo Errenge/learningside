@@ -572,6 +572,16 @@ groups:
         status_revoked: 'Widerrufen'
         unavailable: 'Diese E-Mail-Adresse kann nicht eingeladen werden (möglicherweise existiert bereits ein Konto oder eine offene Einladung).'
         send_failed: 'Die Einladungs-E-Mail konnte nicht versendet werden. Bitte versuche es später erneut.'
+    progress:
+        title: 'Lernfortschritt'
+        note: 'In dieser Übersicht werden nur Lernfortschrittsdaten der Gruppenmitglieder angezeigt, keine weiteren Profildaten.'
+        empty: 'Noch keine Mitglieder in dieser Gruppe.'
+        attempts: 'Versuche (gesamt)'
+        attempted: Bearbeitet
+        passed: Bestanden
+        open: Offen
+        last_activity: 'Letzte Aktivität'
+        no_activity: 'Noch keine Aktivität'
 
 invite:
     accept:

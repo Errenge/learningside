@@ -12,6 +12,7 @@ use App\Repository\InviteRepository;
 use App\Repository\LearningGroupRepository;
 use App\Repository\UserRepository;
 use App\Security\Voter\LearningGroupVoter;
+use App\Service\GroupProgressService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,6 +30,7 @@ final class GroupController extends AbstractController
         private readonly LearningGroupRepository $groups,
         private readonly UserRepository $users,
         private readonly InviteRepository $invites,
+        private readonly GroupProgressService $groupProgress,
     ) {
     }
 
@@ -78,9 +80,12 @@ final class GroupController extends AbstractController
         $group = $this->findGroup($id);
         $this->denyAccessUnlessGranted(LearningGroupVoter::VIEW, $group);
 
+        $members = $this->users->findMembersByGroup($group);
+
         return $this->render('groups/show.html.twig', [
             'group' => $group,
-            'members' => $this->users->findMembersByGroup($group),
+            'members' => $members,
+            'memberProgress' => $this->groupProgress->forMembers($members),
             'canCreateAccounts' => $group->getManager()->getId()->equals($user->getId()),
             'pendingInvites' => $this->invites->findPendingByGroup($group),
         ]);
