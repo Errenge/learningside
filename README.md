@@ -13,7 +13,7 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–19 abgeschlossen; Block 19 freigegeben (2026-12-30).** Der Anwendungscode wurde
+**Rebuild – Blöcke 1–20 abgeschlossen; Block 20 freigegeben (2026-12-30).** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
@@ -54,14 +54,20 @@ gültigen, einmaligen Einladungslink (Token nur gehasht gespeichert,
 Rate-Limit); eingeladene Personen setzen auf `/invite/{token}` ihr Passwort
 (mit Pflicht-Checkbox Nutzungsbedingungen/Datenschutz) und erhalten einen
 verifizierten Account, optional mit Gruppe; offene Einladungen sind unter
-`/groups` sichtbar und widerrufbar.
-`composer check` grün (377 Tests / 4619 Assertions).
+`/groups` sichtbar und widerrufbar. Block 19 ergänzt die
+Gruppen-Fortschrittsübersicht (Versuche, bearbeitet, bestanden, offen, letzte
+Aktivität je Mitglied; nur Lernfortschrittsdaten). Block 20 ergänzt den
+privaten Upload-Eingang (`/uploads`, `/uploads/new`): JPG/PNG/WebP/PDF bis
+10 MB mit Pflicht-Rechtebestätigung, MIME-/Endungsprüfung, Metadaten-Entfernung
+(EXIF/GPS/XMP), Speicherung außerhalb des Webroots unter UUID-Namen,
+Rate-Limit/Kontingent und Download nur für Uploader bzw. berechtigte Rollen.
+`composer check` grün (393 Tests / 4861 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Nächste Schritte:** Block 20 (Upload-Eingang) sowie danach Aufgaben-Erstellung aus Uploads, Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang.
+**Nächste Schritte:** Block 21 (Admin-Upload-Übersicht/Review und Aufgaben-Erstellung aus Uploads); danach Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang.
 
 ## Stack
 
@@ -162,6 +168,7 @@ Bei Lektionen/Fakten führt eine Inhaltsänderung wie bisher zurück in den Revi
 - `/groups` – Gruppenverwaltung für `ROLE_GROUP_MANAGER` (Lehrer/Ausbilder) inkl. verwalteter Azubi-Konten und Einladungen (nur eigene Gruppen; Admin sieht alle)
 - `/invite/{token}` – öffentliche Einladungs-Annahme (Passwort setzen, Konto aktivieren)
 - `/account/password` – Passwort ändern (Pflicht bei verwalteten Konten beim ersten Login)
+- `/uploads`, `/uploads/new` – private Datei-Uploads für eingeloggte Nutzer (Download nur Uploader/berechtigte Rollen)
 - `/progress` – „Mein Fortschritt“ für eingeloggte Nutzer (Themen-Übersicht + Übungsstatus)
 - `/imprint`, `/privacy`, `/terms` – Impressum, Datenschutz, Nutzungsbedingungen (Platzhalter für Betreiber-/Hoster-Angaben bis vor Livegang; Env `LEGAL_OPERATOR_*`)
 - `/register`, `/login`, `/forgot-password`, `/reset-password/{token}`

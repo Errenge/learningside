@@ -231,3 +231,33 @@ Append-only: Einträge werden bei späteren Korrekturen ergänzt/markiert, nicht
 - **Entscheidung:** Block 19 (Gruppen-Fortschrittsübersicht) ist durch Gerde freigegeben; Merge nach Branch/PR/CI. Gerde hat direkt den nächsten Block beauftragt: Block 20 – Upload-Eingang (privater Datei-Upload).
 - **Kontext/Grund:** Freigabe durch Gerde am 2026-12-30 nach manuellen Tests und abgeschlossenen Code-/Inhalts-Reviews.
 - **Konsequenzen:** Block 20 folgt als eigener Branch/PR; Aufgaben-Erstellung aus Uploads (manuell) bleibt eigener Block.
+
+## 2026-12-30 – Block 20: Upload-Eingang (Scope/Design)
+
+- **Entscheidung:** Privater Upload-Eingang für eingeloggte Nutzer (alle Rollen inkl. verwalteter Konten): `Upload`-Entity mit Status-Enum, Speicherung außerhalb des Webroots unter UUID-Namen (`var/uploads/`, `app.upload_dir`), Validierung MIME + Endung (nur JPG/PNG/WebP/PDF), max. 10 MB (`app.upload_max_bytes`), Kontingent 20 aktive Uploads (`app.upload_user_quota`), Rate-Limit `uploads` 20/Std. pro Nutzer, Pflicht-Rechtebestätigung inkl. Hinweis „Namen schwärzen“ und „keine Original-IHK-Aufgaben“. Metadaten werden ohne GD/Imagick per reinem PHP entfernt (`UploadSanitizer`: JPEG APP1–APP15/Kommentare, PNG tEXt/eXIf/iTXt/zTXt/tIME, WebP EXIF/XMP inkl. VP8X-Flags/Riff-Größe; PDF unverändert). Zugriff über `UploadVoter` nur Uploader + Moderatoren/Gruppen-Manager/Admins; Download nur als Attachment über `/uploads/{id}/file`; `UploadStorage::path` verhindert Pfad-Traversal. Datenschutzerklärung `data_uploads` ergänzt.
+- **Kontext/Grund:** Gerde hat nach Block-19-Freigabe direkt Block 20 beauftragt; Regeln 38–40 (Uploads niemals öffentlich, Validierung, Rechteklärung, EXIF-Entfernung) und docs/04 Upload-Feldmodell.
+- **Alternativen:** GD/Imagick-Erweiterung im Container nachrüsten (Re-Encoding, höherer Aufwand/Qualitätsverlust) – verworfen zugunsten Metadaten-Stripping ohne Re-Encoding; Virenscan/ClamAV erfolgt vor Livegang; Moderations-Queue/Sortierung und Aufgaben-Erstellung als eigener Block.
+- **Konsequenzen:** Uploads sind privat und nur berechtigt abrufbar; keine KI-Verarbeitung in diesem Block. Vor Livegang Virenscan/Datenschutz (Regel 37/41) und Löschkonzept prüfen.
+
+## 2026-12-30 – Block 20: Korrekturen nach Code-/Inhalts-Reviews
+
+- **Entscheidung:**
+  - Upload-Verzeichnis ist jetzt umgebungsgetrennt (`var/uploads/<env>`, analog Sessions), damit Test-Resets keine Dev-Uploads löschen.
+  - Docker-Stack an 10-MB-Limit angepasst: nginx `client_max_body_size 12m`, PHP `upload_max_filesize/post_max_size = 12M` (`docker/php/uploads.ini`, im Dockerfile kopiert); Container auf dem Server neu gebaut/recreated und Werte geprüft.
+  - `UploadStorage::path` akzeptiert nur gültige UUID-Namen (Traversal-/`.`/`..`-Schutz) mit Test; `UploadSanitizer` verlangt bei JPEG Bilddaten (SOS/EOI) und bei PDF `%%EOF`; Tests ergänzt.
+  - Texte präzisiert: `privacy.data_uploads` (zugeordnete bearbeitende Person, Rechtsgrundlage lit. b für Upload-Bereitstellung + lit. f für Prüfung/Qualitätssicherung, Freiwilligkeit, Speicherdauer-Kriterium, alle Gruppen-Manager); `terms.scope_text` nennt Upload-Eingang als vorhandene Funktion; UI-Texte (Rollen benannt, neutrale Formulierung, „Hochgeladene Dateien“, Status „In Aufgabe übernommen“, Rechte-Checkbox, Quota-/Größenmeldungen), Datum/Dateigröße localeabhängig.
+  - Hinweis für späteres Löschkonzept: `ON DELETE CASCADE` auf `upload.uploaded_by_id` löscht nur DB-Zeilen, nicht die Dateien auf Disk (Cleanup nötig).
+- **Kontext/Grund:** Befunde aus Code-Review und zwei unabhängigen Inhalts-Reviews zu Block 20.
+- **Konsequenzen:** `composer check` grün (393 Tests / 4861 Assertions); auf dem Server PHP/Nginx-Limits 12M verifiziert; vor Livegang Virenscan/Löschkonzept und Rechtstexte durch Gerde prüfen.
+
+## 2026-12-30 – Block 20: Upload-Verzeichnis-Berechtigung (www-data) & Test-Isolation
+
+- **Entscheidung:** Test-Uploads schreiben nach `var/uploads_test/<env>` (`when@test` in `config/services.yaml`), damit Testläufe (als root im Container) kein root-eigenes `var/uploads` mit Modus 0770 hinterlassen, das den PHP-FPM-Benutzer `www-data` (UID 82) beim Anlegen von `var/uploads/dev` blockiert. Auf dem Server wurde das fehlerhafte root-eigene `var/uploads` entfernt und `var/uploads/dev` mit Besitzer `www-data:www-data` (0770) angelegt; Schreibtest als `www-data` OK. Für Livegang muss `var/uploads/prod` entsprechend für `www-data` beschreibbar sein (in AGENTS.md dokumentiert).
+- **Kontext/Grund:** Gerde meldete beim Upload im Dev-Betrieb `ErrorException: Warning: mkdir(): Permission denied` in `UploadStorage::ensureDirectory()`.
+- **Konsequenzen:** Upload im Dev funktioniert wieder; `composer check` grün (393 Tests / 4861 Assertions); Deployment-Hinweis für `var/uploads/<env>` ergänzt.
+
+## 2026-12-30 – Block 20: Freigabe durch Gerde + Start Block 21
+
+- **Entscheidung:** Block 20 (Upload-Eingang) ist durch Gerde freigegeben; Merge nach Branch/PR/CI. Gerde hat direkt Block 21 beauftragt: Admin-Upload-Übersicht/Review, Sortierung und Aufgaben-Erstellung aus Uploads.
+- **Kontext/Grund:** Gerde wies darauf hin, dass die Admin-Sicht/Review-Queue und die Aufgaben-Erstellung aus Uploads noch fehlen; diese sind als Block 21 vorgesehen und nun beauftragt.
+- **Konsequenzen:** Block 21 folgt als eigener Branch/PR; Upload-Feldmodell wird um Profession/Topic und `Exercise.createdFromUpload` erweitert; vor Livegang Virenscan/Löschkonzept/Rechtstexte weiterhin offen.

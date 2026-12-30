@@ -36,7 +36,8 @@
 | 17 | Gruppen & verwaltete Accounts (Phase 2a) | freigegeben (gemergt) |
 | 18 | Einladungen per Arbeits-E-Mail (Phase 2b) | freigegeben (gemergt) |
 | 19 | Gruppen-Fortschrittsübersicht | freigegeben (gemergt) |
-| 20 | Upload-Eingang (privater Datei-Upload) | in Arbeit |
+| 20 | Upload-Eingang (privater Datei-Upload) | freigegeben (gemergt) |
+| 21 | Admin-Upload-Übersicht/Review & Aufgaben aus Uploads | in Arbeit |
 
 Reihenfolge änderbar – auf Zuruf.
 
@@ -150,3 +151,15 @@ veröffentlichten Lektionen aktiver Berufe) und letzte Aktivität (Versuch oder
 Login); Anzeige bei den Mitgliedern, Hinweis „nur Lernfortschritt, keine
 weiteren Profildaten“; Datenschutzerklärung `data_learning` entsprechend
 ergänzt. Noch ohne Uploads.
+
+**Block 20 – Scope:** Privater Upload-Eingang: `Upload`-Entity +
+`UploadStatus`, Migration; `UploadStorage` (`var/uploads/`, UUID-Dateinamen,
+außerhalb Webroot), `UploadSanitizer` (JPEG EXIF/Kommentare, PNG Text-/EXIF-
+Chunks, WebP EXIF/XMP, PDF unverändert), `UploadService` (Rechtebestätigung,
+MIME + Endung nur JPG/PNG/WebP/PDF, max. 10 MB, Kontingent 20 aktive Uploads,
+Originalname bereinigt), `UploadVoter` (Uploader, Moderatoren, Gruppen-Manager,
+Admins); UI `/uploads` (eigene Uploads mit Status) und `/uploads/new`
+(Formular mit Rechte-Checkbox/Hinweis „Namen schwärzen“), Rate-Limit `uploads`
+20/Std. pro Nutzer, Download nur als Attachment über `/uploads/{id}/file`;
+Datenschutzerklärung `data_uploads`; noch ohne Moderations-Queue/Sortierung und
+Aufgaben-Erstellung aus Uploads.
