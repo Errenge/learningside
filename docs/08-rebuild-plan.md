@@ -35,6 +35,8 @@
 | 16 | Phase 1f – Rechtliches & Live-Bereitschaft | freigegeben (gemergt, PR #4) |
 | 17 | Gruppen & verwaltete Accounts (Phase 2a) | freigegeben (gemergt) |
 | 18 | Einladungen per Arbeits-E-Mail (Phase 2b) | freigegeben (gemergt) |
+| 19 | Gruppen-Fortschrittsübersicht | freigegeben (gemergt) |
+| 20 | Upload-Eingang (privater Datei-Upload) | in Arbeit |
 
 Reihenfolge änderbar – auf Zuruf.
 
@@ -140,3 +142,11 @@ Widerruf unter `/groups`/Gruppendetail; Fehlermeldungen für ungültig,
 abgelaufen, widerrufen, bereits angenommen, E-Mail bereits registriert.
 Angenommene Einladungen erscheinen als Gruppenmitglieder; noch ohne
 Fortschrittsübersicht und Uploads.
+
+**Block 19 – Scope:** Gruppen-Fortschrittsübersicht auf `/groups/{id}` (nur
+Manager/Admin): `GroupProgressService`/`MemberProgress` aggregieren je Mitglied
+Versuche, bearbeitet, bestanden, offen (Pool = veröffentlichte Übungen in
+veröffentlichten Lektionen aktiver Berufe) und letzte Aktivität (Versuch oder
+Login); Anzeige bei den Mitgliedern, Hinweis „nur Lernfortschritt, keine
+weiteren Profildaten“; Datenschutzerklärung `data_learning` entsprechend
+ergänzt. Noch ohne Uploads.
