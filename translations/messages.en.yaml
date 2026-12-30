@@ -572,6 +572,16 @@ groups:
         status_revoked: 'Revoked'
         unavailable: 'This e-mail address cannot be invited (an account or pending invitation may already exist).'
         send_failed: 'The invitation e-mail could not be sent. Please try again later.'
+    progress:
+        title: 'Learning progress'
+        note: 'This overview shows only the learning progress of group members; no further profile data.'
+        empty: 'No members in this group yet.'
+        attempts: 'Attempts (total)'
+        attempted: Attempted
+        passed: Passed
+        open: Open
+        last_activity: 'Last activity'
+        no_activity: 'No activity yet'
 
 invite:
     accept:

@@ -212,3 +212,22 @@ Append-only: Einträge werden bei späteren Korrekturen ergänzt/markiert, nicht
 - **Entscheidung:** Block 18 (Einladungen per Arbeits-E-Mail) ist durch Gerde freigegeben; Merge nach Branch/PR/CI. Gerde hat direkt den nächsten Block beauftragt: Block 19 – Gruppen-Fortschrittsübersicht.
 - **Kontext/Grund:** Freigabe durch Gerde am 2026-12-30 nach manuellen Tests und abgeschlossenen Code-/Inhalts-Reviews.
 - **Konsequenzen:** Block 19 folgt als eigener Branch/PR; Cron für `app:invites:expire` bleibt Vor-Livegang-Aufgabe.
+
+## 2026-12-30 – Block 19: Gruppen-Fortschrittsübersicht (Scope/Design)
+
+- **Entscheidung:** Auf der Gruppendetailseite `/groups/{id}` (nur Manager/Admin per Voter) zeigt `GroupProgressService` je Mitglied (verwaltet oder eingeladen) Versuche, bearbeitete, bestandene und offene Übungen sowie die letzte Aktivität (spätester Versuch im veröffentlichten Pool oder letzter Login). Pool = veröffentlichte Übungen in veröffentlichten Lektionen aktiver Berufe (gleiche Regeln wie `/progress`). Hinweis in der UI: nur Lernfortschritt, keine weiteren Profildaten (Regel 37). Datenschutzerklärung `data_learning` um die Sichtbarkeit für Gruppen-Manager/Admins ergänzt.
+- **Kontext/Grund:** Gerde hat nach Block-18-Freigabe direkt Block 19 beauftragt; docs/04 sieht eine Fortschritts-Übersicht pro Gruppe/Mitglied vor.
+- **Alternativen:** Eigene Fortschrittsseite pro Gruppe (statt Abschnitt auf der Gruppendetailseite); Attempts auf allen (auch unveröffentlichten) Übungen zählen; zusätzliche Profildaten (bewusst nicht, Datensparsamkeit).
+- **Konsequenzen:** Manager sehen aggregierten Lernfortschritt ihrer Gruppenmitglieder; keine Noten/Detailprofile; Uploads folgen als eigener Block. Rechtstexte vor Livegang weiterhin von Gerde zu prüfen.
+
+## 2026-12-30 – Block 19: Korrekturen nach Code-/Inhalts-Reviews
+
+- **Entscheidung:** `privacy.data_learning` präzisiert (Lernfortschrittsdaten der Mitglieder eigener Gruppen; Admins aller Gruppen; Klartext: Anzahl Versuche, bearbeitete, bestandene und noch nicht bestandene Übungen, letzte Aktivität = späterer Wert aus Übungsversuch oder Login); `last_updated` auf 30.12.2026 gesetzt; UI-Hinweis `groups.progress.note` auf die Übersicht bezogen; Label `groups.progress.attempts` = „Versuche (gesamt)“ / "Attempts (total)"; Tippfehler in docs/08 korrigiert; Service-Test um Mitglied ohne Versuch/Login ergänzt; Controller-Test an Hinweistext angepasst.
+- **Kontext/Grund:** Befunde aus Code-Review und zwei unabhängigen Inhalts-Reviews zu Block 19.
+- **Konsequenzen:** `composer check` grün (377 Tests / 4619 Assertions); Rechtstexte vor Livegang weiterhin von Gerde zu prüfen; Performance-Optimierung (N+1) für spätere Skalierung offen.
+
+## 2026-12-30 – Block 19: Freigabe durch Gerde + Start Block 20
+
+- **Entscheidung:** Block 19 (Gruppen-Fortschrittsübersicht) ist durch Gerde freigegeben; Merge nach Branch/PR/CI. Gerde hat direkt den nächsten Block beauftragt: Block 20 – Upload-Eingang (privater Datei-Upload).
+- **Kontext/Grund:** Freigabe durch Gerde am 2026-12-30 nach manuellen Tests und abgeschlossenen Code-/Inhalts-Reviews.
+- **Konsequenzen:** Block 20 folgt als eigener Branch/PR; Aufgaben-Erstellung aus Uploads (manuell) bleibt eigener Block.

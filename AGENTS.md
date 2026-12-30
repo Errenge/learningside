@@ -65,7 +65,7 @@ als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 ## Aktueller Status
 
 **Rebuild (2026-12-10 bis 2026-12-30):** Anwendungscode neu aufgebaut in
-Blöcken 1–18 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
+Blöcken 1–19 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -168,6 +168,14 @@ Blöcken 1–18 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   offene Einladungen ab und anonymisiert sie (E-Mail/Anzeigename/Gruppe leer,
   Token-Hash/Status/Zeitstempel bleiben); Fortschrittsübersicht und Uploads
   folgen.
+- **Gruppen-Fortschrittsübersicht (Block 19):** `GroupProgressService`
+  aggregiert je Gruppenmitglied Versuche, bearbeitete/bestandene/offene
+  Übungen (Pool = veröffentlichte Übungen in veröffentlichten Lektionen
+  aktiver Berufe) und die letzte Aktivität (spätester Versuch oder letzter
+  Login); Anzeige auf `/groups/{id}` (nur Manager/Admin per Voter) mit
+  Hinweis „nur Lernfortschritt, keine weiteren Profildaten“. Eingeladene
+  Konten erscheinen wie verwaltete Mitglieder; Datenschutzerklärung
+  `data_learning` um Sichtbarkeit für Gruppen-Manager/Admins ergänzt.
 - **Übungsmodell (Block 11):** `Exercise`, `ExerciseOption`, `Attempt` + Enums
   (`ExerciseType` nur MC, `Difficulty`), Repositories, `ExerciseVoter`,
   `McScoringService` (Single 100/0, Multiple Teilpunkte geklemmt 0–100,
@@ -192,7 +200,7 @@ Blöcken 1–18 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   im Pool standardmäßig aus (`?show_passed=1` zeigt sie wieder) und zeigen
   Status an; nur eigene Daten, nur veröffentlichte Übungen in veröffentlichten
   Lektionen aktiver Berufe.
-- **Tests/CI:** `composer check` grün (374 Tests, 4569 Assertions); GitHub-Repo
+- **Tests/CI:** `composer check` grün (377 Tests, 4619 Assertions); GitHub-Repo
   öffentlich (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 ## Vor öffentlichem Livegang – WICHTIG
@@ -249,7 +257,7 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Schritt: Block 19 – Gruppen-Fortschrittsübersicht; danach Upload-Eingang und Deploy-Entscheidung (EU-Hoster/AVV).
+KMK-Rahmenlehrplan verifiziert. Nächster Schritt: Block 20 – Upload-Eingang; danach Aufgaben-Erstellung aus Uploads und Deploy-Entscheidung (EU-Hoster/AVV).
 
 
 ## Server-Laufzeitumgebung (seit 2026-12-28)

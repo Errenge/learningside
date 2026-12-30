@@ -13,7 +13,7 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–18 abgeschlossen; Block 18 freigegeben (2026-12-30).** Der Anwendungscode wurde
+**Rebuild – Blöcke 1–19 abgeschlossen; Block 19 freigegeben (2026-12-30).** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
@@ -55,13 +55,13 @@ Rate-Limit); eingeladene Personen setzen auf `/invite/{token}` ihr Passwort
 (mit Pflicht-Checkbox Nutzungsbedingungen/Datenschutz) und erhalten einen
 verifizierten Account, optional mit Gruppe; offene Einladungen sind unter
 `/groups` sichtbar und widerrufbar.
-`composer check` grün (374 Tests / 4569 Assertions).
+`composer check` grün (377 Tests / 4619 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Nächste Schritte:** Block 19 (Gruppen-Fortschrittsübersicht) sowie danach Upload-Eingang, Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang.
+**Nächste Schritte:** Block 20 (Upload-Eingang) sowie danach Aufgaben-Erstellung aus Uploads, Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang.
 
 ## Stack
 
@@ -240,6 +240,14 @@ Links liefern eine verständliche Fehlermeldung. Angenommene Einladungen
 erscheinen als Gruppenmitglieder (ohne verwaltete Konto-Aktionen). Der Befehl
 `app:invites:expire` (täglich per Cron) läuft ab und anonymisiert nie
 aufgerufene Einladungen nach Ablauf.
+
+### Gruppen-Fortschrittsübersicht (Block 19)
+
+Auf der Gruppendetailseite `/groups/{id}` (nur Manager/Admin) sehen
+Gruppen-Manager je Mitglied (verwaltet oder eingeladen) Versuche, bearbeitet,
+bestanden, offen (Pool = veröffentlichte Übungen in veröffentlichten Lektionen
+aktiver Berufe) und die letzte Aktivität (letzter Versuch oder Login). Es
+werden nur Lernfortschrittsdaten angezeigt, keine weiteren Profildaten.
 
 ### Dark Mode
 
