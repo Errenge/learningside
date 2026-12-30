@@ -65,7 +65,7 @@ als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 ## Aktueller Status
 
 **Rebuild (2026-12-10 bis 2026-12-30):** Anwendungscode neu aufgebaut in
-Blöcken 1–19 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
+Blöcken 1–20 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -176,6 +176,21 @@ Blöcken 1–19 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   Hinweis „nur Lernfortschritt, keine weiteren Profildaten“. Eingeladene
   Konten erscheinen wie verwaltete Mitglieder; Datenschutzerklärung
   `data_learning` um Sichtbarkeit für Gruppen-Manager/Admins ergänzt.
+- **Upload-Eingang (Block 20):** `Upload`-Entity + `UploadStatus`
+  (`new`/`in_review`/`converted`/`rejected`/`archived`) + Migration;
+  `UploadStorage` speichert privat unter `var/uploads/<env>/` mit UUID-Namen
+  (außerhalb Webroot, `app.upload_dir`); `UploadService` prüft Rechtebestätigung,
+  MIME + Endung (nur JPG/PNG/WebP/PDF), Größe (10 MB), Kontingent (20 aktive
+  Uploads) und entfernt Metadaten per `UploadSanitizer` (JPEG EXIF/Kommentare,
+  PNG tEXt/eXIf/iTXt/zTXt/tIME, WebP EXIF/XMP; PDF unverändert); `UploadVoter`
+  erlaubt Zugriff nur Uploader + Moderatoren/Gruppen-Manager/Admins;
+  `/uploads`/`/uploads/new` mit Pflicht-Checkbox und Hinweis „Namen schwärzen“,
+  Rate-Limit `uploads` (20/Std. pro Nutzer), Download nur als Attachment über
+  `/uploads/{id}/file`; Datenschutzerklärung `data_uploads` ergänzt. Das
+  Upload-Verzeichnis `var/uploads/<env>/` muss für den PHP-FPM-Benutzer
+  (`www-data`, UID 82) beschreibbar sein; Tests schreiben getrennt nach
+  `var/uploads_test/<env>/`. Noch ohne
+  Moderations-Queue/Sortierung und Aufgaben-Erstellung aus Uploads.
 - **Übungsmodell (Block 11):** `Exercise`, `ExerciseOption`, `Attempt` + Enums
   (`ExerciseType` nur MC, `Difficulty`), Repositories, `ExerciseVoter`,
   `McScoringService` (Single 100/0, Multiple Teilpunkte geklemmt 0–100,
@@ -200,7 +215,7 @@ Blöcken 1–19 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   im Pool standardmäßig aus (`?show_passed=1` zeigt sie wieder) und zeigen
   Status an; nur eigene Daten, nur veröffentlichte Übungen in veröffentlichten
   Lektionen aktiver Berufe.
-- **Tests/CI:** `composer check` grün (377 Tests, 4619 Assertions); GitHub-Repo
+- **Tests/CI:** `composer check` grün (393 Tests, 4861 Assertions); GitHub-Repo
   öffentlich (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 ## Vor öffentlichem Livegang – WICHTIG
@@ -257,7 +272,7 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Schritt: Block 20 – Upload-Eingang; danach Aufgaben-Erstellung aus Uploads und Deploy-Entscheidung (EU-Hoster/AVV).
+KMK-Rahmenlehrplan verifiziert. Nächster Schritt: Block 21 – Admin-Upload-Übersicht/Review und Aufgaben-Erstellung aus Uploads; danach Deploy-Entscheidung (EU-Hoster/AVV).
 
 
 ## Server-Laufzeitumgebung (seit 2026-12-28)

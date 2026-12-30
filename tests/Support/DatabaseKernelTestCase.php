@@ -33,9 +33,20 @@ abstract class DatabaseKernelTestCase extends KernelTestCase
         $connection->executeStatement('DELETE FROM topic');
         $connection->executeStatement('DELETE FROM profession');
         $connection->executeStatement('DELETE FROM reset_password_request');
+        $connection->executeStatement('DELETE FROM upload');
         $connection->executeStatement('DELETE FROM invite');
         $connection->executeStatement('DELETE FROM learning_group');
         $connection->executeStatement('DELETE FROM app_user');
+
+        $uploadDir = self::getContainer()->getParameter('app.upload_dir');
+
+        if (is_dir($uploadDir)) {
+            foreach (new \FilesystemIterator($uploadDir) as $file) {
+                if ($file instanceof \SplFileInfo && $file->isFile()) {
+                    @unlink($file->getPathname());
+                }
+            }
+        }
     }
 
     /**

@@ -41,6 +41,11 @@ framework:
             policy: 'sliding_window'
             limit: 20
             interval: '1 hour'
+        # File uploads per user.
+        uploads:
+            policy: 'sliding_window'
+            limit: 20
+            interval: '1 hour'
 
 when@dev:
     framework:
