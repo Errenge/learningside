@@ -84,6 +84,10 @@ groups:
         name_too_short: 'Der Gruppenname muss mindestens {{ limit }} Zeichen lang sein.'
         name_too_long: 'Der Gruppenname darf höchstens {{ limit }} Zeichen lang sein.'
         school_year_too_long: 'Das Schuljahr darf höchstens {{ limit }} Zeichen lang sein.'
+    invite:
+        email_blank: 'Bitte gib eine E-Mail-Adresse ein.'
+        email_invalid: 'Bitte gib eine gültige E-Mail-Adresse ein.'
+        email_too_long: 'Die E-Mail-Adresse ist zu lang.'
 
 account:
     password:

@@ -57,20 +57,14 @@ final class UserRepository extends ServiceEntityRepository implements PasswordUp
     }
 
     /**
-     * Managed accounts assigned to a group.
+     * All members of a group (managed accounts and accepted e-mail invitations).
      *
      * @return list<User>
      */
-    public function findManagedByGroup(LearningGroup $group): array
+    public function findMembersByGroup(LearningGroup $group): array
     {
         /** @var list<User> $result */
-        $result = $this->createQueryBuilder('u')
-            ->andWhere('u.learningGroup = :group')
-            ->andWhere('u.managedBy IS NOT NULL')
-            ->setParameter('group', $group->getId(), 'uuid')
-            ->orderBy('u.displayName', 'ASC')
-            ->getQuery()
-            ->getResult();
+        $result = $this->findBy(['learningGroup' => $group], ['displayName' => 'ASC']);
 
         return $result;
     }

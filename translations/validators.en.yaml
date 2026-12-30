@@ -84,6 +84,10 @@ groups:
         name_too_short: 'The group name must be at least {{ limit }} characters long.'
         name_too_long: 'The group name must not be longer than {{ limit }} characters.'
         school_year_too_long: 'The school year must not be longer than {{ limit }} characters.'
+    invite:
+        email_blank: 'Please enter an e-mail address.'
+        email_invalid: 'Please enter a valid e-mail address.'
+        email_too_long: 'The e-mail address is too long.'
 
 account:
     password:

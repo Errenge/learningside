@@ -36,6 +36,11 @@ framework:
             policy: 'sliding_window'
             limit: 20
             interval: '1 hour'
+        # E-mail invitations sent by managers.
+        invites:
+            policy: 'sliding_window'
+            limit: 20
+            interval: '1 hour'
 
 when@dev:
     framework:

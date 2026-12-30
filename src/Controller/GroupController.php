@@ -8,6 +8,7 @@ use App\Dto\LearningGroupInput;
 use App\Entity\LearningGroup;
 use App\Entity\User;
 use App\Form\LearningGroupType;
+use App\Repository\InviteRepository;
 use App\Repository\LearningGroupRepository;
 use App\Repository\UserRepository;
 use App\Security\Voter\LearningGroupVoter;
@@ -27,6 +28,7 @@ final class GroupController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly LearningGroupRepository $groups,
         private readonly UserRepository $users,
+        private readonly InviteRepository $invites,
     ) {
     }
 
@@ -44,6 +46,7 @@ final class GroupController extends AbstractController
             'groups' => $groups,
             'memberCounts' => $memberCounts,
             'accountsWithoutGroup' => $this->users->findManagedWithoutGroup($user),
+            'pendingInvites' => $this->invites->findPendingForManager($user),
         ]);
     }
 
@@ -77,8 +80,9 @@ final class GroupController extends AbstractController
 
         return $this->render('groups/show.html.twig', [
             'group' => $group,
-            'members' => $this->users->findManagedByGroup($group),
+            'members' => $this->users->findMembersByGroup($group),
             'canCreateAccounts' => $group->getManager()->getId()->equals($user->getId()),
+            'pendingInvites' => $this->invites->findPendingByGroup($group),
         ]);
     }
 
