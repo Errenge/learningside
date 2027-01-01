@@ -23,6 +23,12 @@ final class McScoringService
      */
     public function score(Exercise $exercise, array $selectedOptionIds): ScoringResult
     {
+        $type = $exercise->getType();
+
+        if (ExerciseType::Freetext === $type) {
+            throw new \InvalidArgumentException('Free text exercises are self-assessed and cannot be scored automatically.');
+        }
+
         /** @var array<string, ExerciseOption> $optionsById */
         $optionsById = [];
 
@@ -43,7 +49,7 @@ final class McScoringService
             }
         }
 
-        return match ($exercise->getType()) {
+        return match ($type) {
             ExerciseType::McSingle => $this->scoreSingleChoice($selected),
             ExerciseType::McMultiple => $this->scoreMultipleChoice($optionsById, $selected),
         };

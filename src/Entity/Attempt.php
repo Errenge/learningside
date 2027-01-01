@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\ExerciseType;
 use App\Repository\AttemptRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -13,6 +14,8 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Table(name: 'attempt')]
 class Attempt
 {
+    public const string KIND_FREETEXT = 'freetext';
+
     #[ORM\Id]
     #[ORM\Column(type: 'uuid')]
     private Uuid $id;
@@ -94,6 +97,53 @@ class Attempt
     public function isPassed(): bool
     {
         return $this->passed;
+    }
+
+    public function getAnswerText(): string
+    {
+        $text = $this->answer['text'] ?? '';
+
+        return \is_string($text) ? $text : '';
+    }
+
+    public function isSelfAssessed(): bool
+    {
+        return true === ($this->answer['selfAssessed'] ?? false);
+    }
+
+    public function isFreetext(): bool
+    {
+        return self::KIND_FREETEXT === ($this->answer['kind'] ?? null);
+    }
+
+    /**
+     * Old attempts must not be treated as results of a different exercise type
+     * after an admin switched the exercise type (MC <-> free text).
+     */
+    public function matchesExerciseType(): bool
+    {
+        return ExerciseType::Freetext === $this->exercise->getType()
+            ? $this->isFreetext()
+            : !$this->isFreetext();
+    }
+
+    /**
+     * Applies the learner's self-assessment for a free-text answer (100 = passed, 0 = not passed).
+     */
+    public function selfAssess(bool $correct): void
+    {
+        if (ExerciseType::Freetext !== $this->exercise->getType() || !$this->isFreetext()) {
+            throw new \LogicException('Only free-text attempts can be self-assessed.');
+        }
+
+        if ($this->isSelfAssessed()) {
+            throw new \LogicException('This attempt has already been self-assessed.');
+        }
+
+        $this->answer['selfAssessed'] = true;
+        $this->answer['correct'] = $correct;
+        $this->score = $correct ? 100 : 0;
+        $this->passed = $correct;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

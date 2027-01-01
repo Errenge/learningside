@@ -1086,6 +1086,176 @@ final class AdminExerciseControllerTest extends AdminWebTestCase
         self::assertSame(ContentStatus::Submitted, $reloaded->getStatus());
     }
 
+    public function testFreetextExerciseCanBeCreatedEditedPublishedAndStagedWithSampleSolution(): void
+    {
+        $client = self::createClient();
+        $this->actingAsStaff($client);
+        $topic = $this->createTopic($this->createProfession());
+        $lesson = $this->createLesson($topic, 'lektion', 'Lesson');
+
+        $crawler = $client->request('GET', '/admin/exercises/new');
+        self::assertSelectorExists('textarea[name="exercise_edit[sampleSolutionMarkdown]"]');
+        $client->submit($crawler->filter('form[name="exercise_edit"]')->form(), [
+            'exercise_edit[topic]' => $topic->getId()->toRfc4122(),
+            'exercise_edit[lesson]' => $lesson->getId()->toRfc4122(),
+            'exercise_edit[slug]' => 'freetext-missing',
+            'exercise_edit[type]' => ExerciseType::Freetext->value,
+            'exercise_edit[difficulty]' => Difficulty::Medium->value,
+            'exercise_edit[questionMarkdown]' => 'Explain OOP.',
+            'exercise_edit[explanationMarkdown]' => 'Because OOP bundles data and behaviour.',
+            'exercise_edit[sampleSolutionMarkdown]' => '   ',
+        ]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Please enter the sample solution.');
+        self::assertNull($this->exercises()->findOneByTopicAndSlug($topic, 'freetext-missing'));
+
+        $crawler = $client->request('GET', '/admin/exercises/new');
+        $client->submit($crawler->filter('form[name="exercise_edit"]')->form(), [
+            'exercise_edit[topic]' => $topic->getId()->toRfc4122(),
+            'exercise_edit[lesson]' => $lesson->getId()->toRfc4122(),
+            'exercise_edit[slug]' => 'freetext-oop',
+            'exercise_edit[type]' => ExerciseType::Freetext->value,
+            'exercise_edit[difficulty]' => Difficulty::Medium->value,
+            'exercise_edit[questionMarkdown]' => 'Explain OOP.',
+            'exercise_edit[explanationMarkdown]' => 'Because OOP bundles data and behaviour.',
+            'exercise_edit[sampleSolutionMarkdown]' => 'Sample solution v1.',
+        ]);
+        self::assertResponseRedirects('/admin/exercises');
+
+        $this->entityManager()->clear();
+        $exercise = $this->exercises()->findOneByTopicAndSlug($topic, 'freetext-oop');
+        self::assertInstanceOf(Exercise::class, $exercise);
+        $exerciseId = $exercise->getId()->toRfc4122();
+        $baseUrl = '/admin/exercises/'.$exerciseId;
+        $editUrl = $baseUrl.'/edit';
+        self::assertSame(ExerciseType::Freetext, $exercise->getType());
+        self::assertSame('Sample solution v1.', $exercise->getSampleSolutionMarkdown());
+        self::assertCount(0, $exercise->getOptions());
+        $history = $this->revisions()->findHistory($exercise);
+        self::assertCount(1, $history);
+        self::assertSame('Sample solution v1.', $history[0]->getSampleSolutionMarkdown());
+
+        $crawler = $client->request('GET', $editUrl);
+        $client->submit($crawler->filter('form[name="exercise_edit"]')->form(), [
+            'exercise_edit[sampleSolutionMarkdown]' => 'Sample solution v2.',
+        ]);
+        self::assertResponseRedirects($editUrl);
+        $this->entityManager()->clear();
+        $exercise = $this->exercises()->findOneByTopicAndSlug($topic, 'freetext-oop');
+        self::assertInstanceOf(Exercise::class, $exercise);
+        self::assertSame('Sample solution v2.', $exercise->getSampleSolutionMarkdown());
+
+        $crawler = $client->request('GET', $editUrl);
+        $client->submit($crawler->filter('form[action="'.$baseUrl.'/submit"]')->form());
+        self::assertResponseRedirects($editUrl);
+        $crawler = $client->request('GET', $editUrl);
+        $client->submit($crawler->filter('form[action="'.$baseUrl.'/publish"]')->form());
+        self::assertResponseRedirects($editUrl);
+        $this->entityManager()->clear();
+        $exercise = $this->exercises()->findOneByTopicAndSlug($topic, 'freetext-oop');
+        self::assertInstanceOf(Exercise::class, $exercise);
+        self::assertSame('published', $exercise->getStatus()->value);
+        self::assertSame('Sample solution v2.', $exercise->getSampleSolutionMarkdown());
+
+        $crawler = $client->request('GET', $editUrl);
+        $client->submit($crawler->filter('form[name="exercise_edit"]')->form(), [
+            'exercise_edit[sampleSolutionMarkdown]' => 'Sample solution v3.',
+        ]);
+        self::assertResponseRedirects($editUrl);
+        $client->followRedirect();
+        self::assertSelectorTextContains('body', 'Change saved as pending revision.');
+
+        $this->entityManager()->clear();
+        $exercise = $this->exercises()->findOneByTopicAndSlug($topic, 'freetext-oop');
+        self::assertInstanceOf(Exercise::class, $exercise);
+        self::assertSame('Sample solution v2.', $exercise->getSampleSolutionMarkdown());
+        $pending = $this->revisions()->findPendingForExercise($exercise);
+        self::assertInstanceOf(ExerciseRevision::class, $pending);
+        self::assertSame('Sample solution v3.', $pending->getSampleSolutionMarkdown());
+
+        $client->request('GET', $baseUrl.'/history');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Sample solution v3.');
+        self::assertSelectorTextContains('body', 'Sample solution v2.');
+
+        $crawler = $client->request('GET', $editUrl);
+        $client->submit($crawler->filter('form[action="'.$baseUrl.'/publish"]')->form());
+        self::assertResponseRedirects($editUrl);
+        $this->entityManager()->clear();
+        $exercise = $this->exercises()->findOneByTopicAndSlug($topic, 'freetext-oop');
+        self::assertInstanceOf(Exercise::class, $exercise);
+        self::assertSame('Sample solution v3.', $exercise->getSampleSolutionMarkdown());
+    }
+
+    public function testChangingExerciseTypeClearsIrrelevantFields(): void
+    {
+        $client = self::createClient();
+        $this->actingAsStaff($client);
+        $topic = $this->createTopic($this->createProfession());
+        $lesson = $this->createLesson($topic, 'lektion', 'Lesson');
+        $exercise = $this->createExercise($topic, $lesson, 'type-switch', ContentStatus::Draft);
+        $exerciseId = $exercise->getId()->toRfc4122();
+        $editUrl = '/admin/exercises/'.$exerciseId.'/edit';
+
+        $crawler = $client->request('GET', $editUrl);
+        $token = $crawler->filter('input[name="exercise_edit[_token]"]')->attr('value');
+        self::assertIsString($token);
+        $client->request('POST', $editUrl, [
+            'exercise_edit' => [
+                '_token' => $token,
+                'topic' => $topic->getId()->toRfc4122(),
+                'lesson' => $lesson->getId()->toRfc4122(),
+                'slug' => 'type-switch',
+                'type' => ExerciseType::Freetext->value,
+                'difficulty' => Difficulty::Medium->value,
+                'questionMarkdown' => 'Explain OOP.',
+                'explanationMarkdown' => 'Explanation.',
+                'sampleSolutionMarkdown' => 'Sample solution.',
+                'options' => [
+                    ['text' => 'Ignored A', 'isCorrect' => '1'],
+                    ['text' => 'Ignored B'],
+                ],
+            ],
+        ]);
+        self::assertResponseRedirects($editUrl);
+
+        $this->entityManager()->clear();
+        $reloaded = $this->exercises()->findOneById($exerciseId);
+        self::assertInstanceOf(Exercise::class, $reloaded);
+        self::assertSame(ExerciseType::Freetext, $reloaded->getType());
+        self::assertSame('Sample solution.', $reloaded->getSampleSolutionMarkdown());
+        self::assertCount(0, $reloaded->getOptions());
+
+        $crawler = $client->request('GET', $editUrl);
+        $token = $crawler->filter('input[name="exercise_edit[_token]"]')->attr('value');
+        self::assertIsString($token);
+        $client->request('POST', $editUrl, [
+            'exercise_edit' => [
+                '_token' => $token,
+                'topic' => $topic->getId()->toRfc4122(),
+                'lesson' => $lesson->getId()->toRfc4122(),
+                'slug' => 'type-switch',
+                'type' => ExerciseType::McSingle->value,
+                'difficulty' => Difficulty::Medium->value,
+                'questionMarkdown' => 'Explain OOP.',
+                'explanationMarkdown' => 'Explanation.',
+                'sampleSolutionMarkdown' => 'Sample solution.',
+                'options' => [
+                    ['text' => 'Option A', 'isCorrect' => '1'],
+                    ['text' => 'Option B'],
+                ],
+            ],
+        ]);
+        self::assertResponseRedirects($editUrl);
+
+        $this->entityManager()->clear();
+        $reloaded = $this->exercises()->findOneById($exerciseId);
+        self::assertInstanceOf(Exercise::class, $reloaded);
+        self::assertSame(ExerciseType::McSingle, $reloaded->getType());
+        self::assertNull($reloaded->getSampleSolutionMarkdown());
+        self::assertCount(2, $reloaded->getOptions());
+    }
+
     public function testUnknownExerciseReturnsNotFound(): void
     {
         $client = self::createClient();

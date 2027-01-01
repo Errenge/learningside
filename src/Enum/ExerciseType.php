@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Enum;
 
 /**
- * Exercise type (see docs/04-datenmodell.md). Phase 1 only supports MC types.
+ * Exercise type (see docs/04-datenmodell.md).
  */
 enum ExerciseType: string
 {
     case McSingle = 'mc_single';
     case McMultiple = 'mc_multiple';
+    case Freetext = 'freetext';
 
     public function labelKey(): string
     {

@@ -81,6 +81,13 @@ final class ExerciseEditType extends AbstractType
                 'attr' => ['rows' => 6],
                 'empty_data' => '',
             ])
+            ->add('sampleSolutionMarkdown', TextareaType::class, [
+                'label' => 'admin.form.exercise.sample_solution',
+                'help' => 'admin.form.exercise.sample_solution_help',
+                'required' => false,
+                'attr' => ['rows' => 6],
+                'empty_data' => '',
+            ])
             ->add('options', CollectionType::class, [
                 'label' => false,
                 'entry_type' => ExerciseOptionType::class,

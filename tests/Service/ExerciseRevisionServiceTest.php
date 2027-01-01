@@ -378,8 +378,63 @@ final class ExerciseRevisionServiceTest extends DatabaseKernelTestCase
         }
     }
 
-    private function createExercise(ContentStatus $status): Exercise
+    public function testFreetextSampleSolutionSurvivesPublishRevertAndPromote(): void
     {
+        $admin = $this->createUser('admin@example.com', 'SicheresPasswort1!');
+        $admin->addRole(User::ROLE_ADMIN);
+        $exercise = $this->createExercise(ContentStatus::Published, ExerciseType::Freetext, 'Old sample.');
+        $exerciseId = $exercise->getId()->toRfc4122();
+        $service = $this->service(ExerciseRevisionService::class);
+        $workflow = $this->service(ContentWorkflow::class);
+        $em = $this->service(EntityManagerInterface::class);
+
+        $pending = $service->stagePublishedChange(
+            $exercise,
+            'exercise',
+            ExerciseType::Freetext,
+            Difficulty::Easy,
+            'New question?',
+            'New explanation.',
+            [],
+            ContentSource::Ai,
+            'New sample.',
+        );
+        self::assertInstanceOf(ExerciseRevision::class, $pending);
+        self::assertSame('New sample.', $pending->getSampleSolutionMarkdown());
+        self::assertSame('Old sample.', $exercise->getSampleSolutionMarkdown());
+        $em->flush();
+
+        $workflow->publishExerciseRevision($exercise, $pending, $admin);
+        $em->flush();
+        $em->clear();
+
+        $reloaded = $this->service(ExerciseRepository::class)->findOneById($exerciseId);
+        self::assertInstanceOf(Exercise::class, $reloaded);
+        self::assertSame('New sample.', $reloaded->getSampleSolutionMarkdown());
+        self::assertSame(ExerciseType::Freetext, $reloaded->getType());
+        $history = $this->service(ExerciseRevisionRepository::class)->findHistory($reloaded);
+        self::assertCount(2, $history);
+        self::assertSame('New sample.', $history[0]->getSampleSolutionMarkdown());
+        self::assertSame('Old sample.', $history[1]->getSampleSolutionMarkdown());
+
+        $versionOne = $this->service(ExerciseRevisionRepository::class)->findOneByExerciseAndVersion($reloaded, 1);
+        self::assertInstanceOf(ExerciseRevision::class, $versionOne);
+        $reverted = $service->stageRevert($reloaded, $versionOne);
+        self::assertSame('Old sample.', $reverted->getSampleSolutionMarkdown());
+        $em->flush();
+
+        $copy = $service->createNewExerciseFromRevision($reverted, 'exercise-copy', $admin);
+        self::assertSame('Old sample.', $copy->getSampleSolutionMarkdown());
+        self::assertSame(ExerciseType::Freetext, $copy->getType());
+        self::assertCount(0, $copy->getOptions());
+        self::assertSame(ContentStatus::Submitted, $copy->getStatus());
+    }
+
+    private function createExercise(
+        ContentStatus $status,
+        ExerciseType $type = ExerciseType::McSingle,
+        ?string $sampleSolutionMarkdown = null,
+    ): Exercise {
         $em = $this->service(EntityManagerInterface::class);
         $profession = new Profession('fachinformatiker-ae', 'FIAE');
         $topic = new Topic($profession, TopicArea::School, 'lf-05', 'LF5');
@@ -387,7 +442,7 @@ final class ExerciseRevisionServiceTest extends DatabaseKernelTestCase
         $exercise = new Exercise(
             $topic,
             'exercise',
-            ExerciseType::McSingle,
+            $type,
             Difficulty::Easy,
             'Old question?',
             'Old explanation.',
@@ -395,8 +450,12 @@ final class ExerciseRevisionServiceTest extends DatabaseKernelTestCase
             ContentSource::Ai,
             $lesson,
         );
-        $exercise->addOption('Old correct', true, 0);
-        $exercise->addOption('Old wrong', false, 1);
+        $exercise->setSampleSolutionMarkdown($sampleSolutionMarkdown);
+
+        if (ExerciseType::Freetext !== $type) {
+            $exercise->addOption('Old correct', true, 0);
+            $exercise->addOption('Old wrong', false, 1);
+        }
 
         $em->persist($profession);
         $em->persist($topic);

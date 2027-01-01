@@ -78,6 +78,10 @@
                         <div>
                             <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'admin.exercises.question'|trans }}</dt>
                             <dd class="mt-1 text-sm leading-6 text-slate-700 dark:text-slate-200">{{ revision.questionMarkdown }}</dd>
+                            {% if revision.sampleSolutionMarkdown %}
+                                <dt class="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'admin.form.exercise.sample_solution'|trans }}</dt>
+                                <dd class="mt-1 text-sm leading-6 text-slate-700 dark:text-slate-200">{{ revision.sampleSolutionMarkdown }}</dd>
+                            {% endif %}
                         </div>
                         <div class="space-y-3">
                             <div>

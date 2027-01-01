@@ -33,15 +33,36 @@ final class ExerciseEditInput
     #[Assert\NotBlank(message: 'admin.exercise.explanation_blank')]
     public string $explanationMarkdown = '';
 
+    public string $sampleSolutionMarkdown = '';
+
     /**
      * @var list<ExerciseOptionInput>
      */
-    #[Assert\Valid]
     public array $options = [];
 
     #[Assert\Callback]
     public function validateOptions(ExecutionContextInterface $context): void
     {
+        if (ExerciseType::Freetext === $this->type) {
+            if ('' === trim($this->sampleSolutionMarkdown)) {
+                $context->buildViolation('admin.exercise.sample_solution_blank')
+                    ->atPath('sampleSolutionMarkdown')
+                    ->addViolation();
+            }
+
+            return;
+        }
+
+        foreach ($this->options as $option) {
+            if ('' === trim($option->text)) {
+                $context->buildViolation('admin.exercise.option_text_blank')
+                    ->atPath('options')
+                    ->addViolation();
+
+                return;
+            }
+        }
+
         $correctCount = 0;
 
         foreach ($this->options as $option) {

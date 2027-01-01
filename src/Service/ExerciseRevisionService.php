@@ -105,6 +105,7 @@ final class ExerciseRevisionService
                 $exercise->getReviewedBy(),
                 $exercise->getReviewedAt(),
                 $exercise->getReviewNote(),
+                sampleSolutionMarkdown: $exercise->getSampleSolutionMarkdown(),
             );
             $this->entityManager->persist($revision);
 
@@ -119,6 +120,7 @@ final class ExerciseRevisionService
             $exercise->getExplanationMarkdown(),
             $options,
             $exercise->getSource(),
+            $exercise->getSampleSolutionMarkdown(),
         );
         $latest->setStatus($exercise->getStatus());
         $latest->setReviewedBy($exercise->getReviewedBy());
@@ -143,21 +145,23 @@ final class ExerciseRevisionService
         string $explanationMarkdown,
         array $options,
         ContentSource $source,
+        ?string $sampleSolutionMarkdown = null,
     ): ?ExerciseRevision {
         $this->assertSlugAvailableForExercise($exercise, $slug);
 
         $proposedOptions = $this->normalizeOptions($options);
+        $proposedSampleSolution = $this->normalizeSampleSolution($sampleSolutionMarkdown);
         $live = $this->snapshotFromExercise($exercise);
         $pending = $this->findPendingRevisionForExercise($exercise);
 
         if (null !== $pending) {
-            if ($this->matchesSnapshots($live, $slug, $type, $difficulty, $questionMarkdown, $explanationMarkdown, $proposedOptions, $source)) {
+            if ($this->matchesSnapshots($live, $slug, $type, $difficulty, $questionMarkdown, $explanationMarkdown, $proposedOptions, $source, $proposedSampleSolution)) {
                 $this->entityManager->remove($pending);
 
                 return null;
             }
 
-            if (!$this->matchesRevision($pending, $slug, $type, $difficulty, $questionMarkdown, $explanationMarkdown, $proposedOptions, $source)) {
+            if (!$this->matchesRevision($pending, $slug, $type, $difficulty, $questionMarkdown, $explanationMarkdown, $proposedOptions, $source, $proposedSampleSolution)) {
                 $pending->updateSnapshot(
                     $slug,
                     $type,
@@ -166,6 +170,7 @@ final class ExerciseRevisionService
                     $explanationMarkdown,
                     $proposedOptions,
                     $source,
+                    $proposedSampleSolution,
                 );
 
                 return $pending;
@@ -174,7 +179,7 @@ final class ExerciseRevisionService
             return null;
         }
 
-        if ($this->matchesSnapshots($live, $slug, $type, $difficulty, $questionMarkdown, $explanationMarkdown, $proposedOptions, $source)) {
+        if ($this->matchesSnapshots($live, $slug, $type, $difficulty, $questionMarkdown, $explanationMarkdown, $proposedOptions, $source, $proposedSampleSolution)) {
             return null;
         }
 
@@ -195,6 +200,7 @@ final class ExerciseRevisionService
             $proposedOptions,
             $source,
             ContentStatus::Submitted,
+            sampleSolutionMarkdown: $proposedSampleSolution,
         );
         $this->entityManager->persist($revision);
 
@@ -247,6 +253,7 @@ final class ExerciseRevisionService
             $sourceExercise->getLesson(),
         );
         $newExercise->syncOptions($revision->getOptionsForSync());
+        $newExercise->setSampleSolutionMarkdown($revision->getSampleSolutionMarkdown());
         $newExercise->setCreatedBy($actor);
         $newExercise->setSourceExercise($sourceExercise);
         $this->entityManager->persist($newExercise);
@@ -271,6 +278,7 @@ final class ExerciseRevisionService
         }
 
         $sourceOptions = $this->normalizeOptions($sourceRevision->getOptionsForSync());
+        $sourceSampleSolution = $sourceRevision->getSampleSolutionMarkdown();
 
         if ($this->matchesSnapshots(
             $this->snapshotFromExercise($exercise),
@@ -281,6 +289,7 @@ final class ExerciseRevisionService
             $sourceRevision->getExplanationMarkdown(),
             $sourceOptions,
             $sourceRevision->getSource(),
+            $sourceSampleSolution,
         )) {
             throw new \InvalidArgumentException(\sprintf('Revision %d already matches the current live content.', $sourceRevision->getVersionNumber()));
         }
@@ -298,6 +307,7 @@ final class ExerciseRevisionService
                 $sourceRevision->getExplanationMarkdown(),
                 $sourceOptions,
                 $sourceRevision->getSource(),
+                $sourceSampleSolution,
             )
         ) {
             return $existingPending;
@@ -312,6 +322,7 @@ final class ExerciseRevisionService
             $sourceRevision->getExplanationMarkdown(),
             $sourceRevision->getOptionsForSync(),
             $sourceRevision->getSource(),
+            $sourceSampleSolution,
         );
 
         if (null === $pending) {
@@ -414,11 +425,12 @@ final class ExerciseRevisionService
             $reviewedBy,
             $reviewedAt,
             $reviewNote,
+            sampleSolutionMarkdown: $exercise->getSampleSolutionMarkdown(),
         );
     }
 
     /**
-     * @return array{slug: string, type: ExerciseType, difficulty: Difficulty, questionMarkdown: string, explanationMarkdown: string, options: list<array{text: string, isCorrect: bool, sortOrder: int}>, source: ContentSource}
+     * @return array{slug: string, type: ExerciseType, difficulty: Difficulty, questionMarkdown: string, explanationMarkdown: string, options: list<array{text: string, isCorrect: bool, sortOrder: int}>, source: ContentSource, sampleSolutionMarkdown: string|null}
      */
     private function snapshotFromExercise(Exercise $exercise): array
     {
@@ -430,12 +442,13 @@ final class ExerciseRevisionService
             'explanationMarkdown' => $exercise->getExplanationMarkdown(),
             'options' => $this->optionsSnapshotFromExercise($exercise),
             'source' => $exercise->getSource(),
+            'sampleSolutionMarkdown' => $this->normalizeSampleSolution($exercise->getSampleSolutionMarkdown()),
         ];
     }
 
     /**
-     * @param array{slug: string, type: ExerciseType, difficulty: Difficulty, questionMarkdown: string, explanationMarkdown: string, options: list<array{text: string, isCorrect: bool, sortOrder: int}>, source: ContentSource} $snapshot
-     * @param list<array{text: string, isCorrect: bool, sortOrder: int}>                                                                                                                                                         $options
+     * @param array{slug: string, type: ExerciseType, difficulty: Difficulty, questionMarkdown: string, explanationMarkdown: string, options: list<array{text: string, isCorrect: bool, sortOrder: int}>, source: ContentSource, sampleSolutionMarkdown: string|null} $snapshot
+     * @param list<array{text: string, isCorrect: bool, sortOrder: int}>                                                                                                                                                                                              $options
      */
     private function matchesSnapshots(
         array $snapshot,
@@ -446,6 +459,7 @@ final class ExerciseRevisionService
         string $explanationMarkdown,
         array $options,
         ContentSource $source,
+        ?string $sampleSolutionMarkdown,
     ): bool {
         return $snapshot['slug'] === $slug
             && $snapshot['type'] === $type
@@ -453,7 +467,8 @@ final class ExerciseRevisionService
             && $snapshot['questionMarkdown'] === $questionMarkdown
             && $snapshot['explanationMarkdown'] === $explanationMarkdown
             && $snapshot['options'] === $options
-            && $snapshot['source'] === $source;
+            && $snapshot['source'] === $source
+            && $snapshot['sampleSolutionMarkdown'] === $sampleSolutionMarkdown;
     }
 
     /**
@@ -468,6 +483,7 @@ final class ExerciseRevisionService
         string $explanationMarkdown,
         array $options,
         ContentSource $source,
+        ?string $sampleSolutionMarkdown,
     ): bool {
         return $revision->getSlug() === $slug
             && $revision->getType() === $type
@@ -475,7 +491,19 @@ final class ExerciseRevisionService
             && $revision->getQuestionMarkdown() === $questionMarkdown
             && $revision->getExplanationMarkdown() === $explanationMarkdown
             && $revision->getOptions() === $options
-            && $revision->getSource() === $source;
+            && $revision->getSource() === $source
+            && $revision->getSampleSolutionMarkdown() === $sampleSolutionMarkdown;
+    }
+
+    private function normalizeSampleSolution(?string $sampleSolutionMarkdown): ?string
+    {
+        if (null === $sampleSolutionMarkdown) {
+            return null;
+        }
+
+        $trimmed = trim($sampleSolutionMarkdown);
+
+        return '' === $trimmed ? null : $trimmed;
     }
 
     /**

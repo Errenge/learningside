@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ 'learn.exercise.title'|trans }} – {{ lesson.title }} – {{ 'app.name'|trans }}{% endblock %}
+{% block title %}{{ 'learn.exercise.title'|trans }} - {{ lesson.title }} - {{ 'app.name'|trans }}{% endblock %}
 
 {% block body %}
     <nav class="text-sm text-slate-500 dark:text-slate-400" aria-label="{{ 'learn.breadcrumb'|trans }}">
@@ -20,42 +20,95 @@
         {{ lesson.title }} · {{ exercise.difficulty.labelKey|trans }}
     </p>
 
+    {% set isFreetext = exercise.type.value == 'freetext' %}
+    {% set inputClass = 'mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-600' %}
+
     <div class="lesson-content mt-6">
         {{ exercise.questionMarkdown|markdown }}
     </div>
 
     {% if attempt %}
-        <div class="mt-6 rounded-lg border p-4 {{ attempt.isPassed ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950' : 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950' }}" role="status">
-            <p class="font-semibold">
-                {{ attempt.isPassed ? 'learn.exercise.passed'|trans : 'learn.exercise.not_passed'|trans }}
-            </p>
-            <p class="mt-1 text-sm">{{ 'learn.exercise.score'|trans({'%score%': attempt.score}) }}</p>
-            <div class="lesson-content mt-4">
-                {{ exercise.explanationMarkdown|markdown }}
+        {% if isFreetext %}
+            {% set selfAssessed = attempt.selfAssessed %}
+            <div class="mt-6 rounded-lg border p-4 {{ selfAssessed ? (attempt.isPassed ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950' : 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950') : 'border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-900' }}" role="status">
+                <p class="font-semibold">
+                    {% if selfAssessed %}
+                        {{ attempt.isPassed ? 'learn.exercise.passed'|trans : 'learn.exercise.not_passed'|trans }}
+                    {% else %}
+                        {{ 'learn.exercise.freetext.compare_title'|trans }}
+                    {% endif %}
+                </p>
+                {% if selfAssessed %}
+                    <p class="mt-1 text-sm">{{ 'learn.exercise.score'|trans({'%score%': attempt.score}) }}</p>
+                {% else %}
+                    <p class="mt-1 text-sm">{{ 'learn.exercise.freetext.compare_hint'|trans }}</p>
+                {% endif %}
+
+                <div class="mt-4">
+                    <h2 class="text-sm font-semibold">{{ 'learn.exercise.freetext.your_answer'|trans }}</h2>
+                    <p class="mt-1 whitespace-pre-line rounded-md bg-white/70 p-3 text-sm dark:bg-slate-950/50">{{ attempt.answerText }}</p>
+                </div>
+                <div class="mt-4">
+                    <h2 class="text-sm font-semibold">{{ 'learn.exercise.freetext.sample_solution'|trans }}</h2>
+                    <div class="lesson-content mt-1">{{ exercise.sampleSolutionMarkdown|markdown }}</div>
+                </div>
+                <div class="lesson-content mt-4">
+                    {{ exercise.explanationMarkdown|markdown }}
+                </div>
+
+                {% if not selfAssessed %}
+                    <form method="post" action="{{ path('app_learn_exercise_assess', {professionSlug: profession.slug, topicSlug: topic.slug, lessonSlug: lesson.slug, exerciseSlug: exercise.slug, attemptId: attempt.id.toRfc4122()}) }}" class="mt-4 flex flex-wrap gap-2">
+                        <input type="hidden" name="_token" value="{{ csrf_token('learn_exercise_assess_' ~ attempt.id.toRfc4122()) }}">
+                        <button type="submit" name="correct" value="1" class="rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 dark:bg-emerald-600 dark:hover:bg-emerald-500">{{ 'learn.exercise.freetext.assess_correct'|trans }}</button>
+                        <button type="submit" name="correct" value="0" class="rounded-md border border-amber-300 px-4 py-2 text-sm font-medium text-amber-900 hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800 dark:text-amber-100 dark:hover:bg-amber-950">{{ 'learn.exercise.freetext.assess_incorrect'|trans }}</button>
+                    </form>
+                {% endif %}
             </div>
-        </div>
+        {% else %}
+            <div class="mt-6 rounded-lg border p-4 {{ attempt.isPassed ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950' : 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950' }}" role="status">
+                <p class="font-semibold">
+                    {{ attempt.isPassed ? 'learn.exercise.passed'|trans : 'learn.exercise.not_passed'|trans }}
+                </p>
+                <p class="mt-1 text-sm">{{ 'learn.exercise.score'|trans({'%score%': attempt.score}) }}</p>
+                <div class="lesson-content mt-4">
+                    {{ exercise.explanationMarkdown|markdown }}
+                </div>
+            </div>
+        {% endif %}
     {% endif %}
 
-    {% set optionsField = form.selectedOptions %}
-    {{ form_start(form, {action: path('app_learn_exercise', {professionSlug: profession.slug, topicSlug: topic.slug, lessonSlug: lesson.slug, exerciseSlug: exercise.slug}), attr: {class: 'mt-6 space-y-4'}}) }}
-        {{ form_errors(form) }}
-        <fieldset class="rounded-md border border-slate-200 p-3 dark:border-slate-800"{% if optionsField.vars.errors|length > 0 %} aria-describedby="{{ optionsField.vars.id }}_error1"{% endif %}>
-            <legend class="px-1 text-sm font-medium">{{ optionsField.vars.label|trans }}</legend>
-            {{ form_errors(optionsField) }}
-            <div class="mt-2 space-y-2">
-                {% for option in optionsField %}
-                    <label for="{{ option.vars.id }}" class="flex cursor-pointer items-start gap-2 text-sm">
-                        {{ form_widget(option, {attr: optionsField.vars.errors|length > 0 ? {'aria-describedby': optionsField.vars.id ~ '_error1', 'aria-invalid': 'true'} : {}}) }}
-                        <span>{{ option.vars.label }}</span>
-                    </label>
-                {% endfor %}
-            </div>
-        </fieldset>
+    {% if not isFreetext or not attempt or attempt.selfAssessed %}
+        {{ form_start(form, {action: path('app_learn_exercise', {professionSlug: profession.slug, topicSlug: topic.slug, lessonSlug: lesson.slug, exerciseSlug: exercise.slug}), attr: {class: 'mt-6 space-y-4'}}) }}
+            {{ form_errors(form) }}
+            {% if isFreetext %}
+                {{ form_row(form.answerText, {attr: {class: inputClass}}) }}
+            {% else %}
+                {% set optionsField = form.selectedOptions %}
+                <fieldset class="rounded-md border border-slate-200 p-3 dark:border-slate-800"{% if optionsField.vars.errors|length > 0 %} aria-describedby="{{ optionsField.vars.id }}_error1"{% endif %}>
+                    <legend class="px-1 text-sm font-medium">{{ optionsField.vars.label|trans }}</legend>
+                    {{ form_errors(optionsField) }}
+                    <div class="mt-2 space-y-2">
+                        {% for option in optionsField %}
+                            <label for="{{ option.vars.id }}" class="flex cursor-pointer items-start gap-2 text-sm">
+                                {{ form_widget(option, {attr: optionsField.vars.errors|length > 0 ? {'aria-describedby': optionsField.vars.id ~ '_error1', 'aria-invalid': 'true'} : {}}) }}
+                                <span>{{ option.vars.label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            {% endif %}
 
-        <button type="submit" class="rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white">
-            {{ attempt ? 'learn.exercise.retry'|trans : 'learn.exercise.submit'|trans }}
-        </button>
-    {{ form_end(form) }}
+            <button type="submit" class="rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white">
+                {% if attempt %}
+                    {{ 'learn.exercise.retry'|trans }}
+                {% elseif isFreetext %}
+                    {{ 'learn.exercise.freetext.submit'|trans }}
+                {% else %}
+                    {{ 'learn.exercise.submit'|trans }}
+                {% endif %}
+            </button>
+        {{ form_end(form) }}
+    {% endif %}
 
     <p class="mt-8 text-sm">
         <a class="underline" href="{{ path('app_learn_lesson', {professionSlug: profession.slug, topicSlug: topic.slug, lessonSlug: lesson.slug}) }}">

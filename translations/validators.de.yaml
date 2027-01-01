@@ -69,6 +69,7 @@ admin:
         slug_invalid: 'Der Slug darf nur Kleinbuchstaben (inkl. ä, ö, ü, ß), Ziffern und Bindestriche enthalten (max. 120 Zeichen).'
         question_blank: 'Bitte gib die Frage ein.'
         explanation_blank: 'Bitte gib die Erklärung ein.'
+        sample_solution_blank: 'Bitte gib die Musterlösung ein.'
         options_min: 'Bitte gib mindestens zwei Antwortoptionen an.'
         options_correct_required: 'Bitte markiere mindestens eine Antwortoption als richtig.'
         options_single_correct: 'Einfachauswahl-Übungen müssen genau eine richtige Antwortoption haben.'
@@ -77,6 +78,8 @@ admin:
 exercise:
     answer:
         required: 'Bitte wähle mindestens eine Antwort aus.'
+        text_required: 'Bitte gib deine Antwort ein.'
+        text_too_long: 'Deine Antwort darf höchstens {{ limit }} Zeichen lang sein.'
 
 groups:
     validation:

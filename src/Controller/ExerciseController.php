@@ -11,6 +11,7 @@ use App\Entity\Lesson;
 use App\Entity\Profession;
 use App\Entity\Topic;
 use App\Entity\User;
+use App\Enum\ExerciseType;
 use App\Form\ExerciseAnswerType;
 use App\Repository\AttemptRepository;
 use App\Repository\ExerciseRepository;
@@ -23,6 +24,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -60,35 +63,38 @@ final class ExerciseController extends AbstractController
         TopicRepository $topics,
         LessonRepository $lessons,
     ): Response {
-        $profession = $professions->findOneBySlug($professionSlug);
-
-        if (!$profession instanceof Profession || !$profession->isActive()) {
-            throw $this->createNotFoundException('Profession not found.');
-        }
-
-        $topic = $topics->findOneByProfessionAndSlug($profession, $topicSlug);
-
-        if (!$topic instanceof Topic) {
-            throw $this->createNotFoundException('Topic not found.');
-        }
-
-        $lesson = $lessons->findOneByTopicAndSlug($topic, $lessonSlug);
-
-        if (!$lesson instanceof Lesson || !$this->isGranted(LessonVoter::VIEW, $lesson)) {
-            throw $this->createNotFoundException('Lesson not found.');
-        }
-
-        $exercise = $this->exercises->findOneByLessonAndSlug($lesson, $exerciseSlug);
-
-        if (!$exercise instanceof Exercise || !$exercise->getStatus()->isPubliclyVisible()) {
-            throw $this->createNotFoundException('Exercise not found.');
-        }
+        [$profession, $topic, $lesson, $exercise] = $this->resolveExercise(
+            $professionSlug,
+            $topicSlug,
+            $lessonSlug,
+            $exerciseSlug,
+            $professions,
+            $topics,
+            $lessons,
+        );
 
         $form = $this->createForm(ExerciseAnswerType::class, null, ['exercise' => $exercise]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
+
+            if (ExerciseType::Freetext === $exercise->getType()) {
+                $answer = \is_array($data) ? ($data['answerText'] ?? '') : '';
+                $answerText = \is_string($answer) ? trim($answer) : '';
+                $attempt = new Attempt($user, $exercise, ['kind' => Attempt::KIND_FREETEXT, 'text' => $answerText, 'selfAssessed' => false], 0);
+                $this->entityManager->persist($attempt);
+                $this->entityManager->flush();
+
+                return $this->redirectToRoute('app_learn_exercise', [
+                    'professionSlug' => $profession->getSlug(),
+                    'topicSlug' => $topic->getSlug(),
+                    'lessonSlug' => $lesson->getSlug(),
+                    'exerciseSlug' => $exercise->getSlug(),
+                    'attempt' => $attempt->getId()->toRfc4122(),
+                ]);
+            }
+
             $selection = \is_array($data) ? ($data['selectedOptions'] ?? []) : [];
             $selectedIds = [];
 
@@ -125,6 +131,10 @@ final class ExerciseController extends AbstractController
 
         if ($request->isMethod('GET') && '' !== $attemptId) {
             $resultAttempt = $this->attempts->findOneByIdForUserAndExercise($attemptId, $user, $exercise);
+
+            if ($resultAttempt instanceof Attempt && !$resultAttempt->matchesExerciseType()) {
+                $resultAttempt = null;
+            }
         }
 
         return $this->render('learn/exercise.html.twig', [
@@ -135,5 +145,116 @@ final class ExerciseController extends AbstractController
             'form' => $form,
             'attempt' => $resultAttempt,
         ]);
+    }
+
+    #[Route(
+        '/learn/{professionSlug}/{topicSlug}/{lessonSlug}/exercises/{exerciseSlug}/attempts/{attemptId}/assess',
+        name: 'app_learn_exercise_assess',
+        methods: ['POST'],
+        requirements: [
+            'professionSlug' => '[a-z0-9-]+',
+            'topicSlug' => '[a-z0-9-]+',
+            'lessonSlug' => '[a-z0-9-]+',
+            'exerciseSlug' => '[^/]+',
+            'attemptId' => '[0-9a-f-]{36}',
+        ],
+    )]
+    public function assess(
+        string $professionSlug,
+        string $topicSlug,
+        string $lessonSlug,
+        string $exerciseSlug,
+        string $attemptId,
+        Request $request,
+        #[CurrentUser] User $user,
+        ProfessionRepository $professions,
+        TopicRepository $topics,
+        LessonRepository $lessons,
+    ): Response {
+        [$profession, $topic, $lesson, $exercise] = $this->resolveExercise(
+            $professionSlug,
+            $topicSlug,
+            $lessonSlug,
+            $exerciseSlug,
+            $professions,
+            $topics,
+            $lessons,
+        );
+
+        if (ExerciseType::Freetext !== $exercise->getType()) {
+            throw $this->createNotFoundException('Exercise not found.');
+        }
+
+        $attempt = $this->attempts->findOneByIdForUserAndExercise($attemptId, $user, $exercise);
+
+        if (!$attempt instanceof Attempt) {
+            throw $this->createNotFoundException('Attempt not found.');
+        }
+
+        if (!$attempt->isFreetext()) {
+            throw $this->createNotFoundException('Attempt not found.');
+        }
+
+        if (!$this->isCsrfTokenValid('learn_exercise_assess_'.$attempt->getId()->toRfc4122(), $request->request->getString('_token'))) {
+            throw new AccessDeniedHttpException('Invalid CSRF token.');
+        }
+
+        $correct = $request->request->getString('correct');
+
+        if (!\in_array($correct, ['0', '1'], true)) {
+            throw new BadRequestHttpException('Invalid self-assessment.');
+        }
+
+        if (!$attempt->isSelfAssessed()) {
+            $attempt->selfAssess('1' === $correct);
+            $this->entityManager->flush();
+        }
+
+        return $this->redirectToRoute('app_learn_exercise', [
+            'professionSlug' => $profession->getSlug(),
+            'topicSlug' => $topic->getSlug(),
+            'lessonSlug' => $lesson->getSlug(),
+            'exerciseSlug' => $exercise->getSlug(),
+            'attempt' => $attempt->getId()->toRfc4122(),
+        ]);
+    }
+
+    /**
+     * @return array{Profession, Topic, Lesson, Exercise}
+     */
+    private function resolveExercise(
+        string $professionSlug,
+        string $topicSlug,
+        string $lessonSlug,
+        string $exerciseSlug,
+        ProfessionRepository $professions,
+        TopicRepository $topics,
+        LessonRepository $lessons,
+    ): array {
+        $profession = $professions->findOneBySlug($professionSlug);
+
+        if (!$profession instanceof Profession || !$profession->isActive()) {
+            throw $this->createNotFoundException('Profession not found.');
+        }
+
+        $topic = $topics->findOneByProfessionAndSlug($profession, $topicSlug);
+
+        if (!$topic instanceof Topic) {
+            throw $this->createNotFoundException('Topic not found.');
+        }
+
+        $lesson = $lessons->findOneByTopicAndSlug($topic, $lessonSlug);
+
+        if (!$lesson instanceof Lesson || !$this->isGranted(LessonVoter::VIEW, $lesson)) {
+            throw $this->createNotFoundException('Lesson not found.');
+        }
+
+        $exercise = $this->exercises->findOneByLessonAndSlug($lesson, $exerciseSlug);
+
+        if (!$exercise instanceof Exercise || !$exercise->getStatus()->isPubliclyVisible()) {
+            throw $this->createNotFoundException('Exercise not found.');
+        }
+
+        return [$profession, $topic, $lesson, $exercise];
     }
 }

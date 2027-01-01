@@ -50,6 +50,9 @@ class ExerciseRevision
     #[ORM\Column(type: Types::TEXT)]
     private string $explanationMarkdown;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $sampleSolutionMarkdown = null;
+
     /**
      * @var list<array{text: string, isCorrect: bool, sortOrder: int}>
      */
@@ -93,6 +96,7 @@ class ExerciseRevision
         ?\DateTimeImmutable $reviewedAt = null,
         ?string $reviewNote = null,
         \DateTimeImmutable $createdAt = new \DateTimeImmutable(),
+        ?string $sampleSolutionMarkdown = null,
     ) {
         $this->id = Uuid::v7();
         $this->exercise = $exercise;
@@ -102,6 +106,7 @@ class ExerciseRevision
         $this->difficulty = $difficulty;
         $this->questionMarkdown = $questionMarkdown;
         $this->explanationMarkdown = $explanationMarkdown;
+        $this->sampleSolutionMarkdown = $this->normalizeSampleSolution($sampleSolutionMarkdown);
         $this->options = $options;
         $this->source = $source;
         $this->status = $status;
@@ -154,6 +159,11 @@ class ExerciseRevision
     public function getExplanationMarkdown(): string
     {
         return $this->explanationMarkdown;
+    }
+
+    public function getSampleSolutionMarkdown(): ?string
+    {
+        return $this->sampleSolutionMarkdown;
     }
 
     /**
@@ -246,6 +256,7 @@ class ExerciseRevision
         string $explanationMarkdown,
         array $options,
         ContentSource $source,
+        ?string $sampleSolutionMarkdown = null,
     ): void {
         $this->slug = $slug;
         $this->type = $type;
@@ -254,5 +265,17 @@ class ExerciseRevision
         $this->explanationMarkdown = $explanationMarkdown;
         $this->options = $options;
         $this->source = $source;
+        $this->sampleSolutionMarkdown = $this->normalizeSampleSolution($sampleSolutionMarkdown);
+    }
+
+    private function normalizeSampleSolution(?string $sampleSolutionMarkdown): ?string
+    {
+        if (null === $sampleSolutionMarkdown) {
+            return null;
+        }
+
+        $trimmed = trim($sampleSolutionMarkdown);
+
+        return '' === $trimmed ? null : $trimmed;
     }
 }

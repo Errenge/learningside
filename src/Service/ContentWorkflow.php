@@ -138,6 +138,7 @@ final class ContentWorkflow
             $revision->getExplanationMarkdown(),
             $revision->getDifficulty(),
             $revision->getType(),
+            $revision->getSampleSolutionMarkdown(),
         );
         $exercise->syncOptions($revision->getOptionsForSync());
         $exercise->setSource($revision->getSource());

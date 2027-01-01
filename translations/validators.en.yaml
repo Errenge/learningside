@@ -69,6 +69,7 @@ admin:
         slug_invalid: 'The slug must contain only lowercase letters (including ä, ö, ü, ß), digits and hyphens (max. 120 characters).'
         question_blank: 'Please enter the question.'
         explanation_blank: 'Please enter the explanation.'
+        sample_solution_blank: 'Please enter the sample solution.'
         options_min: 'Please provide at least two answer options.'
         options_correct_required: 'Please mark at least one answer option as correct.'
         options_single_correct: 'Single choice exercises must have exactly one correct answer option.'
@@ -77,6 +78,8 @@ admin:
 exercise:
     answer:
         required: 'Please select at least one answer.'
+        text_required: 'Please enter your answer.'
+        text_too_long: 'Your answer must not exceed {{ limit }} characters.'
 
 groups:
     validation:

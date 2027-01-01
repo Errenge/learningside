@@ -502,6 +502,126 @@ final class ImportContentCommandTest extends DatabaseKernelTestCase
         return $this->service(ExerciseRevisionRepository::class);
     }
 
+    public function testImportsFreetextExerciseAndStagesSampleSolutionChange(): void
+    {
+        $file = $this->writeFixture('freetext.yaml', $this->freetextYaml());
+
+        $tester = new CommandTester($this->service(ImportContentCommand::class));
+        self::assertSame(Command::SUCCESS, $tester->execute(['path' => $file]));
+
+        $topic = $this->topicRepository()->findOneBySlug('lf-05');
+        self::assertNotNull($topic);
+        $exercise = $this->exerciseRepository()->findOneByTopicAndSlug($topic, 'freetext-oop');
+        self::assertInstanceOf(Exercise::class, $exercise);
+        self::assertSame(ExerciseType::Freetext, $exercise->getType());
+        self::assertSame('Sample solution.', $exercise->getSampleSolutionMarkdown());
+        self::assertCount(0, $exercise->getOptions());
+        $revision = $this->revisionRepository()->findLatestForExercise($exercise);
+        self::assertInstanceOf(ExerciseRevision::class, $revision);
+        self::assertSame('Sample solution.', $revision->getSampleSolutionMarkdown());
+
+        $em = $this->service(EntityManagerInterface::class);
+        $admin = $this->createUser('admin@example.com', 'SicheresPasswort1!');
+        $admin->addRole(User::ROLE_ADMIN);
+        $exercise->setStatus(ContentStatus::Published);
+        $exercise->setReviewedBy($admin);
+        $exercise->setReviewedAt(new \DateTimeImmutable('2026-01-01'));
+        $revision->setStatus(ContentStatus::Published);
+        $revision->setReviewedBy($admin);
+        $revision->setReviewedAt(new \DateTimeImmutable('2026-01-01'));
+        $em->flush();
+
+        $this->writeFixture('freetext.yaml', str_replace('Sample solution.', 'Updated sample solution.', $this->freetextYaml()));
+        self::assertSame(Command::SUCCESS, $tester->execute(['path' => $file]));
+
+        $em->clear();
+        $reloaded = $this->exerciseRepository()->findOneBy(['slug' => 'freetext-oop']);
+        self::assertInstanceOf(Exercise::class, $reloaded);
+        self::assertSame('Sample solution.', $reloaded->getSampleSolutionMarkdown());
+        $pending = $this->revisionRepository()->findPendingForExercise($reloaded);
+        self::assertInstanceOf(ExerciseRevision::class, $pending);
+        self::assertSame('Updated sample solution.', $pending->getSampleSolutionMarkdown());
+    }
+
+    public function testImportSwitchFromMcToFreetextStagesPendingRevision(): void
+    {
+        $file = $this->writeFixture('valid.yaml', $this->validYaml());
+        $this->runImport($file);
+        $em = $this->service(EntityManagerInterface::class);
+        $admin = $this->createUser('admin@example.com', 'SicheresPasswort1!');
+        $admin->addRole(User::ROLE_ADMIN);
+        $topic = $this->topicRepository()->findOneBySlug('lf-05');
+        self::assertNotNull($topic);
+        $exercise = $this->exerciseRepository()->findOneByTopicAndSlug($topic, 'oop-basics');
+        self::assertInstanceOf(Exercise::class, $exercise);
+        $exercise->setStatus(ContentStatus::Published);
+        $exercise->setReviewedBy($admin);
+        $exercise->setReviewedAt(new \DateTimeImmutable('2026-01-01'));
+        $initialRevision = $this->revisionRepository()->findLatestForExercise($exercise);
+        self::assertInstanceOf(ExerciseRevision::class, $initialRevision);
+        $initialRevision->setStatus(ContentStatus::Published);
+        $initialRevision->setReviewedBy($admin);
+        $initialRevision->setReviewedAt(new \DateTimeImmutable('2026-01-01'));
+        $em->flush();
+
+        $freetextYaml = str_replace('freetext-oop', 'oop-basics', $this->freetextYaml());
+        $this->writeFixture('freetext.yaml', $freetextYaml);
+        $tester = new CommandTester($this->service(ImportContentCommand::class));
+        self::assertSame(Command::SUCCESS, $tester->execute(['path' => $this->fixtureDir.'/freetext.yaml']));
+
+        $em->clear();
+        $reloaded = $this->exerciseRepository()->findOneBy(['slug' => 'oop-basics']);
+        self::assertInstanceOf(Exercise::class, $reloaded);
+        self::assertSame(ContentStatus::Published, $reloaded->getStatus());
+        self::assertSame(ExerciseType::McSingle, $reloaded->getType());
+        self::assertCount(2, $reloaded->getOptions());
+        $pending = $this->revisionRepository()->findPendingForExercise($reloaded);
+        self::assertInstanceOf(ExerciseRevision::class, $pending);
+        self::assertSame(ExerciseType::Freetext, $pending->getType());
+        self::assertSame('Sample solution.', $pending->getSampleSolutionMarkdown());
+        self::assertCount(0, $pending->getOptions());
+    }
+
+    public function testImportRejectsFreetextExerciseWithoutSampleSolution(): void
+    {
+        $yaml = preg_replace('/^[ \t]*sampleSolution:.*$/m', '', $this->freetextYaml());
+        self::assertIsString($yaml);
+        $file = $this->writeFixture('invalid-freetext.yaml', $yaml);
+
+        $tester = new CommandTester($this->service(ImportContentCommand::class));
+        self::assertSame(Command::FAILURE, $tester->execute(['path' => $file]));
+        self::assertStringContainsString('sampleSolution', $tester->getDisplay());
+        self::assertSame(0, $this->exerciseRepository()->count([]));
+    }
+
+    private function freetextYaml(): string
+    {
+        return <<<'YAML'
+profession:
+  slug: fachinformatiker-ae
+  name: Fachinformatiker/-in für Anwendungsentwicklung
+
+area: school
+
+topic:
+  slug: lf-05
+  title: "LF5 - Software zur Verwaltung von Daten anpassen"
+
+lessons:
+  - slug: einstieg-oop
+    title: "Einstieg in die OOP"
+    body: |
+      Einstieg in die objektorientierte Programmierung.
+    exercises:
+      - slug: freetext-oop
+        type: freetext
+        difficulty: medium
+        question: "Erkläre Klasse und Objekt."
+        explanation: "Klassen beschreiben Baupläne, Objekte sind Instanzen."
+        sampleSolution: "Sample solution."
+YAML;
+    }
+
     /**
      * @return list<string>
      */

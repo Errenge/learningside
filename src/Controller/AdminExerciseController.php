@@ -16,6 +16,7 @@ use App\Entity\Upload;
 use App\Entity\User;
 use App\Enum\ContentSource;
 use App\Enum\ContentStatus;
+use App\Enum\ExerciseType;
 use App\Enum\UploadStatus;
 use App\Exception\InvalidContentTransitionException;
 use App\Exception\InvalidUploadTransitionException;
@@ -105,6 +106,8 @@ final class AdminExerciseController extends AbstractController
                 if ($this->exercises->findOneByTopicAndSlug($topic, $slug) instanceof Exercise) {
                     $form->get('slug')->addError($this->formError('admin.error.exercise_slug_taken'));
                 } else {
+                    $isFreetext = ExerciseType::Freetext === $input->type;
+                    $sampleSolution = $isFreetext ? trim($input->sampleSolutionMarkdown) : null;
                     $exercise = new Exercise(
                         $topic,
                         $slug,
@@ -116,7 +119,8 @@ final class AdminExerciseController extends AbstractController
                         ContentSource::Human,
                         $input->lesson,
                     );
-                    $exercise->syncOptions($this->normalizeOptions($input));
+                    $exercise->setSampleSolutionMarkdown($sampleSolution);
+                    $exercise->syncOptions($isFreetext ? [] : $this->normalizeOptions($input));
                     $exercise->setCreatedBy($user);
 
                     if ($upload instanceof Upload) {
@@ -199,7 +203,9 @@ final class AdminExerciseController extends AbstractController
                 if ($existing instanceof Exercise && !$existing->getId()->equals($exercise->getId())) {
                     $editForm->get('slug')->addError($this->formError('admin.error.exercise_slug_taken'));
                 } else {
-                    $options = $this->normalizeOptions($input);
+                    $isFreetext = ExerciseType::Freetext === $input->type;
+                    $options = $isFreetext ? [] : $this->normalizeOptions($input);
+                    $sampleSolution = $isFreetext ? trim($input->sampleSolutionMarkdown) : null;
                     $question = trim($input->questionMarkdown);
                     $explanation = trim($input->explanationMarkdown);
 
@@ -217,6 +223,7 @@ final class AdminExerciseController extends AbstractController
                                 $explanation,
                                 $options,
                                 $exercise->getSource(),
+                                $sampleSolution,
                             );
                         } catch (\InvalidArgumentException) {
                             $stagingFailed = true;
@@ -241,7 +248,7 @@ final class AdminExerciseController extends AbstractController
                     } else {
                         $exercise->setSlug($slug);
                         $exercise->setLesson($input->lesson);
-                        $exercise->updateContent($question, $explanation, $input->difficulty, $input->type);
+                        $exercise->updateContent($question, $explanation, $input->difficulty, $input->type, $sampleSolution);
                         $exercise->syncOptions($options);
                         $this->revisionService->syncCurrentRevision($exercise);
                         $this->entityManager->flush();
@@ -490,6 +497,7 @@ final class AdminExerciseController extends AbstractController
             $input->difficulty = $pending->getDifficulty();
             $input->questionMarkdown = $pending->getQuestionMarkdown();
             $input->explanationMarkdown = $pending->getExplanationMarkdown();
+            $input->sampleSolutionMarkdown = $pending->getSampleSolutionMarkdown() ?? '';
 
             foreach ($this->sortOptions($pending->getOptions()) as $option) {
                 $optionInput = new ExerciseOptionInput();
@@ -506,6 +514,7 @@ final class AdminExerciseController extends AbstractController
         $input->difficulty = $exercise->getDifficulty();
         $input->questionMarkdown = $exercise->getQuestionMarkdown();
         $input->explanationMarkdown = $exercise->getExplanationMarkdown();
+        $input->sampleSolutionMarkdown = $exercise->getSampleSolutionMarkdown() ?? '';
 
         foreach ($this->sortOptions(array_map(
             static fn (ExerciseOption $option): array => [

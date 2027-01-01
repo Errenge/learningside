@@ -207,6 +207,239 @@ final class ExerciseControllerTest extends DatabaseWebTestCase
         self::assertSame(0, $this->attemptRepository()->count([]));
     }
 
+    public function testFreetextExerciseShowsSampleSolutionOnlyAfterSubmissionAndSelfAssessment(): void
+    {
+        $client = self::createClient();
+        [$profession, $topic, $lesson] = $this->createBaseContent();
+        [$exercise] = $this->createExercise($topic, $lesson, 'freetext-oop', ContentStatus::Published, ExerciseType::Freetext);
+        $this->createUser('azubi@example.com', 'SicheresPasswort1!');
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+
+        $crawler = $client->request('GET', self::PATH.'freetext-oop');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Was ist eine Klasse?');
+        $content = (string) $client->getResponse()->getContent();
+        self::assertStringNotContainsString('Musterlösung: Eine Klasse ist der Bauplan, ein Objekt eine Instanz.', $content);
+        self::assertStringNotContainsString('Eine Klasse ist der Bauplan für Objekte.', $content);
+        self::assertSelectorExists('form[name="exercise_answer"] textarea[name="exercise_answer[answerText]"]');
+
+        $client->submit($crawler->filter('form[action="'.self::PATH.'freetext-oop"]')->form(), [
+            'exercise_answer[answerText]' => '   ',
+        ]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Please enter your answer.');
+        self::assertSame(0, $this->attemptRepository()->count([]));
+
+        $crawler = $client->request('GET', self::PATH.'freetext-oop');
+        $client->submit($crawler->filter('form[action="'.self::PATH.'freetext-oop"]')->form(), [
+            'exercise_answer[answerText]' => 'Eine Klasse ist ein Bauplan.',
+        ]);
+        $location = (string) $client->getResponse()->headers->get('Location');
+        self::assertStringStartsWith(self::PATH.'freetext-oop?attempt=', $location);
+        $crawler = $client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Compare your answer with the sample solution');
+        self::assertSelectorTextContains('body', 'Eine Klasse ist ein Bauplan.');
+        self::assertSelectorTextContains('body', 'Musterlösung: Eine Klasse ist der Bauplan, ein Objekt eine Instanz.');
+        self::assertSelectorTextContains('body', 'Eine Klasse ist der Bauplan für Objekte.');
+        self::assertStringNotContainsString('Score:', (string) $client->getResponse()->getContent());
+
+        $attempts = $this->attemptRepository()->findByUserAndExercise($this->findUser(), $exercise);
+        self::assertCount(1, $attempts);
+        $attempt = $attempts[0];
+        self::assertSame(0, $attempt->getScore());
+        self::assertFalse($attempt->isPassed());
+        self::assertFalse($attempt->isSelfAssessed());
+        self::assertSame('Eine Klasse ist ein Bauplan.', $attempt->getAnswerText());
+
+        $token = $crawler->filter('form[action*="/assess"] input[name="_token"]')->attr('value');
+        self::assertIsString($token);
+        $client->request('POST', self::PATH.'freetext-oop/attempts/'.$attempt->getId()->toRfc4122().'/assess', [
+            '_token' => $token,
+            'correct' => '1',
+        ]);
+        self::assertResponseRedirects(self::PATH.'freetext-oop?attempt='.$attempt->getId()->toRfc4122());
+        $client->followRedirect();
+        self::assertSelectorTextContains('body', 'Correct! You passed this exercise.');
+        self::assertSelectorTextContains('body', 'Score: 100 / 100');
+        self::assertSelectorNotExists('form[action*="/assess"]');
+        self::assertSelectorTextContains('body', 'Try again');
+
+        $this->entityManager()->clear();
+        $attempts = $this->attemptRepository()->findByUserAndExercise($this->findUser(), $exercise);
+        self::assertCount(1, $attempts);
+        self::assertSame(100, $attempts[0]->getScore());
+        self::assertTrue($attempts[0]->isPassed());
+        self::assertTrue($attempts[0]->isSelfAssessed());
+        self::assertTrue($attempts[0]->isFreetext());
+
+        // A second self-assessment must not change the result.
+        $client->request('POST', self::PATH.'freetext-oop/attempts/'.$attempt->getId()->toRfc4122().'/assess', [
+            '_token' => $token,
+            'correct' => '0',
+        ]);
+        self::assertResponseRedirects(self::PATH.'freetext-oop?attempt='.$attempt->getId()->toRfc4122());
+        $client->followRedirect();
+        self::assertSelectorTextContains('body', 'Correct! You passed this exercise.');
+        self::assertSelectorTextContains('body', 'Score: 100 / 100');
+        $this->entityManager()->clear();
+        $attempts = $this->attemptRepository()->findByUserAndExercise($this->findUser(), $exercise);
+        self::assertCount(1, $attempts);
+        self::assertSame(100, $attempts[0]->getScore());
+        self::assertTrue($attempts[0]->isPassed());
+
+        $client->request('GET', '/learn/'.$profession->getSlug().'/'.$topic->getSlug().'/'.$lesson->getSlug());
+        self::assertSelectorNotExists('a[href="'.self::PATH.'freetext-oop"]');
+    }
+
+    public function testFreetextIncorrectSelfAssessmentCanBeRetried(): void
+    {
+        $client = self::createClient();
+        [, $topic, $lesson] = $this->createBaseContent();
+        [$exercise] = $this->createExercise($topic, $lesson, 'freetext-oop', ContentStatus::Published, ExerciseType::Freetext);
+        $this->createUser('azubi@example.com', 'SicheresPasswort1!');
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+
+        $crawler = $client->request('GET', self::PATH.'freetext-oop');
+        $client->submit($crawler->filter('form[action="'.self::PATH.'freetext-oop"]')->form(), [
+            'exercise_answer[answerText]' => 'First attempt.',
+        ]);
+        $crawler = $client->followRedirect();
+        $token = $crawler->filter('form[action*="/assess"] input[name="_token"]')->attr('value');
+        self::assertIsString($token);
+        $attempt = $this->attemptRepository()->findByUserAndExercise($this->findUser(), $exercise)[0];
+        $client->request('POST', self::PATH.'freetext-oop/attempts/'.$attempt->getId()->toRfc4122().'/assess', [
+            '_token' => $token,
+            'correct' => '0',
+        ]);
+        $crawler = $client->followRedirect();
+        self::assertSelectorTextContains('body', 'Not passed yet. Read the explanation and try again.');
+        self::assertSelectorTextContains('body', 'Score: 0 / 100');
+        self::assertSelectorExists('form[action="'.self::PATH.'freetext-oop"] textarea[name="exercise_answer[answerText]"]');
+
+        $client->submit($crawler->filter('form[action="'.self::PATH.'freetext-oop"]')->form(), [
+            'exercise_answer[answerText]' => 'Second attempt.',
+        ]);
+        $crawler = $client->followRedirect();
+        $token = $crawler->filter('form[action*="/assess"] input[name="_token"]')->attr('value');
+        self::assertIsString($token);
+        $attempts = $this->attemptRepository()->findByUserAndExercise($this->findUser(), $exercise);
+        self::assertCount(2, $attempts);
+        $pendingAttempts = array_values(array_filter($attempts, static fn (Attempt $attempt): bool => !$attempt->isSelfAssessed()));
+        self::assertCount(1, $pendingAttempts);
+        $secondAttempt = $pendingAttempts[0];
+        $client->request('POST', self::PATH.'freetext-oop/attempts/'.$secondAttempt->getId()->toRfc4122().'/assess', [
+            '_token' => $token,
+            'correct' => '1',
+        ]);
+        $client->followRedirect();
+        self::assertSelectorTextContains('body', 'Correct! You passed this exercise.');
+    }
+
+    public function testMismatchedAttemptAfterTypeSwitchIsHiddenAndNotAssessable(): void
+    {
+        $client = self::createClient();
+        [, $topic, $lesson] = $this->createBaseContent();
+        [$freetext] = $this->createExercise($topic, $lesson, 'freetext-oop', ContentStatus::Published, ExerciseType::Freetext);
+        [$mc] = $this->createExercise($topic, $lesson, 'mc-oop', ContentStatus::Published);
+        $user = $this->createUser('azubi@example.com', 'SicheresPasswort1!');
+        $em = $this->entityManager();
+        $oldMcAttempt = new Attempt($user, $freetext, ['selectedOptionIds' => []], 100);
+        $oldFreetextAttempt = new Attempt($user, $mc, ['kind' => Attempt::KIND_FREETEXT, 'text' => 'Old answer', 'selfAssessed' => false], 0);
+        $em->persist($oldMcAttempt);
+        $em->persist($oldFreetextAttempt);
+        $em->flush();
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+
+        $client->request('GET', self::PATH.'freetext-oop?attempt='.$oldMcAttempt->getId()->toRfc4122());
+        self::assertResponseIsSuccessful();
+        $content = (string) $client->getResponse()->getContent();
+        self::assertStringNotContainsString('Musterlösung: Eine Klasse ist der Bauplan, ein Objekt eine Instanz.', $content);
+        self::assertSelectorNotExists('form[action*="/assess"]');
+        self::assertSelectorNotExists('button[name="correct"]');
+
+        $client->request('GET', self::PATH.'mc-oop?attempt='.$oldFreetextAttempt->getId()->toRfc4122());
+        self::assertResponseIsSuccessful();
+        self::assertStringNotContainsString('Eine Klasse ist der Bauplan für Objekte.', (string) $client->getResponse()->getContent());
+        self::assertSelectorNotExists('form[action*="/assess"]');
+
+        $client->request('POST', self::PATH.'freetext-oop/attempts/'.$oldMcAttempt->getId()->toRfc4122().'/assess', [
+            '_token' => 'invalid',
+            'correct' => '0',
+        ]);
+        self::assertResponseStatusCodeSame(404);
+
+        $client->request('POST', self::PATH.'mc-oop/attempts/'.$oldFreetextAttempt->getId()->toRfc4122().'/assess', [
+            '_token' => 'invalid',
+            'correct' => '1',
+        ]);
+        self::assertResponseStatusCodeSame(404);
+
+        $this->entityManager()->clear();
+        $mcAttempts = $this->attemptRepository()->findByUserAndExercise($this->findUser(), $freetext);
+        self::assertCount(1, $mcAttempts);
+        self::assertSame(100, $mcAttempts[0]->getScore());
+        self::assertTrue($mcAttempts[0]->isPassed());
+        self::assertSame(['selectedOptionIds' => []], $mcAttempts[0]->getAnswer());
+
+        $freetextAttempts = $this->attemptRepository()->findByUserAndExercise($this->findUser(), $mc);
+        self::assertCount(1, $freetextAttempts);
+        self::assertFalse($freetextAttempts[0]->isSelfAssessed());
+        self::assertSame(0, $freetextAttempts[0]->getScore());
+    }
+
+    public function testAssessRejectsInvalidCsrfForeignAttemptInvalidValueAndNonFreetext(): void
+    {
+        $client = self::createClient();
+        [, $topic, $lesson] = $this->createBaseContent();
+        [$freetext] = $this->createExercise($topic, $lesson, 'freetext-oop', ContentStatus::Published, ExerciseType::Freetext);
+        [$mc] = $this->createExercise($topic, $lesson, 'mc-oop', ContentStatus::Published);
+        $user = $this->createUser('azubi@example.com', 'SicheresPasswort1!');
+        $other = $this->createUser('other@example.com', 'SicheresPasswort1!');
+        $em = $this->entityManager();
+        $ownAttempt = new Attempt($user, $freetext, ['kind' => Attempt::KIND_FREETEXT, 'text' => 'Answer', 'selfAssessed' => false], 0);
+        $foreignAttempt = new Attempt($other, $freetext, ['kind' => Attempt::KIND_FREETEXT, 'text' => 'Other', 'selfAssessed' => false], 0);
+        $mcAttempt = new Attempt($user, $mc, ['selectedOptionIds' => []], 0);
+        $em->persist($ownAttempt);
+        $em->persist($foreignAttempt);
+        $em->persist($mcAttempt);
+        $em->flush();
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+
+        $client->request('POST', self::PATH.'freetext-oop/attempts/'.$ownAttempt->getId()->toRfc4122().'/assess', [
+            '_token' => 'invalid',
+            'correct' => '1',
+        ]);
+        self::assertResponseStatusCodeSame(403);
+
+        $client->request('GET', self::PATH.'freetext-oop?attempt='.$ownAttempt->getId()->toRfc4122());
+        $token = $client->getCrawler()->filter('form[action*="/assess"] input[name="_token"]')->attr('value');
+        self::assertIsString($token);
+        $client->request('POST', self::PATH.'freetext-oop/attempts/'.$ownAttempt->getId()->toRfc4122().'/assess', [
+            '_token' => $token,
+            'correct' => 'maybe',
+        ]);
+        self::assertResponseStatusCodeSame(400);
+
+        $client->request('POST', self::PATH.'freetext-oop/attempts/'.$foreignAttempt->getId()->toRfc4122().'/assess', [
+            '_token' => $token,
+            'correct' => '1',
+        ]);
+        self::assertResponseStatusCodeSame(404);
+
+        $client->request('POST', self::PATH.'mc-oop/attempts/'.$mcAttempt->getId()->toRfc4122().'/assess', [
+            '_token' => $token,
+            'correct' => '1',
+        ]);
+        self::assertResponseStatusCodeSame(404);
+
+        $this->entityManager()->clear();
+        $attempts = $this->attemptRepository()->findByUserAndExercise($this->findUser(), $freetext);
+        self::assertCount(1, $attempts);
+        self::assertFalse($attempts[0]->isSelfAssessed());
+        self::assertSame(0, $attempts[0]->getScore());
+    }
+
     public function testOwnAttemptFromOtherExerciseIsNotShown(): void
     {
         $client = self::createClient();
@@ -376,11 +609,16 @@ final class ExerciseControllerTest extends DatabaseWebTestCase
             $lesson,
         );
         $optionIds = [];
-        $optionIds[] = $exercise->addOption('Ein Bauplan für Objekte', true, 0)->getId()->toRfc4122();
-        $optionIds[] = $exercise->addOption('Eine konkrete Instanz', false, 1)->getId()->toRfc4122();
 
-        if (ExerciseType::McMultiple === $type) {
-            $optionIds[] = $exercise->addOption('Eine Datenbanktabelle', true, 2)->getId()->toRfc4122();
+        if (ExerciseType::Freetext === $type) {
+            $exercise->setSampleSolutionMarkdown('Musterlösung: Eine Klasse ist der Bauplan, ein Objekt eine Instanz.');
+        } else {
+            $optionIds[] = $exercise->addOption('Ein Bauplan für Objekte', true, 0)->getId()->toRfc4122();
+            $optionIds[] = $exercise->addOption('Eine konkrete Instanz', false, 1)->getId()->toRfc4122();
+
+            if (ExerciseType::McMultiple === $type) {
+                $optionIds[] = $exercise->addOption('Eine Datenbanktabelle', true, 2)->getId()->toRfc4122();
+            }
         }
 
         $em->persist($exercise);

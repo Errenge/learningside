@@ -56,6 +56,9 @@ class Exercise
     #[ORM\Column(type: Types::TEXT)]
     private string $explanationMarkdown;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $sampleSolutionMarkdown = null;
+
     #[ORM\Column(enumType: ContentStatus::class)]
     private ContentStatus $status;
 
@@ -199,6 +202,25 @@ class Exercise
     public function getExplanationMarkdown(): string
     {
         return $this->explanationMarkdown;
+    }
+
+    public function getSampleSolutionMarkdown(): ?string
+    {
+        return $this->sampleSolutionMarkdown;
+    }
+
+    public function setSampleSolutionMarkdown(?string $sampleSolutionMarkdown): bool
+    {
+        $normalized = $this->normalizeSampleSolution($sampleSolutionMarkdown);
+
+        if ($this->sampleSolutionMarkdown === $normalized) {
+            return false;
+        }
+
+        $this->sampleSolutionMarkdown = $normalized;
+        $this->touch();
+
+        return true;
     }
 
     public function getStatus(): ContentStatus
@@ -358,21 +380,24 @@ class Exercise
     /**
      * Updates the content fields and marks the exercise as changed.
      *
-     * @return bool true when question, explanation, difficulty or type actually changed
+     * @return bool true when question, explanation, difficulty, type or sample solution actually changed
      */
     public function updateContent(
         string $questionMarkdown,
         string $explanationMarkdown,
         Difficulty $difficulty,
-        ?ExerciseType $type = null,
+        ?ExerciseType $type,
+        ?string $sampleSolutionMarkdown,
     ): bool {
         $type ??= $this->type;
+        $normalizedSampleSolution = $this->normalizeSampleSolution($sampleSolutionMarkdown);
 
         if (
             $this->questionMarkdown === $questionMarkdown
             && $this->explanationMarkdown === $explanationMarkdown
             && $this->difficulty === $difficulty
             && $this->type === $type
+            && $this->sampleSolutionMarkdown === $normalizedSampleSolution
         ) {
             return false;
         }
@@ -381,9 +406,21 @@ class Exercise
         $this->explanationMarkdown = $explanationMarkdown;
         $this->difficulty = $difficulty;
         $this->type = $type;
+        $this->sampleSolutionMarkdown = $normalizedSampleSolution;
         $this->touch();
 
         return true;
+    }
+
+    private function normalizeSampleSolution(?string $sampleSolutionMarkdown): ?string
+    {
+        if (null === $sampleSolutionMarkdown) {
+            return null;
+        }
+
+        $trimmed = trim($sampleSolutionMarkdown);
+
+        return '' === $trimmed ? null : $trimmed;
     }
 
     public function markUpdated(): void

@@ -175,6 +175,14 @@ learn:
         passed: 'Richtig! Du hast die Übung bestanden.'
         not_passed: 'Noch nicht bestanden. Lies die Erklärung und versuche es nochmal.'
         score: 'Punkte: %score% / 100'
+        freetext:
+            submit: 'Antwort abgeben und Musterlösung anzeigen'
+            compare_title: 'Vergleiche deine Antwort mit der Musterlösung'
+            compare_hint: 'Bewerte dann selbst: Hat deine Antwort die wesentlichen Punkte getroffen?'
+            your_answer: 'Deine Antwort'
+            sample_solution: 'Musterlösung'
+            assess_correct: 'Meine Antwort war im Wesentlichen richtig'
+            assess_incorrect: 'Meine Antwort war noch nicht richtig'
         back: '← Zurück zu %lesson%'
 
 daily_fact:
@@ -407,6 +415,8 @@ admin:
             difficulty: Schwierigkeit
             question: Frage
             explanation: Erklärung
+            sample_solution: Musterlösung
+            sample_solution_help: 'Pflicht für Freitext-Übungen. Wird Lernenden nach dem Absenden ihrer Antwort angezeigt.'
             options: Antwortoptionen
             option_legend: 'Option %number%'
             option_text: 'Text der Option'
@@ -484,12 +494,15 @@ exercise:
     type:
         mc_single: Einfachauswahl
         mc_multiple: Mehrfachauswahl
+        freetext: Freitext
     difficulty:
         easy: Leicht
         medium: Mittel
         hard: Schwer
     answer:
         label: 'Wähle deine Antwort(en)'
+        text_label: 'Deine Antwort'
+        text_help: 'Formuliere deine Antwort in eigenen Worten. Nach dem Absenden siehst du die Musterlösung.'
 
 form:
     markdown_help: 'Einfache Formatierung mit Textzeichen (Markdown), z. B. **fett**, *kursiv*, Aufzählung mit "- " und `Code`.'

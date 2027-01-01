@@ -213,6 +213,16 @@ final class McScoringServiceTest extends TestCase
         $this->service->score($exercise, []);
     }
 
+    public function testFreeTextExerciseCannotBeAutoScored(): void
+    {
+        [$exercise] = $this->createExercise(ExerciseType::Freetext, []);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Free text exercises are self-assessed');
+
+        $this->service->score($exercise, []);
+    }
+
     /**
      * @param list<array{string, bool}> $options
      *
