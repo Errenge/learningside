@@ -8,11 +8,13 @@ use App\Entity\Exercise;
 use App\Entity\Topic;
 use App\Entity\User;
 use App\Exception\InvalidContentTransitionException;
+use App\Exception\InvalidUploadTransitionException;
 use App\Repository\ExerciseRepository;
 use App\Repository\TopicRepository;
 use App\Repository\UserRepository;
 use App\Service\ContentWorkflow;
 use App\Service\ExerciseRevisionService;
+use App\Service\UploadWorkflow;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -39,6 +41,7 @@ final class PublishExerciseCommand extends Command
         private readonly EntityManagerInterface $entityManager,
         private readonly ContentWorkflow $workflow,
         private readonly ExerciseRevisionService $revisionService,
+        private readonly UploadWorkflow $uploadWorkflow,
     ) {
         parent::__construct();
     }
@@ -128,7 +131,13 @@ final class PublishExerciseCommand extends Command
                 $this->workflow->publishExercise($exercise, $reviewer);
                 $this->revisionService->ensurePublishedRevision($exercise);
             }
-        } catch (InvalidContentTransitionException|\InvalidArgumentException $exception) {
+
+            $upload = $exercise->getCreatedFromUpload();
+
+            if (null !== $upload) {
+                $this->uploadWorkflow->markConverted($upload);
+            }
+        } catch (InvalidContentTransitionException|InvalidUploadTransitionException|\InvalidArgumentException $exception) {
             $io->error($exception->getMessage());
 
             return Command::FAILURE;

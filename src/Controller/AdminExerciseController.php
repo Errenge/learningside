@@ -12,17 +12,22 @@ use App\Entity\ExerciseOption;
 use App\Entity\ExerciseRevision;
 use App\Entity\Lesson;
 use App\Entity\Topic;
+use App\Entity\Upload;
 use App\Entity\User;
 use App\Enum\ContentSource;
 use App\Enum\ContentStatus;
+use App\Enum\UploadStatus;
 use App\Exception\InvalidContentTransitionException;
+use App\Exception\InvalidUploadTransitionException;
 use App\Form\ExerciseEditType;
 use App\Form\RejectContentType;
 use App\Repository\ExerciseRepository;
 use App\Repository\ExerciseRevisionRepository;
 use App\Repository\LessonRepository;
+use App\Repository\UploadRepository;
 use App\Service\ContentWorkflow;
 use App\Service\ExerciseRevisionService;
+use App\Service\UploadWorkflow;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -42,8 +47,10 @@ final class AdminExerciseController extends AbstractController
         private readonly ExerciseRepository $exercises,
         private readonly ExerciseRevisionRepository $revisions,
         private readonly LessonRepository $lessons,
+        private readonly UploadRepository $uploads,
         private readonly ExerciseRevisionService $revisionService,
         private readonly ContentWorkflow $workflow,
+        private readonly UploadWorkflow $uploadWorkflow,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -63,9 +70,24 @@ final class AdminExerciseController extends AbstractController
     #[Route('/admin/exercises/new', name: 'app_admin_exercise_new', methods: ['GET', 'POST'])]
     public function new(Request $request, #[CurrentUser] User $user): Response
     {
+        $upload = $this->resolveUpload($request);
+
+        if ($upload instanceof Upload && !$this->uploadWorkflow->canCreateExercise($upload)) {
+            $this->addFlash('error', 'admin.error.upload_not_available');
+
+            return $this->redirectToRoute('app_admin_upload_show', ['id' => $upload->getId()->toRfc4122()]);
+        }
+
         $input = new ExerciseEditInput();
         $input->options = [new ExerciseOptionInput(), new ExerciseOptionInput()];
-        $form = $this->createForm(ExerciseEditType::class, $input);
+
+        if ($upload instanceof Upload && null !== $upload->getTopic()) {
+            $input->topic = $upload->getTopic();
+        }
+
+        $form = $this->createForm(ExerciseEditType::class, $input, [
+            'action' => $this->generateUrl('app_admin_exercise_new', $upload instanceof Upload ? ['upload' => $upload->getId()->toRfc4122()] : []),
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -97,6 +119,14 @@ final class AdminExerciseController extends AbstractController
                     $exercise->syncOptions($this->normalizeOptions($input));
                     $exercise->setCreatedBy($user);
 
+                    if ($upload instanceof Upload) {
+                        $exercise->setCreatedFromUpload($upload);
+
+                        if (UploadStatus::New === $upload->getStatus()) {
+                            $this->uploadWorkflow->startReview($upload, $user);
+                        }
+                    }
+
                     $this->entityManager->persist($exercise);
                     $this->revisionService->recordInitialRevision($exercise);
                     $this->entityManager->flush();
@@ -109,6 +139,7 @@ final class AdminExerciseController extends AbstractController
 
         return $this->render('admin/exercises/new.html.twig', [
             'form' => $form,
+            'upload' => $upload,
         ]);
     }
 
@@ -293,6 +324,16 @@ final class AdminExerciseController extends AbstractController
                 $this->workflow->publishExercise($exercise, $user);
                 $this->revisionService->ensurePublishedRevision($exercise);
             }
+
+            $upload = $exercise->getCreatedFromUpload();
+
+            if (null !== $upload) {
+                $this->uploadWorkflow->markConverted($upload);
+            }
+        } catch (InvalidUploadTransitionException) {
+            $this->addFlash('error', 'admin.error.upload_not_convertible');
+
+            return $this->redirectToRoute('app_admin_exercise_edit', ['id' => $exercise->getId()->toRfc4122()]);
         } catch (InvalidContentTransitionException) {
             $this->addFlash('error', 'admin.workflow.invalid_transition');
 
@@ -399,6 +440,23 @@ final class AdminExerciseController extends AbstractController
         }
 
         return $exercise;
+    }
+
+    private function resolveUpload(Request $request): ?Upload
+    {
+        $uploadId = $request->query->getString('upload');
+
+        if ('' === $uploadId) {
+            return null;
+        }
+
+        $upload = $this->uploads->findOneById($uploadId);
+
+        if (!$upload instanceof Upload) {
+            throw $this->createNotFoundException('Upload not found.');
+        }
+
+        return $upload;
     }
 
     private function lessonMatchesTopic(?Lesson $lesson, Topic $topic): bool

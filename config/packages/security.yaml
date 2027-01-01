@@ -40,6 +40,7 @@ security:
 
     # Only the first matching rule is applied.
     access_control:
+        - { path: ^/admin/uploads, roles: [ROLE_MODERATOR, ROLE_GROUP_MANAGER] }
         - { path: ^/admin, roles: ROLE_MODERATOR }
         - { path: ^/groups, roles: ROLE_GROUP_MANAGER }
 

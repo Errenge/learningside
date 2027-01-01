@@ -51,6 +51,14 @@
                 </dd>
             </div>
         {% endif %}
+        {% if exercise.createdFromUpload %}
+            <div>
+                <dt class="text-slate-500 dark:text-slate-400">{{ 'admin.exercises.origin_upload'|trans }}</dt>
+                <dd class="mt-0.5 break-all">
+                    <a class="underline" href="{{ path('app_admin_upload_show', {id: exercise.createdFromUpload.id.toRfc4122()}) }}">{{ exercise.createdFromUpload.originalName }}</a>
+                </dd>
+            </div>
+        {% endif %}
     </dl>
 
     {% if exercise.reviewNote %}

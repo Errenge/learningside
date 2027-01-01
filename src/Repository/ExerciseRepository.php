@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\Exercise;
 use App\Entity\Lesson;
 use App\Entity\Topic;
+use App\Entity\Upload;
 use App\Enum\ContentStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -55,6 +56,19 @@ final class ExerciseRepository extends ServiceEntityRepository
     }
 
     /**
+     * Exercises created from a given upload (reproducible origin).
+     *
+     * @return list<Exercise>
+     */
+    public function findByCreatedFromUpload(Upload $upload): array
+    {
+        /** @var list<Exercise> $result */
+        $result = $this->findBy(['createdFromUpload' => $upload], ['createdAt' => 'ASC']);
+
+        return $result;
+    }
+
+    /**
      * @return list<Exercise>
      */
     public function findPublishedByTopic(Topic $topic): array
@@ -73,6 +87,8 @@ final class ExerciseRepository extends ServiceEntityRepository
         $builder = $this->createQueryBuilder('e')
             ->leftJoin('e.sourceExercise', 's')
             ->addSelect('s')
+            ->leftJoin('e.createdFromUpload', 'u')
+            ->addSelect('u')
             ->orderBy('e.updatedAt', 'DESC')
             ->addOrderBy('e.slug', 'ASC');
 

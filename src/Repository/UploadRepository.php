@@ -37,8 +37,19 @@ final class UploadRepository extends ServiceEntityRepository
      */
     public function findByUploader(User $uploader): array
     {
+        $builder = $this->createQueryBuilder('u')
+            ->leftJoin('u.uploadedBy', 'uploader')
+            ->addSelect('uploader')
+            ->leftJoin('u.profession', 'profession')
+            ->addSelect('profession')
+            ->leftJoin('u.topic', 'topic')
+            ->addSelect('topic')
+            ->andWhere('u.uploadedBy = :uploader')
+            ->setParameter('uploader', $uploader->getId(), 'uuid')
+            ->orderBy('u.createdAt', 'DESC');
+
         /** @var list<Upload> $result */
-        $result = $this->findBy(['uploadedBy' => $uploader], ['createdAt' => 'DESC']);
+        $result = $builder->getQuery()->getResult();
 
         return $result;
     }
@@ -57,5 +68,33 @@ final class UploadRepository extends ServiceEntityRepository
             ->setParameter('statuses', [UploadStatus::New->value, UploadStatus::InReview->value, UploadStatus::Converted->value])
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    /**
+     * All uploads for the review queue, optionally filtered by status.
+     *
+     * @return list<Upload>
+     */
+    public function findForReview(?UploadStatus $status = null): array
+    {
+        $builder = $this->createQueryBuilder('u')
+            ->leftJoin('u.uploadedBy', 'uploader')
+            ->addSelect('uploader')
+            ->leftJoin('u.assignedTo', 'assignee')
+            ->addSelect('assignee')
+            ->leftJoin('u.profession', 'profession')
+            ->addSelect('profession')
+            ->leftJoin('u.topic', 'topic')
+            ->addSelect('topic')
+            ->orderBy('u.createdAt', 'DESC');
+
+        if (null !== $status) {
+            $builder->andWhere('u.status = :status')->setParameter('status', $status->value);
+        }
+
+        /** @var list<Upload> $result */
+        $result = $builder->getQuery()->getResult();
+
+        return $result;
     }
 }

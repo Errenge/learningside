@@ -11,6 +11,7 @@ nav:
     logout: 'Log out'
     groups: Groups
     uploads: Uploads
+    upload_review: 'Review uploads'
     register: Register
     language: Language
     admin: Admin
@@ -208,6 +209,7 @@ admin:
         lessons: Lessons
         exercises: Exercises
         facts: Facts
+        uploads: Uploads
     dashboard:
         title: 'Admin dashboard'
         intro: 'Manage content and review pending items.'
@@ -238,6 +240,7 @@ admin:
         submit_for_review: 'Submit for review'
         publish: Publish
         reject: Reject
+        archive: Archive
         review: Review
         no_actions: 'No actions'
         confirm_publish: 'Publish this content?'
@@ -312,6 +315,8 @@ admin:
         revert: 'Restore as pending change'
         origin: Origin
         origin_note: 'Origin: created from'
+        origin_upload: 'Created from upload'
+        upload_source: 'Creating exercise from upload'
         derived_note: 'New exercise created from this one'
         history_link: History
         history_title: 'Version history'
@@ -331,6 +336,59 @@ admin:
         draft_hint: 'This draft has not been submitted for review yet.'
         review_hint: 'Review the content, then publish or reject it. Rejecting requires a reason.'
         published_hint: 'This fact is published. Changing text, source, source URL or origin sends it back to review and clears the previous review.'
+    uploads:
+        title: Uploads
+        intro: 'Review uploaded files, categorise them and create exercises from them.'
+        empty: 'No uploads found.'
+        file: File
+        uploader: Uploader
+        category: 'Profession / Topic'
+        assigned_to: 'Assigned to'
+        unassigned: Unassigned
+        open: Open
+        back: 'Back to uploads'
+        uploaded_at: 'Uploaded at'
+        file_type: 'File type'
+        file_size: Size
+        rights_confirmed: 'Rights confirmed at'
+        note: 'Note from uploader'
+        preview_button: Preview
+        preview_open: 'Open in new tab'
+        preview_close: Close
+        preview_alt: 'Preview of %name%'
+        create_exercise: 'Create exercise from upload'
+        workflow_title: Review
+        workflow_hint_new: 'This upload is new. You can categorise it or create an exercise from it right away; creating an exercise starts the review automatically. Starting the review marks it as in progress; rejecting or archiving is also possible directly.'
+        workflow_hint_in_review: 'This upload is in review. You can create an exercise from it, reject it or archive it.'
+        workflow_hint_converted: 'An exercise was created from this upload.'
+        workflow_hint_rejected: 'This upload was rejected. The uploader sees the reason in their upload list.'
+        workflow_hint_archived: 'This upload was archived.'
+        start_review: 'Start review'
+        reject_title: 'Reject upload'
+        reject_hint: 'Rejecting requires a reason. The uploader sees the status and reason in their upload list.'
+        archive_title: Archive
+        archive_confirm: 'Archive this upload?'
+        categorize_title: 'Categorisation and assignment'
+        categorize_hint: 'Sort the upload manually by profession and topic and assign it to a staff member.'
+        profession: Profession
+        topic: Topic
+        linked_exercises: 'Exercises created from this upload'
+        linked_exercises_empty: 'No exercises created from this upload yet.'
+        form:
+            profession: Profession
+            profession_none: 'No profession'
+            topic: Topic
+            topic_none: 'No topic'
+            assigned_to: 'Assigned to'
+            assigned_none: 'Not assigned'
+        flash:
+            review_started: 'Review started.'
+            rejected: 'Upload rejected.'
+            archived: 'Upload archived.'
+            categorization_saved: 'Categorisation saved.'
+        error:
+            topic_profession_mismatch: 'The selected topic does not belong to the selected profession.'
+            assigned_not_staff: 'Only active staff members can be assigned.'
     form:
         lesson:
             topic: Topic
@@ -419,6 +477,8 @@ admin:
         exercise_revision_not_found: 'The selected version was not found.'
         exercise_revert_invalid: 'This version cannot be restored as a pending change.'
         fact_key_taken: 'A fact with this key already exists.'
+        upload_not_available: 'Exercises cannot be created from rejected or archived uploads.'
+        upload_not_convertible: 'The exercise cannot be published because its source upload is rejected or archived.'
 
 exercise:
     type:
@@ -625,7 +685,12 @@ uploads:
     new_button: 'Upload file'
     list_title: 'Uploaded files'
     empty: 'You have not uploaded any files yet.'
+    category: Category
+    rejection_reason: 'Reason for rejection'
     download: 'Download'
+    preview: 'Open in new tab'
+    view:
+        open_original: 'Open original'
     status:
         new: New
         in_review: 'In review'

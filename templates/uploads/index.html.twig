@@ -40,8 +40,22 @@
                                 {% if upload.note %}
                                     <p class="mt-2 text-sm text-slate-700 dark:text-slate-300">{{ upload.note }}</p>
                                 {% endif %}
+                                {% if upload.profession %}
+                                    <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">
+                                        {{ 'uploads.category'|trans }}: {{ upload.profession.name }}{% if upload.topic %} / {{ upload.topic.title }}{% endif %}
+                                    </p>
+                                {% endif %}
+                                {% if upload.reviewNote %}
+                                    <p class="mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100">
+                                        <span class="font-semibold">{{ 'uploads.rejection_reason'|trans }}:</span>
+                                        <span class="whitespace-pre-line">{{ upload.reviewNote }}</span>
+                                    </p>
+                                {% endif %}
                             </div>
-                            <a class="btn-secondary shrink-0" href="{{ path('app_upload_download', {id: upload.id.toRfc4122()}) }}">{{ 'uploads.download'|trans }}</a>
+                            <div class="flex shrink-0 flex-wrap gap-2">
+                                <a class="btn-secondary" href="{{ upload.mimeType starts with 'image/' ? path('app_upload_view', {id: upload.id.toRfc4122()}) : path('app_upload_preview', {id: upload.id.toRfc4122()}) }}" target="_blank" rel="noopener">{{ 'uploads.preview'|trans }}</a>
+                                <a class="btn-secondary" href="{{ path('app_upload_download', {id: upload.id.toRfc4122()}) }}">{{ 'uploads.download'|trans }}</a>
+                            </div>
                         </div>
                     </li>
                 {% endfor %}

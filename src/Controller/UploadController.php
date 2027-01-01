@@ -29,6 +29,16 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[IsGranted(User::ROLE_USER)]
 final class UploadController extends AbstractController
 {
+    /**
+     * @var list<string>
+     */
+    private const array PREVIEWABLE_MIME_TYPES = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'application/pdf',
+    ];
+
     public function __construct(
         private readonly UploadRepository $uploads,
         private readonly UploadService $uploadService,
@@ -84,6 +94,46 @@ final class UploadController extends AbstractController
     #[Route('/uploads/{id}/file', name: 'app_upload_download', methods: ['GET'])]
     public function download(string $id): Response
     {
+        $upload = $this->findAuthorizedUpload($id);
+
+        return $this->fileResponse($upload, ResponseHeaderBag::DISPOSITION_ATTACHMENT);
+    }
+
+    #[Route('/uploads/{id}/preview', name: 'app_upload_preview', methods: ['GET'])]
+    public function preview(string $id): Response
+    {
+        $upload = $this->findAuthorizedUpload($id);
+
+        if (!\in_array($upload->getMimeType(), self::PREVIEWABLE_MIME_TYPES, true)) {
+            throw $this->createNotFoundException('Preview not available.');
+        }
+
+        return $this->fileResponse($upload, ResponseHeaderBag::DISPOSITION_INLINE);
+    }
+
+    #[Route('/uploads/{id}/view', name: 'app_upload_view', methods: ['GET'])]
+    public function view(string $id): Response
+    {
+        $upload = $this->findAuthorizedUpload($id);
+
+        if ('application/pdf' === $upload->getMimeType()) {
+            return $this->redirectToRoute('app_upload_preview', ['id' => $upload->getId()->toRfc4122()]);
+        }
+
+        if (!\in_array($upload->getMimeType(), self::PREVIEWABLE_MIME_TYPES, true)) {
+            throw $this->createNotFoundException('Preview not available.');
+        }
+
+        $response = $this->render('uploads/view.html.twig', [
+            'upload' => $upload,
+        ]);
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
+    }
+
+    private function findAuthorizedUpload(string $id): Upload
+    {
         $upload = $this->uploads->findOneById($id);
 
         if (!$upload instanceof Upload) {
@@ -96,8 +146,13 @@ final class UploadController extends AbstractController
             throw $this->createNotFoundException('Upload file not found.');
         }
 
+        return $upload;
+    }
+
+    private function fileResponse(Upload $upload, string $disposition): BinaryFileResponse
+    {
         $response = new BinaryFileResponse($this->storage->path($upload->getStoredPath()));
-        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $upload->getOriginalName());
+        $response->setContentDisposition($disposition, $upload->getOriginalName());
         $response->headers->set('Content-Type', $upload->getMimeType());
         $response->headers->set('Cache-Control', 'private, no-store');
 

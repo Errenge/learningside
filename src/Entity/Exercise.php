@@ -18,6 +18,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Entity(repositoryClass: ExerciseRepository::class)]
 #[ORM\Table(name: 'exercise')]
 #[ORM\UniqueConstraint(name: 'uniq_exercise_topic_slug', columns: ['topic_id', 'slug'])]
+#[ORM\Index(name: 'idx_exercise_created_from_upload', columns: ['created_from_upload_id'])]
 class Exercise
 {
     #[ORM\Id]
@@ -38,6 +39,10 @@ class Exercise
     #[ORM\ManyToOne(targetEntity: self::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Exercise $sourceExercise = null;
+
+    #[ORM\ManyToOne(targetEntity: Upload::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Upload $createdFromUpload = null;
 
     #[ORM\Column(enumType: ExerciseType::class)]
     private ExerciseType $type;
@@ -164,6 +169,16 @@ class Exercise
     public function setSourceExercise(?self $sourceExercise): void
     {
         $this->sourceExercise = $sourceExercise;
+    }
+
+    public function getCreatedFromUpload(): ?Upload
+    {
+        return $this->createdFromUpload;
+    }
+
+    public function setCreatedFromUpload(?Upload $createdFromUpload): void
+    {
+        $this->createdFromUpload = $createdFromUpload;
     }
 
     public function getType(): ExerciseType

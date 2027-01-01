@@ -10,14 +10,17 @@ use App\Entity\ExerciseRevision;
 use App\Entity\Lesson;
 use App\Entity\Profession;
 use App\Entity\Topic;
+use App\Entity\Upload;
 use App\Entity\User;
 use App\Enum\ContentSource;
 use App\Enum\ContentStatus;
 use App\Enum\Difficulty;
 use App\Enum\ExerciseType;
 use App\Enum\TopicArea;
+use App\Enum\UploadStatus;
 use App\Repository\ExerciseRepository;
 use App\Repository\ExerciseRevisionRepository;
+use App\Repository\UploadRepository;
 use App\Service\ExerciseRevisionService;
 use App\Tests\Support\DatabaseKernelTestCase;
 use Doctrine\ORM\EntityManagerInterface;
@@ -198,6 +201,61 @@ final class PublishExerciseCommandTest extends DatabaseKernelTestCase
         self::assertSame('oop-renamed', $this->service(ExerciseRevisionRepository::class)->findHistory($reloaded)[0]->getSlug());
     }
 
+    public function testPublishMarksLinkedUploadConverted(): void
+    {
+        $this->createAdmin('admin@example.com');
+        $entityManager = $this->service(EntityManagerInterface::class);
+        $upload = $this->createLinkedUpload(UploadStatus::InReview);
+        $exercise = $this->createExercise(ContentStatus::Submitted);
+        $exercise->setCreatedFromUpload($upload);
+        $entityManager->flush();
+        $uploadId = $upload->getId()->toRfc4122();
+
+        $tester = new CommandTester($this->service(PublishExerciseCommand::class));
+        $exitCode = $tester->execute([
+            'topic' => 'lf-05',
+            'exercise' => 'oop-basics',
+            '--reviewer' => 'admin@example.com',
+        ]);
+
+        self::assertSame(Command::SUCCESS, $exitCode);
+        $entityManager->clear();
+        $reloadedUpload = $this->service(UploadRepository::class)->findOneById($uploadId);
+        self::assertInstanceOf(Upload::class, $reloadedUpload);
+        self::assertSame(UploadStatus::Converted, $reloadedUpload->getStatus());
+        self::assertNull($reloadedUpload->getReviewNote());
+        self::assertSame(ContentStatus::Published, $this->findExercise($exercise->getId()->toRfc4122())->getStatus());
+    }
+
+    public function testPublishFailsWhenLinkedUploadWasRejected(): void
+    {
+        $this->createAdmin('admin@example.com');
+        $entityManager = $this->service(EntityManagerInterface::class);
+        $upload = $this->createLinkedUpload(UploadStatus::Rejected);
+        $upload->setReviewNote('Rejected source.');
+        $exercise = $this->createExercise(ContentStatus::Submitted);
+        $exercise->setCreatedFromUpload($upload);
+        $entityManager->flush();
+        $uploadId = $upload->getId()->toRfc4122();
+        $exerciseId = $exercise->getId()->toRfc4122();
+
+        $tester = new CommandTester($this->service(PublishExerciseCommand::class));
+        $exitCode = $tester->execute([
+            'topic' => 'lf-05',
+            'exercise' => 'oop-basics',
+            '--reviewer' => 'admin@example.com',
+        ]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('cannot be converted', $tester->getDisplay());
+        $entityManager->clear();
+        self::assertSame(ContentStatus::Submitted, $this->findExercise($exerciseId)->getStatus());
+        $reloadedUpload = $this->service(UploadRepository::class)->findOneById($uploadId);
+        self::assertInstanceOf(Upload::class, $reloadedUpload);
+        self::assertSame(UploadStatus::Rejected, $reloadedUpload->getStatus());
+        self::assertSame('Rejected source.', $reloadedUpload->getReviewNote());
+    }
+
     public function testRejectsSlugOptionWithoutPendingRevision(): void
     {
         $this->createAdmin('admin@example.com');
@@ -317,6 +375,25 @@ final class PublishExerciseCommandTest extends DatabaseKernelTestCase
 
         self::assertSame(Command::FAILURE, $exitCode);
         self::assertStringContainsString('Please provide topic, exercise and --reviewer=<email>.', $tester->getDisplay());
+    }
+
+    private function createLinkedUpload(UploadStatus $status): Upload
+    {
+        $entityManager = $this->service(EntityManagerInterface::class);
+        $uploader = $this->createUser('uploader@example.com', 'SicheresPasswort1!');
+        $upload = new Upload(
+            $uploader,
+            'klausur.pdf',
+            '00000000-0000-4000-8000-000000000000',
+            'application/pdf',
+            1024,
+            null,
+            new \DateTimeImmutable(),
+        );
+        $upload->setStatus($status);
+        $entityManager->persist($upload);
+
+        return $upload;
     }
 
     private function createAdmin(string $email): User

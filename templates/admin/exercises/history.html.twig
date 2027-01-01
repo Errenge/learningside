@@ -34,6 +34,12 @@
             <a class="underline" href="{{ path('app_admin_exercise_edit', {id: exercise.sourceExercise.id.toRfc4122()}) }}">{{ exercise.sourceExercise.slug }}</a>
         </div>
     {% endif %}
+    {% if exercise.createdFromUpload %}
+        <div class="mt-4 rounded-md border border-sky-300 bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-100" role="note">
+            <span class="font-semibold">{{ 'admin.exercises.origin_upload'|trans }}:</span>
+            <a class="underline break-all" href="{{ path('app_admin_upload_show', {id: exercise.createdFromUpload.id.toRfc4122()}) }}">{{ exercise.createdFromUpload.originalName }}</a>
+        </div>
+    {% endif %}
     {% if derivedExercises is not empty %}
         <div class="mt-4 rounded-md border border-sky-300 bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-100" role="note">
             <span class="font-semibold">{{ 'admin.exercises.derived_note'|trans }}:</span>

@@ -11,6 +11,7 @@ nav:
     logout: Abmelden
     groups: Gruppen
     uploads: Uploads
+    upload_review: 'Uploads prüfen'
     register: Registrieren
     language: Sprache
     admin: Admin
@@ -208,6 +209,7 @@ admin:
         lessons: Lektionen
         exercises: Übungen
         facts: Fakten
+        uploads: Uploads
     dashboard:
         title: 'Admin-Übersicht'
         intro: 'Inhalte verwalten und offene Reviews prüfen.'
@@ -238,6 +240,7 @@ admin:
         submit_for_review: 'Zum Review einreichen'
         publish: Veröffentlichen
         reject: Ablehnen
+        archive: Archivieren
         review: Review
         no_actions: 'Keine Aktionen'
         confirm_publish: 'Diesen Inhalt veröffentlichen?'
@@ -312,6 +315,8 @@ admin:
         revert: 'Als ausstehende Änderung wiederherstellen'
         origin: Ursprung
         origin_note: 'Ursprung: entstanden aus'
+        origin_upload: 'Erstellt aus Upload'
+        upload_source: 'Aufgabe aus Upload erstellen'
         derived_note: 'Daraus erstellte neue Übung'
         history_link: History
         history_title: 'Versionshistorie'
@@ -331,6 +336,59 @@ admin:
         draft_hint: 'Dieser Entwurf wurde noch nicht zum Review eingereicht.'
         review_hint: 'Inhalt prüfen und anschließend veröffentlichen oder ablehnen. Beim Ablehnen ist eine Begründung Pflicht.'
         published_hint: 'Dieser Fakt ist veröffentlicht. Änderungen an Text, Quelle, Quell-URL oder Herkunft senden ihn zurück in den Review und löschen das bisherige Review.'
+    uploads:
+        title: Uploads
+        intro: 'Hochgeladene Dateien prüfen, kategorisieren und Aufgaben daraus erstellen.'
+        empty: 'Keine Uploads gefunden.'
+        file: Datei
+        uploader: 'Hochgeladen von'
+        category: 'Beruf / Thema'
+        assigned_to: 'Zugeordnet an'
+        unassigned: 'Nicht zugeordnet'
+        open: Öffnen
+        back: 'Zurück zu den Uploads'
+        uploaded_at: 'Hochgeladen am'
+        file_type: Dateityp
+        file_size: Größe
+        rights_confirmed: 'Rechte bestätigt am'
+        note: 'Notiz des Uploaders'
+        preview_button: Vorschau
+        preview_open: 'In neuem Tab öffnen'
+        preview_close: Schließen
+        preview_alt: 'Vorschau von %name%'
+        create_exercise: 'Aufgabe aus Upload erstellen'
+        workflow_title: Prüfung
+        workflow_hint_new: 'Dieser Upload ist neu. Du kannst ihn direkt kategorisieren oder eine Aufgabe daraus erstellen; beim Erstellen einer Aufgabe startet die Prüfung automatisch. „Prüfung starten“ markiert ihn als in Bearbeitung; Ablehnen oder Archivieren ist auch direkt möglich.'
+        workflow_hint_in_review: 'Dieser Upload ist in Prüfung. Du kannst eine Aufgabe daraus erstellen, ihn ablehnen oder archivieren.'
+        workflow_hint_converted: 'Aus diesem Upload wurde eine Aufgabe erstellt.'
+        workflow_hint_rejected: 'Dieser Upload wurde abgelehnt. Der Uploader sieht den Grund in seiner Upload-Liste.'
+        workflow_hint_archived: 'Dieser Upload wurde archiviert.'
+        start_review: 'Prüfung starten'
+        reject_title: 'Upload ablehnen'
+        reject_hint: 'Beim Ablehnen ist eine Begründung Pflicht. Der Uploader sieht Status und Begründung in seiner Upload-Liste.'
+        archive_title: Archivieren
+        archive_confirm: 'Diesen Upload archivieren?'
+        categorize_title: 'Zuordnung und Kategorisierung'
+        categorize_hint: 'Ordne den Upload manuell nach Beruf und Thema ein und weise ihn einer Person aus dem Team zu.'
+        profession: Beruf
+        topic: Thema
+        linked_exercises: 'Aus diesem Upload erstellte Aufgaben'
+        linked_exercises_empty: 'Aus diesem Upload wurden noch keine Aufgaben erstellt.'
+        form:
+            profession: Beruf
+            profession_none: 'Kein Beruf'
+            topic: Thema
+            topic_none: 'Kein Thema'
+            assigned_to: 'Zugeordnet an'
+            assigned_none: 'Nicht zugeordnet'
+        flash:
+            review_started: 'Prüfung gestartet.'
+            rejected: 'Upload abgelehnt.'
+            archived: 'Upload archiviert.'
+            categorization_saved: 'Zuordnung gespeichert.'
+        error:
+            topic_profession_mismatch: 'Das gewählte Thema gehört nicht zum gewählten Beruf.'
+            assigned_not_staff: 'Nur aktive Mitarbeitende können zugeordnet werden.'
     form:
         lesson:
             topic: Thema
@@ -419,6 +477,8 @@ admin:
         exercise_revision_not_found: 'Die gewählte Version wurde nicht gefunden.'
         exercise_revert_invalid: 'Diese Version kann nicht als ausstehende Änderung wiederhergestellt werden.'
         fact_key_taken: 'Ein Fakt mit diesem Schlüssel existiert bereits.'
+        upload_not_available: 'Aus abgelehnten oder archivierten Uploads können keine Aufgaben erstellt werden.'
+        upload_not_convertible: 'Die Aufgabe kann nicht veröffentlicht werden, weil ihr Quell-Upload abgelehnt oder archiviert wurde.'
 
 exercise:
     type:
@@ -625,7 +685,12 @@ uploads:
     new_button: 'Datei hochladen'
     list_title: 'Hochgeladene Dateien'
     empty: 'Du hast noch keine Dateien hochgeladen.'
+    category: Zuordnung
+    rejection_reason: Ablehnungsgrund
     download: 'Herunterladen'
+    preview: 'In neuem Tab öffnen'
+    view:
+        open_original: 'Original öffnen'
     status:
         new: Neu
         in_review: 'In Prüfung'

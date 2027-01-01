@@ -8,6 +8,7 @@ use App\Entity\Upload;
 use App\Entity\User;
 use App\Enum\UploadStatus;
 use App\Repository\UploadRepository;
+use App\Service\UploadStorage;
 use App\Tests\Support\DatabaseWebTestCase;
 use App\Tests\Support\UploadFixtures;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,6 +26,9 @@ final class UploadControllerTest extends DatabaseWebTestCase
         self::assertResponseRedirects('/login');
 
         $client->request('GET', '/uploads/new');
+        self::assertResponseRedirects('/login');
+
+        $client->request('GET', '/uploads/00000000-0000-4000-8000-000000000000/preview');
         self::assertResponseRedirects('/login');
     }
 
@@ -72,15 +76,39 @@ final class UploadControllerTest extends DatabaseWebTestCase
         self::assertInstanceOf(\Symfony\Component\HttpFoundation\BinaryFileResponse::class, $client->getResponse());
         self::assertSame($storedContent, (string) file_get_contents($client->getResponse()->getFile()->getPathname()));
 
-        // Another user must not access the file.
+        $client->request('GET', '/uploads/'.$upload->getId()->toRfc4122().'/preview');
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'image/png');
+        self::assertStringContainsString('inline', (string) $client->getResponse()->headers->get('Content-Disposition'));
+        self::assertStringContainsString('no-store', (string) $client->getResponse()->headers->get('Cache-Control'));
+        self::assertStringContainsString('private', (string) $client->getResponse()->headers->get('Cache-Control'));
+        self::assertInstanceOf(\Symfony\Component\HttpFoundation\BinaryFileResponse::class, $client->getResponse());
+        self::assertSame($storedContent, (string) file_get_contents($client->getResponse()->getFile()->getPathname()));
+
+        $client->request('GET', '/uploads/'.$upload->getId()->toRfc4122().'/view');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('img[src="/uploads/'.$upload->getId()->toRfc4122().'/preview"]');
+        self::assertSelectorTextContains('h1', 'klausur.png');
+        self::assertStringContainsString('no-store', (string) $client->getResponse()->headers->get('Cache-Control'));
+        self::assertStringContainsString('private', (string) $client->getResponse()->headers->get('Cache-Control'));
+
+        $client->request('GET', '/uploads');
+        self::assertSelectorExists('a[href="/uploads/'.$upload->getId()->toRfc4122().'/view"][target="_blank"]');
+        self::assertSelectorTextContains('a[href="/uploads/'.$upload->getId()->toRfc4122().'/view"][target="_blank"]', 'Open in new tab');
+
+        // Another user must not access the file, preview or view page.
         $client->request('POST', '/logout', ['_csrf_token' => (string) $crawler->filter('form[action="/logout"] input[name="_csrf_token"]')->attr('value')]);
         $this->createUser('other@example.com', 'SicheresPasswort1!');
         $this->login($client, 'other@example.com', 'SicheresPasswort1!');
         $client->followRedirect();
         $client->request('GET', '/uploads/'.$upload->getId()->toRfc4122().'/file');
         self::assertResponseStatusCodeSame(403);
+        $client->request('GET', '/uploads/'.$upload->getId()->toRfc4122().'/preview');
+        self::assertResponseStatusCodeSame(403);
+        $client->request('GET', '/uploads/'.$upload->getId()->toRfc4122().'/view');
+        self::assertResponseStatusCodeSame(403);
 
-        // Moderator/group manager may access.
+        // Moderator/group manager may access download, preview and view page.
         $client->request('GET', '/');
         $logoutToken = (string) $client->getCrawler()->filter('form[action="/logout"] input[name="_csrf_token"]')->attr('value');
         $client->request('POST', '/logout', ['_csrf_token' => $logoutToken]);
@@ -91,6 +119,64 @@ final class UploadControllerTest extends DatabaseWebTestCase
         $client->followRedirect();
         $client->request('GET', '/uploads/'.$upload->getId()->toRfc4122().'/file');
         self::assertResponseIsSuccessful();
+        $client->request('GET', '/uploads/'.$upload->getId()->toRfc4122().'/preview');
+        self::assertResponseIsSuccessful();
+        $client->request('GET', '/uploads/'.$upload->getId()->toRfc4122().'/view');
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testPreviewSupportsPdfAndRejectsUnsupportedTypes(): void
+    {
+        $client = self::createClient();
+        $user = $this->createUser('user@example.com', 'SicheresPasswort1!');
+
+        $storage = self::getContainer()->get(UploadStorage::class);
+        self::assertInstanceOf(UploadStorage::class, $storage);
+        $entityManager = $this->entityManager();
+        $pdfUpload = new Upload(
+            $user,
+            'klausur.pdf',
+            $storage->store(UploadFixtures::pdf()),
+            'application/pdf',
+            100,
+            null,
+            new \DateTimeImmutable(),
+        );
+        $htmlUpload = new Upload(
+            $user,
+            'x.html',
+            $storage->store('<script>alert(1)</script>'),
+            'text/html',
+            100,
+            null,
+            new \DateTimeImmutable(),
+        );
+        $entityManager->persist($pdfUpload);
+        $entityManager->persist($htmlUpload);
+        $entityManager->flush();
+
+        $this->login($client, 'user@example.com', 'SicheresPasswort1!');
+        $client->followRedirect();
+
+        $client->request('GET', '/uploads/'.$pdfUpload->getId()->toRfc4122().'/preview');
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'application/pdf');
+        self::assertStringContainsString('inline', (string) $client->getResponse()->headers->get('Content-Disposition'));
+        self::assertInstanceOf(\Symfony\Component\HttpFoundation\BinaryFileResponse::class, $client->getResponse());
+        self::assertStringContainsString('%PDF-1.4', (string) file_get_contents($client->getResponse()->getFile()->getPathname()));
+
+        $client->request('GET', '/uploads/'.$pdfUpload->getId()->toRfc4122().'/view');
+        self::assertResponseRedirects('/uploads/'.$pdfUpload->getId()->toRfc4122().'/preview');
+
+        $client->request('GET', '/uploads/'.$htmlUpload->getId()->toRfc4122().'/preview');
+        self::assertResponseStatusCodeSame(404);
+        $client->request('GET', '/uploads/'.$htmlUpload->getId()->toRfc4122().'/view');
+        self::assertResponseStatusCodeSame(404);
+
+        $client->request('GET', '/uploads/00000000-0000-4000-8000-000000000000/preview');
+        self::assertResponseStatusCodeSame(404);
+        $client->request('GET', '/uploads/00000000-0000-4000-8000-000000000000/view');
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testUploadValidationErrors(): void

@@ -15,6 +15,8 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Index(name: 'idx_upload_uploaded_by', columns: ['uploaded_by_id'])]
 #[ORM\Index(name: 'idx_upload_assigned_to', columns: ['assigned_to_id'])]
 #[ORM\Index(name: 'idx_upload_status', columns: ['status'])]
+#[ORM\Index(name: 'idx_upload_profession', columns: ['profession_id'])]
+#[ORM\Index(name: 'idx_upload_topic', columns: ['topic_id'])]
 class Upload
 {
     #[ORM\Id]
@@ -28,6 +30,14 @@ class Upload
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $assignedTo = null;
+
+    #[ORM\ManyToOne(targetEntity: Profession::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Profession $profession = null;
+
+    #[ORM\ManyToOne(targetEntity: Topic::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Topic $topic = null;
 
     #[ORM\Column(length: 255)]
     private string $originalName;
@@ -100,6 +110,29 @@ class Upload
     public function setAssignedTo(?User $assignedTo): void
     {
         $this->assignedTo = $assignedTo;
+        $this->touch();
+    }
+
+    public function getProfession(): ?Profession
+    {
+        return $this->profession;
+    }
+
+    public function setProfession(?Profession $profession): void
+    {
+        $this->profession = $profession;
+        $this->touch();
+    }
+
+    public function getTopic(): ?Topic
+    {
+        return $this->topic;
+    }
+
+    public function setTopic(?Topic $topic): void
+    {
+        $this->topic = $topic;
+        $this->touch();
     }
 
     public function getOriginalName(): string
@@ -135,6 +168,7 @@ class Upload
     public function setStatus(UploadStatus $status): void
     {
         $this->status = $status;
+        $this->touch();
     }
 
     public function getReviewNote(): ?string
@@ -146,6 +180,7 @@ class Upload
     {
         $normalized = null !== $reviewNote ? trim($reviewNote) : null;
         $this->reviewNote = '' === $normalized ? null : $normalized;
+        $this->touch();
     }
 
     public function getRightsConfirmedAt(): \DateTimeImmutable
@@ -161,5 +196,10 @@ class Upload
     public function getUpdatedAt(): \DateTimeImmutable
     {
         return $this->updatedAt;
+    }
+
+    private function touch(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
     }
 }
