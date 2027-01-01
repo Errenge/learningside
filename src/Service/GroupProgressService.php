@@ -50,6 +50,10 @@ final class GroupProgressService
             $lastAttempt = null;
 
             foreach ($this->attempts->findByUser($member) as $attempt) {
+                if (!$attempt->matchesExerciseType()) {
+                    continue;
+                }
+
                 $exerciseId = $attempt->getExercise()->getId()->toRfc4122();
 
                 if (!isset($poolIds[$exerciseId])) {

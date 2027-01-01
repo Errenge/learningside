@@ -223,6 +223,16 @@ final class McScoringServiceTest extends TestCase
         $this->service->score($exercise, []);
     }
 
+    public function testFlashcardExerciseCannotBeAutoScored(): void
+    {
+        [$exercise] = $this->createExercise(ExerciseType::Flashcard, []);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Flashcard exercises are self-assessed');
+
+        $this->service->score($exercise, []);
+    }
+
     /**
      * @param list<array{string, bool}> $options
      *

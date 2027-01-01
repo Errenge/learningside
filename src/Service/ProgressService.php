@@ -71,6 +71,10 @@ final class ProgressService
         $byExercise = [];
 
         foreach ($this->attempts->findByUser($user) as $attempt) {
+            if (!$attempt->matchesExerciseType()) {
+                continue;
+            }
+
             $byExercise[$attempt->getExercise()->getId()->toRfc4122()][] = $attempt;
         }
 

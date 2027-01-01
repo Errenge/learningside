@@ -68,6 +68,9 @@ final class AdminUploadControllerTest extends AdminWebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'klausur.pdf');
         self::assertSelectorTextContains('body', 'Azubi Eins');
+        self::assertSelectorTextNotContains('body', 'Review uploads');
+        self::assertSelectorTextNotContains('body', 'Uploads prüfen');
+        self::assertSelectorExists('nav[aria-label="Main navigation"] a[href="/admin/uploads"]');
         self::assertSelectorExists('a[href="/admin/uploads/'.$upload->getId()->toRfc4122().'"]');
 
         $client->request('GET', '/admin/uploads/'.$upload->getId()->toRfc4122());

@@ -440,6 +440,151 @@ final class ExerciseControllerTest extends DatabaseWebTestCase
         self::assertSame(0, $attempts[0]->getScore());
     }
 
+    public function testFlashcardRevealsBackOnlyOnRequestAndStoresPassedAssessment(): void
+    {
+        $client = self::createClient();
+        [$profession, $topic, $lesson] = $this->createBaseContent();
+        [$exercise] = $this->createExercise($topic, $lesson, 'flashcard-oop', ContentStatus::Published, ExerciseType::Flashcard);
+        $this->createUser('azubi@example.com', 'SicheresPasswort1!');
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+
+        $crawler = $client->request('GET', self::PATH.'flashcard-oop');
+        self::assertResponseIsSuccessful();
+        $content = (string) $client->getResponse()->getContent();
+        self::assertStringContainsString('Was ist eine Klasse?', $content);
+        self::assertStringNotContainsString('Eine Klasse ist der Bauplan für Objekte.', $content);
+        self::assertSelectorExists('a[href*="reveal=1"]');
+        self::assertSelectorNotExists('form[action*="/flashcard/assess"]');
+
+        $crawler = $client->request('GET', self::PATH.'flashcard-oop?reveal=1');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Eine Klasse ist der Bauplan für Objekte.');
+        self::assertSelectorExists('form[action*="/flashcard/assess"]');
+        self::assertSelectorExists('button[name="known"][value="1"]');
+        self::assertSelectorExists('button[name="known"][value="0"]');
+
+        $token = $crawler->filter('form[action*="/flashcard/assess"] input[name="_token"]')->attr('value');
+        self::assertIsString($token);
+
+        $client->request('POST', self::PATH.'flashcard-oop/flashcard/assess', [
+            '_token' => 'invalid',
+            'known' => '1',
+        ]);
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame(0, $this->attemptRepository()->count([]));
+
+        $client->request('POST', self::PATH.'flashcard-oop/flashcard/assess', [
+            '_token' => $token,
+            'known' => '1',
+        ]);
+        $location = (string) $client->getResponse()->headers->get('Location');
+        self::assertStringStartsWith(self::PATH.'flashcard-oop?attempt=', $location);
+        $client->followRedirect();
+        self::assertSelectorTextContains('body', 'Known!');
+        self::assertSelectorTextContains('body', 'Score: 100 / 100');
+        self::assertSelectorTextContains('body', 'Eine Klasse ist der Bauplan für Objekte.');
+
+        $this->entityManager()->clear();
+        $attempts = $this->attemptRepository()->findByUserAndExercise($this->findUser(), $exercise);
+        self::assertCount(1, $attempts);
+        self::assertSame(100, $attempts[0]->getScore());
+        self::assertTrue($attempts[0]->isPassed());
+        self::assertTrue($attempts[0]->isFlashcard());
+        self::assertSame(['kind' => Attempt::KIND_FLASHCARD, 'known' => true], $attempts[0]->getAnswer());
+
+        $client->request('GET', '/learn/'.$profession->getSlug().'/'.$topic->getSlug().'/'.$lesson->getSlug());
+        self::assertSelectorNotExists('a[href="'.self::PATH.'flashcard-oop"]');
+    }
+
+    public function testFlashcardUnknownStoresFailedAttemptAndRetryCanPass(): void
+    {
+        $client = self::createClient();
+        [, $topic, $lesson] = $this->createBaseContent();
+        [$exercise] = $this->createExercise($topic, $lesson, 'flashcard-oop', ContentStatus::Published, ExerciseType::Flashcard);
+        $this->createUser('azubi@example.com', 'SicheresPasswort1!');
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+
+        $crawler = $client->request('GET', self::PATH.'flashcard-oop?reveal=1');
+        $token = $crawler->filter('form[action*="/flashcard/assess"] input[name="_token"]')->attr('value');
+        self::assertIsString($token);
+        $client->request('POST', self::PATH.'flashcard-oop/flashcard/assess', [
+            '_token' => $token,
+            'known' => '0',
+        ]);
+        $crawler = $client->followRedirect();
+        self::assertSelectorTextContains('body', 'Not known yet.');
+        self::assertSelectorTextContains('body', 'Score: 0 / 100');
+        self::assertSelectorExists('a[href="'.self::PATH.'flashcard-oop"]');
+
+        $this->entityManager()->clear();
+        $attempts = $this->attemptRepository()->findByUserAndExercise($this->findUser(), $exercise);
+        self::assertCount(1, $attempts);
+        self::assertSame(0, $attempts[0]->getScore());
+        self::assertFalse($attempts[0]->isPassed());
+        self::assertSame(['kind' => Attempt::KIND_FLASHCARD, 'known' => false], $attempts[0]->getAnswer());
+
+        $client->request('GET', '/learn/'.$topic->getProfession()->getSlug().'/'.$topic->getSlug().'/'.$lesson->getSlug().'?show_passed=1');
+        self::assertSelectorExists('a[href="'.self::PATH.'flashcard-oop"]');
+
+        $crawler = $client->request('GET', self::PATH.'flashcard-oop?reveal=1');
+        $token = $crawler->filter('form[action*="/flashcard/assess"] input[name="_token"]')->attr('value');
+        self::assertIsString($token);
+        $client->request('POST', self::PATH.'flashcard-oop/flashcard/assess', [
+            '_token' => $token,
+            'known' => '1',
+        ]);
+        $client->followRedirect();
+        self::assertSelectorTextContains('body', 'Known!');
+        $this->entityManager()->clear();
+        $attempts = $this->attemptRepository()->findByUserAndExercise($this->findUser(), $exercise);
+        self::assertCount(2, $attempts);
+    }
+
+    public function testFlashcardAssessRejectsInvalidInputAndWrongExerciseType(): void
+    {
+        $client = self::createClient();
+        [, $topic, $lesson] = $this->createBaseContent();
+        $this->createExercise($topic, $lesson, 'mc-oop', ContentStatus::Published);
+        $this->createExercise($topic, $lesson, 'flashcard-oop', ContentStatus::Published, ExerciseType::Flashcard);
+        $this->createUser('azubi@example.com', 'SicheresPasswort1!');
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+
+        $crawler = $client->request('GET', self::PATH.'flashcard-oop?reveal=1');
+        $token = $crawler->filter('form[action*="/flashcard/assess"] input[name="_token"]')->attr('value');
+        self::assertIsString($token);
+        $client->request('POST', self::PATH.'flashcard-oop/flashcard/assess', [
+            '_token' => $token,
+            'known' => 'maybe',
+        ]);
+        self::assertResponseStatusCodeSame(400);
+
+        $client->request('POST', self::PATH.'mc-oop/flashcard/assess', [
+            '_token' => $token,
+            'known' => '1',
+        ]);
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame(0, $this->attemptRepository()->count([]));
+    }
+
+    public function testOldMcAttemptOnFlashcardAfterTypeSwitchIsNotShownAsResult(): void
+    {
+        $client = self::createClient();
+        [, $topic, $lesson] = $this->createBaseContent();
+        [$flashcard] = $this->createExercise($topic, $lesson, 'flashcard-oop', ContentStatus::Published, ExerciseType::Flashcard);
+        $user = $this->createUser('azubi@example.com', 'SicheresPasswort1!');
+        $attempt = new Attempt($user, $flashcard, ['selectedOptionIds' => []], 100);
+        $this->entityManager()->persist($attempt);
+        $this->entityManager()->flush();
+        $this->login($client, 'azubi@example.com', 'SicheresPasswort1!');
+
+        $client->request('GET', self::PATH.'flashcard-oop?attempt='.$attempt->getId()->toRfc4122());
+        self::assertResponseIsSuccessful();
+        $content = (string) $client->getResponse()->getContent();
+        self::assertStringNotContainsString('Eine Klasse ist der Bauplan für Objekte.', $content);
+        self::assertStringNotContainsString('Known!', $content);
+        self::assertStringNotContainsString('Score:', $content);
+    }
+
     public function testOwnAttemptFromOtherExerciseIsNotShown(): void
     {
         $client = self::createClient();
@@ -612,7 +757,7 @@ final class ExerciseControllerTest extends DatabaseWebTestCase
 
         if (ExerciseType::Freetext === $type) {
             $exercise->setSampleSolutionMarkdown('Musterlösung: Eine Klasse ist der Bauplan, ein Objekt eine Instanz.');
-        } else {
+        } elseif (ExerciseType::Flashcard !== $type) {
             $optionIds[] = $exercise->addOption('Ein Bauplan für Objekte', true, 0)->getId()->toRfc4122();
             $optionIds[] = $exercise->addOption('Eine konkrete Instanz', false, 1)->getId()->toRfc4122();
 

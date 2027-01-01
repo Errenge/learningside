@@ -11,7 +11,6 @@ nav:
     logout: 'Log out'
     groups: Groups
     uploads: Uploads
-    upload_review: 'Review uploads'
     register: Register
     language: Language
     admin: Admin
@@ -183,6 +182,15 @@ learn:
             sample_solution: 'Sample solution'
             assess_correct: 'My answer was essentially correct'
             assess_incorrect: 'My answer was not correct yet'
+        flashcard:
+            front: Front
+            back: Back
+            show_back: 'Show back'
+            assess_known: 'I knew it'
+            assess_unknown: 'I did not know it'
+            known_title: 'Known!'
+            unknown_title: 'Not known yet.'
+            hint: 'Recall the answer first, then reveal the back.'
         back: '← Back to %lesson%'
 
 daily_fact:
@@ -329,7 +337,7 @@ admin:
         history_link: History
         history_title: 'Version history'
         history_empty: 'No version history yet.'
-        locked_hint: 'Topic and lesson cannot be changed while the exercise is published.'
+        locked_hint: 'The topic cannot be changed while the exercise is published. A changed lesson is applied immediately.'
     facts:
         title: Facts
         new: 'New fact'
@@ -408,6 +416,7 @@ admin:
         exercise:
             topic: Topic
             lesson: Lesson
+            lesson_help: 'Required to practise the exercise under Learn; without a lesson it is not shown there.'
             lesson_none: 'No lesson'
             slug: Slug
             slug_help: 'Lowercase letters (including ä, ö, ü, ß), digits and hyphens, e.g. oop-basics.'
@@ -417,6 +426,7 @@ admin:
             explanation: Explanation
             sample_solution: 'Sample solution'
             sample_solution_help: 'Required for free-text exercises. Shown to learners after they submit their answer.'
+            flashcard_hint: 'For flashcards, the question is the front and the explanation is the back.'
             options: Options
             option_legend: 'Option %number%'
             option_text: 'Option text'
@@ -471,6 +481,7 @@ admin:
         exercise_change_rejected: 'Pending change rejected.'
         exercise_revert_staged: 'Previous version staged as pending change.'
         exercise_promoted: 'New exercise created from the pending change.'
+        exercise_lesson_updated: 'Lesson updated.'
         fact_created: 'Fact created as draft.'
         fact_updated: 'Fact updated.'
         fact_submitted: 'Fact submitted for review.'
@@ -495,6 +506,7 @@ exercise:
         mc_single: 'Single choice'
         mc_multiple: 'Multiple choice'
         freetext: 'Free text'
+        flashcard: Flashcard
     difficulty:
         easy: Easy
         medium: Medium

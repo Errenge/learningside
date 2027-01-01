@@ -24,6 +24,7 @@ final class ExerciseOptionType extends AbstractType
         $builder
             ->add('text', TextType::class, [
                 'label' => 'admin.form.exercise.option_text',
+                'required' => false,
                 'empty_data' => '',
             ])
             ->add('isCorrect', CheckboxType::class, [

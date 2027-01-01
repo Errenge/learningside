@@ -329,8 +329,8 @@ final class AdminExerciseControllerTest extends AdminWebTestCase
         $editUrl = $baseUrl.'/edit';
 
         $crawler = $client->request('GET', $editUrl);
-        self::assertSelectorTextContains('body', 'Topic and lesson cannot be changed');
-        self::assertSelectorExists('select[name="exercise_edit[lesson]"][disabled]');
+        self::assertSelectorTextContains('body', 'The topic cannot be changed while the exercise is published.');
+        self::assertSelectorExists('select[name="exercise_edit[lesson]"]:not([disabled])');
         self::assertSelectorExists('select[name="exercise_edit[topic]"][disabled]');
         $form = $crawler->filter('form[name="exercise_edit"]')->form();
         $client->submit($form, [
@@ -398,7 +398,7 @@ final class AdminExerciseControllerTest extends AdminWebTestCase
         self::assertSame(ContentStatus::Published, $history[0]->getStatus());
         self::assertSame(ContentStatus::Published, $history[1]->getStatus());
 
-        // A forged lesson value in the edit POST must not move a published exercise.
+        // A lesson change is applied immediately, content changes stay a pending revision.
         $crawler = $client->request('GET', $editUrl);
         $token = $crawler->filter('form[name="exercise_edit"] input[name="exercise_edit[_token]"]')->attr('value');
         self::assertIsString($token);
@@ -423,8 +423,58 @@ final class AdminExerciseControllerTest extends AdminWebTestCase
         $reloaded = $this->exercises()->findOneById($exercise->getId()->toRfc4122());
         self::assertInstanceOf(Exercise::class, $reloaded);
         self::assertNotNull($reloaded->getLesson());
-        self::assertSame('lektion', $reloaded->getLesson()->getSlug());
+        self::assertSame('other-lesson', $reloaded->getLesson()->getSlug());
         self::assertSame('Staged question?', $reloaded->getQuestionMarkdown());
+        $pending = $this->revisions()->findPendingForExercise($reloaded);
+        self::assertInstanceOf(ExerciseRevision::class, $pending);
+        self::assertSame('Another question?', $pending->getQuestionMarkdown());
+    }
+
+    public function testLessonCanBeChangedOnPublishedExerciseWithoutContentRevision(): void
+    {
+        $client = self::createClient();
+        $this->actingAsStaff($client);
+        $topic = $this->createTopic($this->createProfession());
+        $lesson = $this->createLesson($topic, 'lektion', 'Lesson');
+        $otherLesson = $this->createLesson($topic, 'other-lesson', 'Other lesson');
+        $exercise = $this->createExercise($topic, $lesson, 'live-exercise', ContentStatus::Published);
+        $withoutLesson = $this->createExercise($topic, null, 'no-lesson', ContentStatus::Published);
+        $editUrl = '/admin/exercises/'.$exercise->getId()->toRfc4122().'/edit';
+
+        $crawler = $client->request('GET', $editUrl);
+        $client->submit($crawler->filter('form[name="exercise_edit"]')->form(), [
+            'exercise_edit[lesson]' => $otherLesson->getId()->toRfc4122(),
+        ]);
+        self::assertResponseRedirects($editUrl);
+        $client->followRedirect();
+        self::assertSelectorTextContains('body', 'Lesson updated.');
+
+        $this->entityManager()->clear();
+        $reloaded = $this->exercises()->findOneById($exercise->getId()->toRfc4122());
+        self::assertInstanceOf(Exercise::class, $reloaded);
+        self::assertSame(ContentStatus::Published, $reloaded->getStatus());
+        self::assertNotNull($reloaded->getLesson());
+        self::assertSame('other-lesson', $reloaded->getLesson()->getSlug());
+        self::assertNull($this->revisions()->findPendingForExercise($reloaded));
+        self::assertCount(0, $this->revisions()->findHistory($reloaded));
+
+        // A published exercise without a lesson can be assigned to one as well.
+        $noLessonUrl = '/admin/exercises/'.$withoutLesson->getId()->toRfc4122().'/edit';
+        $crawler = $client->request('GET', $noLessonUrl);
+        $client->submit($crawler->filter('form[name="exercise_edit"]')->form(), [
+            'exercise_edit[lesson]' => $lesson->getId()->toRfc4122(),
+        ]);
+        self::assertResponseRedirects($noLessonUrl);
+        $client->followRedirect();
+        self::assertSelectorTextContains('body', 'Lesson updated.');
+
+        $this->entityManager()->clear();
+        $reloaded = $this->exercises()->findOneById($withoutLesson->getId()->toRfc4122());
+        self::assertInstanceOf(Exercise::class, $reloaded);
+        self::assertNotNull($reloaded->getLesson());
+        self::assertSame('lektion', $reloaded->getLesson()->getSlug());
+        self::assertNull($this->revisions()->findPendingForExercise($reloaded));
+        self::assertCount(0, $this->revisions()->findHistory($reloaded));
     }
 
     public function testEditingDraftUpdatesOptionsAndValidatesMinimumCount(): void
@@ -1185,6 +1235,102 @@ final class AdminExerciseControllerTest extends AdminWebTestCase
         $exercise = $this->exercises()->findOneByTopicAndSlug($topic, 'freetext-oop');
         self::assertInstanceOf(Exercise::class, $exercise);
         self::assertSame('Sample solution v3.', $exercise->getSampleSolutionMarkdown());
+    }
+
+    public function testExerciseFormAdaptsSectionsToSelectedType(): void
+    {
+        $client = self::createClient();
+        $this->actingAsStaff($client);
+        $topic = $this->createTopic($this->createProfession());
+        $lesson = $this->createLesson($topic, 'lektion', 'Lesson');
+
+        $freetext = new Exercise(
+            $topic,
+            'freetext-form',
+            ExerciseType::Freetext,
+            Difficulty::Easy,
+            'Explain OOP.',
+            'Explanation.',
+            ContentStatus::Draft,
+            ContentSource::Human,
+            $lesson,
+        );
+        $freetext->setSampleSolutionMarkdown('Sample.');
+        $flashcard = new Exercise(
+            $topic,
+            'flashcard-form',
+            ExerciseType::Flashcard,
+            Difficulty::Easy,
+            'Front?',
+            'Back.',
+            ContentStatus::Draft,
+            ContentSource::Human,
+            $lesson,
+        );
+        $em = $this->entityManager();
+        $em->persist($freetext);
+        $em->persist($flashcard);
+        $em->flush();
+        $freetextUrl = '/admin/exercises/'.$freetext->getId()->toRfc4122().'/edit';
+        $flashcardUrl = '/admin/exercises/'.$flashcard->getId()->toRfc4122().'/edit';
+
+        $client->request('GET', '/admin/exercises/new');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('form[data-controller="exercise-type"]');
+        self::assertSelectorExists('select[data-exercise-type-target="type"][data-action="change->exercise-type#update"]');
+        self::assertSelectorExists('fieldset[data-exercise-type-target="options"]:not([hidden])');
+        self::assertSelectorExists('input[name="exercise_edit[options][0][text]"]:not([required])');
+        self::assertSelectorExists('[data-exercise-type-target="sampleSolution"][hidden]');
+        self::assertSelectorExists('[data-exercise-type-target="flashcardHint"][hidden]');
+
+        $client->request('GET', $freetextUrl);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('fieldset[data-exercise-type-target="options"][hidden]');
+        self::assertSelectorExists('[data-exercise-type-target="sampleSolution"]:not([hidden])');
+        self::assertSelectorExists('[data-exercise-type-target="flashcardHint"][hidden]');
+
+        $client->request('GET', $flashcardUrl);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('fieldset[data-exercise-type-target="options"][hidden]');
+        self::assertSelectorExists('[data-exercise-type-target="sampleSolution"][hidden]');
+        self::assertSelectorExists('[data-exercise-type-target="flashcardHint"]:not([hidden])');
+    }
+
+    public function testFlashcardExerciseCanBeCreatedWithoutOptionsOrSampleSolution(): void
+    {
+        $client = self::createClient();
+        $this->actingAsStaff($client);
+        $topic = $this->createTopic($this->createProfession());
+        $lesson = $this->createLesson($topic, 'lektion', 'Lesson');
+
+        $crawler = $client->request('GET', '/admin/exercises/new');
+        $client->submit($crawler->filter('form[name="exercise_edit"]')->form(), [
+            'exercise_edit[topic]' => $topic->getId()->toRfc4122(),
+            'exercise_edit[lesson]' => $lesson->getId()->toRfc4122(),
+            'exercise_edit[slug]' => 'flashcard-oop',
+            'exercise_edit[type]' => ExerciseType::Flashcard->value,
+            'exercise_edit[difficulty]' => Difficulty::Easy->value,
+            'exercise_edit[questionMarkdown]' => 'Was ist eine Klasse?',
+            'exercise_edit[explanationMarkdown]' => 'Eine Klasse ist der Bauplan für Objekte.',
+            'exercise_edit[sampleSolutionMarkdown]' => 'Ignored sample.',
+            'exercise_edit[options]' => [
+                ['text' => 'Ignored option', 'isCorrect' => '1'],
+            ],
+        ]);
+        self::assertResponseRedirects('/admin/exercises');
+
+        $this->entityManager()->clear();
+        $exercise = $this->exercises()->findOneByTopicAndSlug($topic, 'flashcard-oop');
+        self::assertInstanceOf(Exercise::class, $exercise);
+        self::assertSame(ExerciseType::Flashcard, $exercise->getType());
+        self::assertSame('Was ist eine Klasse?', $exercise->getQuestionMarkdown());
+        self::assertSame('Eine Klasse ist der Bauplan für Objekte.', $exercise->getExplanationMarkdown());
+        self::assertNull($exercise->getSampleSolutionMarkdown());
+        self::assertCount(0, $exercise->getOptions());
+        $history = $this->revisions()->findHistory($exercise);
+        self::assertCount(1, $history);
+        self::assertSame(ExerciseType::Flashcard, $history[0]->getType());
+        self::assertNull($history[0]->getSampleSolutionMarkdown());
     }
 
     public function testChangingExerciseTypeClearsIrrelevantFields(): void

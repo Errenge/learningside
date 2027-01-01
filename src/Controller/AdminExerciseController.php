@@ -106,6 +106,7 @@ final class AdminExerciseController extends AbstractController
                 if ($this->exercises->findOneByTopicAndSlug($topic, $slug) instanceof Exercise) {
                     $form->get('slug')->addError($this->formError('admin.error.exercise_slug_taken'));
                 } else {
+                    $isMc = \in_array($input->type, [ExerciseType::McSingle, ExerciseType::McMultiple], true);
                     $isFreetext = ExerciseType::Freetext === $input->type;
                     $sampleSolution = $isFreetext ? trim($input->sampleSolutionMarkdown) : null;
                     $exercise = new Exercise(
@@ -120,7 +121,7 @@ final class AdminExerciseController extends AbstractController
                         $input->lesson,
                     );
                     $exercise->setSampleSolutionMarkdown($sampleSolution);
-                    $exercise->syncOptions($isFreetext ? [] : $this->normalizeOptions($input));
+                    $exercise->syncOptions($isMc ? $this->normalizeOptions($input) : []);
                     $exercise->setCreatedBy($user);
 
                     if ($upload instanceof Upload) {
@@ -158,7 +159,7 @@ final class AdminExerciseController extends AbstractController
         $input = $this->createInput($exercise, $pendingRevision);
         $editForm = $this->createForm(ExerciseEditType::class, $input, [
             'lock_topic' => true,
-            'lock_lesson' => $isPublished,
+            'lock_lesson' => false,
             'lesson_choices' => $this->lessons->findBy(
                 ['topic' => $exercise->getTopic()],
                 ['sortOrder' => 'ASC', 'title' => 'ASC'],
@@ -203,11 +204,13 @@ final class AdminExerciseController extends AbstractController
                 if ($existing instanceof Exercise && !$existing->getId()->equals($exercise->getId())) {
                     $editForm->get('slug')->addError($this->formError('admin.error.exercise_slug_taken'));
                 } else {
+                    $isMc = \in_array($input->type, [ExerciseType::McSingle, ExerciseType::McMultiple], true);
                     $isFreetext = ExerciseType::Freetext === $input->type;
-                    $options = $isFreetext ? [] : $this->normalizeOptions($input);
+                    $options = $isMc ? $this->normalizeOptions($input) : [];
                     $sampleSolution = $isFreetext ? trim($input->sampleSolutionMarkdown) : null;
                     $question = trim($input->questionMarkdown);
                     $explanation = trim($input->explanationMarkdown);
+                    $lessonChanged = !$this->sameLesson($exercise->getLesson(), $input->lesson);
 
                     if ($isPublished) {
                         $staged = null;
@@ -231,10 +234,16 @@ final class AdminExerciseController extends AbstractController
                         }
 
                         if (!$stagingFailed) {
+                            if ($lessonChanged) {
+                                $exercise->setLesson($input->lesson);
+                            }
+
                             $this->entityManager->flush();
 
                             if (null !== $staged) {
                                 $this->addFlash('success', 'admin.flash.exercise_change_staged');
+                            } elseif ($lessonChanged) {
+                                $this->addFlash('success', 'admin.flash.exercise_lesson_updated');
                             } elseif (null !== $this->revisionService->findPendingRevision($exercise)) {
                                 $this->addFlash('info', 'admin.flash.exercise_no_changes');
                             } elseif (null !== $pendingRevision) {
@@ -469,6 +478,15 @@ final class AdminExerciseController extends AbstractController
     private function lessonMatchesTopic(?Lesson $lesson, Topic $topic): bool
     {
         return null === $lesson || $lesson->getTopic()->getId()->equals($topic->getId());
+    }
+
+    private function sameLesson(?Lesson $left, ?Lesson $right): bool
+    {
+        if (null === $left || null === $right) {
+            return $left === $right;
+        }
+
+        return $left->getId()->equals($right->getId());
     }
 
     /**

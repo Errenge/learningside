@@ -594,6 +594,46 @@ final class ImportContentCommandTest extends DatabaseKernelTestCase
         self::assertSame(0, $this->exerciseRepository()->count([]));
     }
 
+    public function testImportsFlashcardExerciseWithoutOptions(): void
+    {
+        $yaml = <<<'YAML'
+profession:
+  slug: fachinformatiker-ae
+  name: Fachinformatiker/-in für Anwendungsentwicklung
+
+area: school
+
+topic:
+  slug: lf-05
+  title: "LF5 - Software zur Verwaltung von Daten anpassen"
+
+lessons:
+  - slug: einstieg-oop
+    title: "Einstieg in die OOP"
+    body: |
+      Einstieg in die objektorientierte Programmierung.
+    exercises:
+      - slug: flashcard-oop
+        type: flashcard
+        difficulty: easy
+        question: "Was ist eine Klasse?"
+        explanation: "Eine Klasse ist der Bauplan für Objekte."
+YAML;
+        $file = $this->writeFixture('flashcard.yaml', $yaml);
+        $tester = new CommandTester($this->service(ImportContentCommand::class));
+        self::assertSame(Command::SUCCESS, $tester->execute(['path' => $file]));
+
+        $topic = $this->topicRepository()->findOneBySlug('lf-05');
+        self::assertNotNull($topic);
+        $exercise = $this->exerciseRepository()->findOneByTopicAndSlug($topic, 'flashcard-oop');
+        self::assertInstanceOf(Exercise::class, $exercise);
+        self::assertSame(ExerciseType::Flashcard, $exercise->getType());
+        self::assertSame('Was ist eine Klasse?', $exercise->getQuestionMarkdown());
+        self::assertSame('Eine Klasse ist der Bauplan für Objekte.', $exercise->getExplanationMarkdown());
+        self::assertNull($exercise->getSampleSolutionMarkdown());
+        self::assertCount(0, $exercise->getOptions());
+    }
+
     private function freetextYaml(): string
     {
         return <<<'YAML'

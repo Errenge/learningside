@@ -53,6 +53,10 @@ final class ExerciseEditInput
             return;
         }
 
+        if (ExerciseType::Flashcard === $this->type) {
+            return;
+        }
+
         foreach ($this->options as $option) {
             if ('' === trim($option->text)) {
                 $context->buildViolation('admin.exercise.option_text_blank')
