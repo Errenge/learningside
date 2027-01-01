@@ -38,6 +38,8 @@
 | 19 | Gruppen-Fortschrittsübersicht | freigegeben (gemergt) |
 | 20 | Upload-Eingang (privater Datei-Upload) | freigegeben (gemergt) |
 | 21 | Admin-Upload-Übersicht/Review & Aufgaben aus Uploads | freigegeben (gemergt) |
+| 22 | Freitext-Aufgaben (Musterlösung, Selbstbewertung) | freigegeben (gemergt) |
+| 23 | Karteikarten-Aufgaben | in Arbeit |
 
 Reihenfolge änderbar – auf Zuruf.
 
@@ -178,3 +180,10 @@ vorbefülltem Thema und Bezug `Exercise.createdFromUpload`; Herkunft in
 Modal oder gestalteter Ansicht `/uploads/{id}/view` im neuen Tab, PDFs in
 neuem Tab, Download bleibt Attachment); alle Aktionen CSRF-geschützt; ohne
 Dashboard-Zähler und ohne KI-Verarbeitung.
+
+**Block 22 – Scope:** Freitext-Aufgaben: `ExerciseType::Freetext`,
+`sampleSolutionMarkdown` auf `Exercise` und `ExerciseRevision` (Migration);
+Admin-Editor mit Pflicht-Musterlösung (Optionen nur für MC); YAML-Import
+`type: freetext` + `sampleSolution`; Quiz-UI mit Textantwort, Musterlösung und
+Erklärung erst nach Abgabe, Selbstbewertung richtig/falsch (100/0) mit
+CSRF-geschützter Route; Fortschritt/Historie analog MC; noch ohne Karteikarten.
