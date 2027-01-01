@@ -64,8 +64,8 @@ als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 
 ## Aktueller Status
 
-**Rebuild (2026-12-10 bis 2026-12-30):** Anwendungscode neu aufgebaut in
-Blöcken 1–20 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
+**Rebuild (2026-12-10 bis 2027-01-01):** Anwendungscode neu aufgebaut in
+Blöcken 1–21 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -191,6 +191,36 @@ Blöcken 1–20 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   (`www-data`, UID 82) beschreibbar sein; Tests schreiben getrennt nach
   `var/uploads_test/<env>/`. Noch ohne
   Moderations-Queue/Sortierung und Aufgaben-Erstellung aus Uploads.
+- **Upload-Übersicht, Review & Aufgaben aus Uploads (Block 21):**
+  `/admin/uploads` (Moderatoren, Gruppen-Manager, Admins; serverseitig per
+  `access_control` + `#[IsGranted]`) mit Statusfilter und Detailseite
+  `/admin/uploads/{id}`: Download (weiter nur als Attachment), Inline-Vorschau
+  `/uploads/{id}/preview` für JPG/PNG/WebP/PDF (nur Uploader/Berechtigte;
+  „Vorschau“-Button öffnet Bilder in einem Modal (native `<dialog>` via
+  Stimulus, Bild wird erst beim Öffnen geladen), zusätzlich „In neuem Tab
+  öffnen“ für Bilder (gestaltete Ansicht `/uploads/{id}/view` mit Rahmen,
+  Titel, Download/Original) und PDFs (`/uploads/{id}/preview` im Browser-Viewer);
+  „Ansehen“-Links auch in Upload- und Admin-Liste), manuelle
+  Kategorisierung nach Beruf/Thema,
+  Zuweisung an aktive Mitarbeitende (`User::isStaff()`,
+  `UserRepository::findActiveStaff()`), Workflow `new → in_review → rejected`
+  (Begründung Pflicht; Uploader sieht Status und Grund unter `/uploads`) oder
+  `archived`; „Prüfung starten“ (und das automatische Starten beim Anlegen
+  einer Aufgabe aus `new`) weist den Upload der startenden Person zu, sofern
+  noch keine Zuweisung besteht; bestehende Zuweisungen bleiben erhalten; alle
+  Aktionen mit CSRF-Schutz. „Aufgabe aus Upload erstellen“
+  öffnet den bestehenden Editor unter `/admin/exercises/new?upload={id}` (Thema
+  vorbefüllt, Bezug `Exercise.createdFromUpload`; Gruppen-Manager haben keinen
+  Zugriff auf den Aufgaben-Editor und sehen auch keine verknüpften
+  Aufgaben-Daten auf der Upload-Detailseite); beim Veröffentlichen der Aufgabe
+  (UI und CLI `app:exercises:publish`) wird der Upload auf `converted` gesetzt
+  (nur aus `new`/`in_review`/`converted`; ist der Upload abgelehnt/archiviert,
+  wird die Veröffentlichung mit Fehlermeldung abgebrochen). Inaktive bereits
+  zugewiesene Personen bleiben in der Zuordnungsauswahl erhalten (neue
+  Zuweisungen nur an aktive Mitarbeitende). Die Herkunft des Uploads ist in
+  Übungsliste, Bearbeiten und History verlinkt; Migration ergänzt
+  `Upload.profession/topic` und `Exercise.createdFromUpload`. Noch ohne
+  Dashboard-Zähler für Uploads.
 - **Übungsmodell (Block 11):** `Exercise`, `ExerciseOption`, `Attempt` + Enums
   (`ExerciseType` nur MC, `Difficulty`), Repositories, `ExerciseVoter`,
   `McScoringService` (Single 100/0, Multiple Teilpunkte geklemmt 0–100,
@@ -215,7 +245,7 @@ Blöcken 1–20 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   im Pool standardmäßig aus (`?show_passed=1` zeigt sie wieder) und zeigen
   Status an; nur eigene Daten, nur veröffentlichte Übungen in veröffentlichten
   Lektionen aktiver Berufe.
-- **Tests/CI:** `composer check` grün (393 Tests, 4861 Assertions); GitHub-Repo
+- **Tests/CI:** `composer check` grün (412 Tests, 5425 Assertions); GitHub-Repo
   öffentlich (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 ## Vor öffentlichem Livegang – WICHTIG
@@ -272,7 +302,7 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Nächster Schritt: Block 21 – Admin-Upload-Übersicht/Review und Aufgaben-Erstellung aus Uploads; danach Deploy-Entscheidung (EU-Hoster/AVV).
+KMK-Rahmenlehrplan verifiziert. Block 21 abgeschlossen (freigegeben/gemergt); Nächster Schritt: Block 22; danach Deploy-Entscheidung (EU-Hoster/AVV).
 
 
 ## Server-Laufzeitumgebung (seit 2026-12-28)
@@ -283,4 +313,5 @@ KMK-Rahmenlehrplan verifiziert. Nächster Schritt: Block 21 – Admin-Upload-Üb
   `powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\Gerde\Desktop\Server-Setup\sync-project.ps1 -Project LearningSide`
   (überträgt Code ohne `vendor/`, `var/`, `.phpunit.cache/`, `assets/vendor/`; führt `composer install`, Migrationen und `tailwind:build` aus; gelöschte Dateien werden auf dem Server nicht automatisch entfernt).
 - Checks/Tests auf dem Server: im Server-Projektordner `docker compose exec -T php composer check`; Test-DB `learningside_test` ist eingerichtet.
+- Dev-Assets: Nach `asset-map:compile` bzw. Prod-Smoke-Test `public/assets` auf dem Server entfernen (`docker compose exec -T php rm -rf /app/public/assets`), sonst nutzt der Dev-Modus die veraltete `public/assets/importmap.json` und neue JS-Controller fehlen im Browser. CSS wird ausschließlich per `<link>` in `base.html.twig` geladen (kein CSS-Import in `assets/app.js`, da CSP `data:`-Scripts blockiert).
 - Keine Commits/Pushes/Branchwechsel ohne Freigabe des Users (unverändert).

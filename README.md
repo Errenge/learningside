@@ -13,7 +13,7 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–20 abgeschlossen; Block 20 freigegeben (2026-12-30).** Der Anwendungscode wurde
+**Rebuild – Blöcke 1–21 abgeschlossen; Block 21 freigegeben (2027-01-01).** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
@@ -61,13 +61,21 @@ privaten Upload-Eingang (`/uploads`, `/uploads/new`): JPG/PNG/WebP/PDF bis
 10 MB mit Pflicht-Rechtebestätigung, MIME-/Endungsprüfung, Metadaten-Entfernung
 (EXIF/GPS/XMP), Speicherung außerhalb des Webroots unter UUID-Namen,
 Rate-Limit/Kontingent und Download nur für Uploader bzw. berechtigte Rollen.
-`composer check` grün (393 Tests / 4861 Assertions).
+Block 21 ergänzt die Admin-Upload-Übersicht `/admin/uploads` mit
+Statusfilter, Detailseite/Review (`new → in_review → rejected/archived`),
+manueller Kategorisierung nach Beruf/Thema, Zuweisung an aktive Mitarbeitende
+und „Aufgabe aus Upload erstellen“ mit vorbefülltem Thema und verlinkter
+Herkunft (`Exercise.createdFromUpload`); beim Veröffentlichen wird der Upload
+auf `converted` gesetzt. Zusätzlich gibt es eine Vorschau für berechtigte
+Personen (`/uploads/{id}/preview`), damit Dateien nicht erst heruntergeladen
+werden müssen (Bilder per Button im Modal oder gestalteter Ansicht im neuen
+Tab, PDFs in neuem Tab). `composer check` grün (412 Tests / 5425 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Nächste Schritte:** Block 21 (Admin-Upload-Übersicht/Review und Aufgaben-Erstellung aus Uploads); danach Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang.
+**Nächste Schritte:** Block 22; danach Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang.
 
 ## Stack
 
