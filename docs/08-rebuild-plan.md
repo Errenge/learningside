@@ -39,7 +39,7 @@
 | 20 | Upload-Eingang (privater Datei-Upload) | freigegeben (gemergt) |
 | 21 | Admin-Upload-Übersicht/Review & Aufgaben aus Uploads | freigegeben (gemergt) |
 | 22 | Freitext-Aufgaben (Musterlösung, Selbstbewertung) | freigegeben (gemergt) |
-| 23 | Karteikarten-Aufgaben | in Arbeit |
+| 23 | Karteikarten-Aufgaben | freigegeben (gemergt, PR #11) |
 
 Reihenfolge änderbar – auf Zuruf.
 

@@ -65,8 +65,8 @@ als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 ## Aktueller Status
 
 **Rebuild (2026-12-10 bis 2027-01-01):** Anwendungscode neu aufgebaut in
-Blöcken 1–22 gemergt (alter Stand im Branch `archive/phase-1`); Block 23
-(Karteikarten-Aufgaben) in Arbeit. Stand:
+Blöcken 1–23 gemergt (alter Stand im Branch `archive/phase-1`); Block 23
+(Karteikarten-Aufgaben) abgeschlossen (freigegeben, PR #11). Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -306,7 +306,7 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Block 22 abgeschlossen (freigegeben/gemergt); Block 23 (Karteikarten-Aufgaben) zur Freigabe; danach Deploy-Entscheidung (EU-Hoster/AVV).
+KMK-Rahmenlehrplan verifiziert. Block 23 abgeschlossen (freigegeben/gemergt, PR #11); nächster Block offen (zur Wahl z. B. Spaced Repetition für Karteikarten, Aufgaben-Editor für Ersteller/Lehrer, Dashboard-Zähler); Deploy-Entscheidung (EU-Hoster/AVV) steht weiterhin aus.
 
 
 ## Server-Laufzeitumgebung (seit 2026-12-28)

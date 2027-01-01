@@ -13,7 +13,7 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–22 abgeschlossen; Block 22 freigegeben (2027-01-01), Block 23 (Karteikarten-Aufgaben) in Arbeit/zur Freigabe.** Der Anwendungscode wurde
+**Rebuild - Blöcke 1-23 abgeschlossen; Block 23 (Karteikarten-Aufgaben) freigegeben und gemergt (2027-01-01, PR #11).** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
@@ -79,7 +79,7 @@ Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist 
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Nächste Schritte:** Block 23 (Karteikarten-Aufgaben) zur Freigabe; danach Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang.
+**Nächste Schritte:** Nächster Block offen (zur Wahl z. B. Spaced Repetition für Karteikarten, Aufgaben-Editor für Ersteller/Lehrer, Dashboard-Zähler); danach Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang.
 
 ## Stack
 
