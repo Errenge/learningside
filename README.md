@@ -13,7 +13,7 @@ Lerninhalte entstehen als KI-Entwürfe mit menschlichem Review **und** durch die
 
 ## Status
 
-**Rebuild – Blöcke 1–22 abgeschlossen; Block 22 freigegeben (2027-01-01).** Der Anwendungscode wurde
+**Rebuild – Blöcke 1–22 abgeschlossen; Block 22 freigegeben (2027-01-01), Block 23 (Karteikarten-Aufgaben) in Arbeit/zur Freigabe.** Der Anwendungscode wurde
 blockweise neu aufgebaut (alter Stand: Branch `archive/phase-1`): Auth
 (Registrierung, E-Mail-Verifizierung inkl. erneut senden, Login/Logout,
 Passwort-Reset, Rollen), i18n (Standard Englisch, Deutsch umschaltbar),
@@ -71,13 +71,15 @@ Personen (`/uploads/{id}/preview`), damit Dateien nicht erst heruntergeladen
 werden müssen (Bilder per Button im Modal oder gestalteter Ansicht im neuen
 Tab, PDFs in neuem Tab). Block 22 ergänzt Freitext-Aufgaben mit Musterlösung
 und Selbstbewertung (Editor, YAML-Import, Quiz-UI, Fortschritt, Historie).
-`composer check` grün (425 Tests / 5783 Assertions).
+Block 23 ergänzt Karteikarten-Aufgaben (Vorderseite/Rückseite,
+Selbstbewertung gewusst/nicht gewusst, Editor, Import, Fortschritt).
+`composer check` grün (436 Tests / 6027 Assertions).
 Technische Basis: Docker (Symfony 7.4 LTS, PHP 8.4, MariaDB 11.8, nginx, Mailpit).
 Betriebsmodell: **local-first, live-ready** – alles läuft vorerst lokal, ist aber
 jederzeit ohne Code-Umbau live schaltbar (z. B. für eine Demo im Bewerbungsgespräch).
 Die verbindliche Planung liegt in [`docs/`](docs/), Arbeitsregeln in [`AGENTS.md`](AGENTS.md),
 der Rebuild-Stand in [`docs/08-rebuild-plan.md`](docs/08-rebuild-plan.md).
-**Nächste Schritte:** Block 23 (Karteikarten-Aufgaben); danach Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang.
+**Nächste Schritte:** Block 23 (Karteikarten-Aufgaben) zur Freigabe; danach Deploy-Entscheidung (EU-Hoster/AVV) und rechtliche Angaben vor öffentlichem Livegang.
 
 ## Stack
 
