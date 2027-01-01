@@ -315,3 +315,29 @@ Append-only: Einträge werden bei späteren Korrekturen ergänzt/markiert, nicht
 - **Entscheidung:** Gerde hat Block 21 freigegeben und beauftragt, danach mit dem nächsten Block (Block 22) weiterzumachen. Label `uploads.preview` von „Ansehen“/„View“ auf „In neuem Tab öffnen“/„Open in new tab“ geändert (gilt für `/uploads` und `/admin/uploads`; Admin-Detailseite hatte bereits `preview_open`). Merge von Block 21 nach Branch/PR/CI.
 - **Kontext/Grund:** Gerde wünschte das Label „Ansehen“ als „In neuem Tab öffnen“; danach Übergang zu Block 22.
 - **Konsequenzen:** `composer check` grün (412 Tests / 5425 Assertions); Block 21 freigegeben/gemergt; Block 22 wird als eigener Branch/PR umgesetzt (Scope wird nach Plan/Abstimmung festgelegt).
+
+## 2027-01-01 – Block 22: Freitext-Aufgaben (Musterlösung, Selbstbewertung)
+
+- **Entscheidung:** Neuer `ExerciseType::Freetext`; `Exercise.sampleSolutionMarkdown` und `ExerciseRevision.sampleSolutionMarkdown` (nullable TEXT, Migration `Version20270101100000`) werden in allen Revisionen/Snapshots (inkl. Pending Change, Revert, Promote) mitgeführt. Admin-Editor: Musterlösung als Pflichtfeld bei Freitext, Antwortoptionen werden nur für MC validiert/gespeichert (manuelle Optionsprüfung im DTO statt `Assert\Valid`). YAML-Import: `type: freetext` verlangt `sampleSolution`, ignoriert Optionen; bestehende veröffentlichte Aufgaben werden als Pending Revision vorgemerkt. Quiz-UI: Textarea-Antwort (Pflicht, max. 5.000 Zeichen); nach Abgabe wird `Attempt` mit Score 0 und `selfAssessed=false` gespeichert und Musterlösung + Erklärung angezeigt; Selbstbewertung „richtig“/„falsch“ (100/0) über `POST /learn/.../exercises/{slug}/attempts/{id}/assess` mit CSRF, nur eigener Versuch; bereits bewertete Versuche werden nicht erneut geändert. Fortschritt nutzt bestehende `Attempt.score`/`passed`-Auswertung. Historie zeigt die Musterlösung.
+- **Kontext/Grund:** Gerde hat als Block 22 „Freitext-Aufgaben“ gewählt; `docs/04-datenmodell.md` sieht `sampleSolutionMarkdown` als Selbstvergleich ohne Auto-Bewertung vor; `docs/01-projektplan.md` nennt Freitext mit Musterlösung als nächsten Phase-2-Aufgabentyp.
+- **Alternativen:** Automatische Bewertung per KI (Datenschutz-ADR offen, nicht MVP) oder reine Selbsteinschätzung ohne Fortschrittswertung (verworfen zugunsten einheitlichem `Attempt`-Modell).
+- **Konsequenzen:** `composer check` grün (420 Tests / 5647 Assertions); Freitext ist vollständig in Editor, Import, Quiz, Fortschritt und Historie integriert; Karteikarten folgen als eigener Block.
+
+## 2027-01-01 – Block 22: Korrekturen nach Code- und Inhalts-Reviews
+
+- **Entscheidung:** Freitext-Versuche werden im `Attempt.answer`-JSON mit `kind: "freetext"` gekennzeichnet; `Attempt::isFreetext()`/`matchesExerciseType()` und ein Guard in `selfAssess()` verhindern, dass alte MC-Versuche nach einem Typwechsel Musterlösung/Assess-Formular öffnen oder bewertet werden; `ExerciseController::show` blendet nicht passende Versuche aus, `assess` lehnt sie mit 404 ab. `Exercise::updateContent()` verlangt `type` und `sampleSolutionMarkdown` nun explizit (kein stilles Löschen mehr). `McScoringService` prüft Freitext vor der Optionsprüfung. Datenschutzerklärung `privacy.data_learning` (DE/EN) nennt Freitext-Antworten samt Selbstbewertung und stellt klar, dass Gruppen-Manager und Admins nur aggregierte Lernfortschrittsdaten ohne einzelne Antworten sehen; `terms.scope_text` nennt Multiple-Choice- und Freitext-Übungen; `docs/04-datenmodell.md` um Snapshot-Feld und Attempt-JSON-Schema ergänzt. Tests für Revisionen/Publish/Revert/Promote mit Musterlösung, Typwechsel MC↔Freitext, Doppelbewertung, fremde/ungültige Assess-Aufrufe, Import-Typwechsel und Scoring-Reihenfolge ergänzt.
+- **Kontext/Grund:** Frischer Code-Review (FIXES-REQUIRED mit P2/P3-Befunden) sowie zwei unabhängige Inhalts-Reviews zu den geänderten Rechtstexten.
+- **Konsequenzen:** `composer check` grün (425 Tests / 5783 Assertions); beide Inhalts-Reviews nach Überarbeitung **OK**; Freitext-Aufgaben sind sicher gegen Typwechsel-Altversuche und rechtlich dokumentiert; Karteikarten folgen als eigener Block.
+
+## 2027-01-01 – Block 22: KI-Bewertung für Freitext-Aufgaben vorerst zurückgestellt
+
+- **Entscheidung:** Die Freitext-Bewertung bleibt in Block 22 bei der Selbstbewertung (Vergleich mit Musterlösung, richtig/falsch = 100/0). Eine KI-Bewertung (lokales Ollama/kleines Modell oder Cloud-API) wird vorerst nicht eingebaut; Gerde möchte das erst vor einem echten Livegang prüfen/entscheiden. Keine Änderung an Block-22-Code oder Rechtstexten.
+- **Kontext/Grund:** Gerde fragte nach KI-Bewertung und Kosten/Risiken; nach Abwägung von Modelllizenz (Qwen 3B Research License vs. 7B Apache 2.0), CPU-Laufzeit, Qualitätsrisiko und Datenschutztransparenz entschied er, das Thema später anzugehen.
+- **Alternativen:** Lokales Ollama mit Qwen2.5 7B (Apache 2.0) oder Cloud-API (AVV/Rechtsgrundlage nötig) – zurückgestellt.
+- **Konsequenzen:** Aktueller Stand bleibt unverändert (425 Tests / 5783 Assertions); bei einem späteren Livegang kann eine KI-Bewertung als eigener Block mit Datenschutz-ADR und Transparenzentscheidung ergänzt werden.
+
+## 2027-01-01 – Block 22: Freigabe durch Gerde + Start Block 23 (Karteikarten-Aufgaben)
+
+- **Entscheidung:** Gerde hat Block 22 (Freitext-Aufgaben mit Selbstbewertung, ohne KI-Bewertung) freigegeben und beauftragt, mit dem nächsten Block weiterzumachen. Block 23 sind Karteikarten-Aufgaben (nächster Phase-2-Aufgabentyp laut `docs/01-projektplan.md`). Merge Block 22 nach Branch/PR/CI.
+- **Kontext/Grund:** Freigabe nach Code-Review, zwei Inhalts-Reviews der Rechtstexte und Entscheidung, die KI-Bewertung vorerst zurückzustellen.
+- **Konsequenzen:** Block 22 wird gemergt; Block 23 folgt als eigener Branch/PR; Tests/CI bleiben grün.

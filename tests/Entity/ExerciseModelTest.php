@@ -75,16 +75,23 @@ final class ExerciseModelTest extends TestCase
         $exercise = $this->createExercise();
         $before = $exercise->getUpdatedAt();
 
-        self::assertFalse($exercise->updateContent('Question?', 'Explanation.', Difficulty::Medium));
+        self::assertFalse($exercise->updateContent('Question?', 'Explanation.', Difficulty::Medium, null, null));
 
-        self::assertTrue($exercise->updateContent('New question?', 'New explanation.', Difficulty::Hard));
+        self::assertTrue($exercise->updateContent('New question?', 'New explanation.', Difficulty::Hard, null, null));
         self::assertSame('New question?', $exercise->getQuestionMarkdown());
         self::assertSame('New explanation.', $exercise->getExplanationMarkdown());
         self::assertSame(Difficulty::Hard, $exercise->getDifficulty());
         self::assertGreaterThanOrEqual($before, $exercise->getUpdatedAt());
 
-        self::assertTrue($exercise->updateContent('New question?', 'New explanation.', Difficulty::Hard, ExerciseType::McMultiple));
+        self::assertTrue($exercise->updateContent('New question?', 'New explanation.', Difficulty::Hard, ExerciseType::McMultiple, null));
         self::assertSame(ExerciseType::McMultiple, $exercise->getType());
+
+        self::assertTrue($exercise->updateContent('New question?', 'New explanation.', Difficulty::Hard, ExerciseType::Freetext, '  Sample solution.  '));
+        self::assertSame(ExerciseType::Freetext, $exercise->getType());
+        self::assertSame('Sample solution.', $exercise->getSampleSolutionMarkdown());
+        self::assertFalse($exercise->updateContent('New question?', 'New explanation.', Difficulty::Hard, ExerciseType::Freetext, 'Sample solution.'));
+        self::assertTrue($exercise->updateContent('New question?', 'New explanation.', Difficulty::Hard, ExerciseType::Freetext, 'Other sample solution.'));
+        self::assertSame('Other sample solution.', $exercise->getSampleSolutionMarkdown());
     }
 
     public function testOptionChangesTouchExerciseUpdatedAt(): void
@@ -172,6 +179,70 @@ final class ExerciseModelTest extends TestCase
         self::assertNotSame($createdAt, $notPassed->getCreatedAt());
     }
 
+    public function testFreeTextAttemptCanBeSelfAssessedOnce(): void
+    {
+        $user = new User('azubi@example.com', 'Azubi');
+        $exercise = new Exercise(
+            $this->topic,
+            'freetext',
+            ExerciseType::Freetext,
+            Difficulty::Medium,
+            'Explain OOP.',
+            'Explanation.',
+            ContentStatus::Published,
+            ContentSource::Human,
+        );
+        $attempt = new Attempt($user, $exercise, ['kind' => Attempt::KIND_FREETEXT, 'text' => 'My answer', 'selfAssessed' => false], 0);
+
+        self::assertSame('My answer', $attempt->getAnswerText());
+        self::assertTrue($attempt->isFreetext());
+        self::assertTrue($attempt->matchesExerciseType());
+        self::assertFalse($attempt->isSelfAssessed());
+        self::assertSame(0, $attempt->getScore());
+        self::assertFalse($attempt->isPassed());
+
+        $attempt->selfAssess(true);
+        self::assertTrue($attempt->isSelfAssessed());
+        self::assertSame(100, $attempt->getScore());
+        self::assertTrue($attempt->isPassed());
+        self::assertSame(['kind' => Attempt::KIND_FREETEXT, 'text' => 'My answer', 'selfAssessed' => true, 'correct' => true], $attempt->getAnswer());
+
+        $incorrect = new Attempt($user, $exercise, ['kind' => Attempt::KIND_FREETEXT, 'text' => 'Wrong', 'selfAssessed' => false], 0);
+        $incorrect->selfAssess(false);
+        self::assertTrue($incorrect->isSelfAssessed());
+        self::assertSame(0, $incorrect->getScore());
+        self::assertFalse($incorrect->isPassed());
+        self::assertSame(['kind' => Attempt::KIND_FREETEXT, 'text' => 'Wrong', 'selfAssessed' => true, 'correct' => false], $incorrect->getAnswer());
+
+        $this->expectException(\LogicException::class);
+        $attempt->selfAssess(false);
+    }
+
+    public function testMcAttemptCannotBeSelfAssessedAndDoesNotMatchFreetextExerciseType(): void
+    {
+        $user = new User('azubi@example.com', 'Azubi');
+        $mcExercise = $this->createExercise();
+        $mcAttempt = new Attempt($user, $mcExercise, ['selectedOptionIds' => []], 0);
+        self::assertFalse($mcAttempt->isFreetext());
+        self::assertTrue($mcAttempt->matchesExerciseType());
+
+        $freetextExercise = new Exercise(
+            $this->topic,
+            'freetext-2',
+            ExerciseType::Freetext,
+            Difficulty::Medium,
+            'Explain OOP.',
+            'Explanation.',
+            ContentStatus::Published,
+            ContentSource::Human,
+        );
+        $mcAttemptOnFreetext = new Attempt($user, $freetextExercise, ['selectedOptionIds' => []], 100);
+        self::assertFalse($mcAttemptOnFreetext->matchesExerciseType());
+
+        $this->expectException(\LogicException::class);
+        $mcAttemptOnFreetext->selfAssess(true);
+    }
+
     public function testAttemptRejectsNegativeScore(): void
     {
         $this->expectException(\InvalidArgumentException::class);
@@ -190,6 +261,7 @@ final class ExerciseModelTest extends TestCase
     {
         self::assertSame('exercise.type.mc_single', ExerciseType::McSingle->labelKey());
         self::assertSame('exercise.type.mc_multiple', ExerciseType::McMultiple->labelKey());
+        self::assertSame('exercise.type.freetext', ExerciseType::Freetext->labelKey());
         self::assertSame('exercise.difficulty.hard', Difficulty::Hard->labelKey());
     }
 

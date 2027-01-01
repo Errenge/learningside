@@ -353,7 +353,13 @@ final class ImportContentCommand extends Command
             throw new \InvalidArgumentException(\sprintf('%s: exercise "%s" has unknown difficulty "%s" (allowed: %s).', $file, $slug, $difficultyValue, implode(', ', array_map(static fn (Difficulty $case): string => $case->value, Difficulty::cases()))));
         }
 
-        $options = $this->parseExerciseOptions($data, $file, $slug, $type);
+        if (ExerciseType::Freetext === $type) {
+            $sampleSolution = $this->requireString($data, 'sampleSolution', $file, 'exercise');
+            $options = [];
+        } else {
+            $sampleSolution = null;
+            $options = $this->parseExerciseOptions($data, $file, $slug, $type);
+        }
 
         $exercise = $this->exercises->findOneByTopicAndSlug($topic, $slug);
 
@@ -369,6 +375,7 @@ final class ImportContentCommand extends Command
                 ContentSource::Ai,
                 $lesson,
             );
+            $exercise->setSampleSolutionMarkdown($sampleSolution);
             $exercise->syncOptions($options);
             $this->entityManager->persist($exercise);
             $this->revisions->recordInitialRevision($exercise);
@@ -393,6 +400,7 @@ final class ImportContentCommand extends Command
                 $explanation,
                 $options,
                 ContentSource::Ai,
+                $sampleSolution,
             );
 
             if (null === $pending) {
@@ -405,7 +413,7 @@ final class ImportContentCommand extends Command
             return;
         }
 
-        $changed = $exercise->updateContent($question, $explanation, $difficulty, $type);
+        $changed = $exercise->updateContent($question, $explanation, $difficulty, $type, $sampleSolution);
 
         if ($exercise->syncOptions($options)) {
             $changed = true;

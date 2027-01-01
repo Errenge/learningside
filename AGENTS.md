@@ -65,7 +65,8 @@ als Default; bei Widerspruch gelten diese projektspezifischen Regeln.
 ## Aktueller Status
 
 **Rebuild (2026-12-10 bis 2027-01-01):** Anwendungscode neu aufgebaut in
-Blöcken 1–21 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
+Blöcken 1–22 gemergt (alter Stand im Branch `archive/phase-1`); Block 23
+(Karteikarten-Aufgaben) in Arbeit. Stand:
 
 - **Auth:** Registrierung (`/register`), E-Mail-Verifizierung (signierter Link,
   erneut senden per `/email/resend`), Login/Logout (CSRF, Throttling),
@@ -245,7 +246,8 @@ Blöcken 1–21 gemergt (alter Stand im Branch `archive/phase-1`). Stand:
   im Pool standardmäßig aus (`?show_passed=1` zeigt sie wieder) und zeigen
   Status an; nur eigene Daten, nur veröffentlichte Übungen in veröffentlichten
   Lektionen aktiver Berufe.
-- **Tests/CI:** `composer check` grün (412 Tests, 5425 Assertions); GitHub-Repo
+- **Freitext-Aufgaben (Block 22):** `ExerciseType::Freetext`; `Exercise.sampleSolutionMarkdown` und `ExerciseRevision.sampleSolutionMarkdown` (Migration `Version20270101100000`). Admin-Editor: Musterlösungsfeld (Pflicht bei Freitext), Antwortoptionen nur für MC validiert/gespeichert; YAML-Import unterstützt `type: freetext` mit Pflichtfeld `sampleSolution` (inkl. Revision/Pending-Change); Quiz-UI: Textarea-Antwort, Musterlösung + Erklärung erst nach Abgabe sichtbar, danach Selbstbewertung „richtig/falsch“ über `POST /learn/.../exercises/{slug}/attempts/{id}/assess` (CSRF, nur eigener Versuch, 100/0 Punkte) und Fortschritt wie bei MC; Historie zeigt Musterlösung; **keine KI-Bewertung** (bewusst zurückgestellt: vorerst Selbstbewertung, ggf. Anpassung vor Livegang); noch ohne Karteikarten.
+- **Tests/CI:** `composer check` grün (425 Tests, 5783 Assertions); GitHub-Repo
   öffentlich (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 ## Vor öffentlichem Livegang – WICHTIG
@@ -302,7 +304,7 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Block 21 abgeschlossen (freigegeben/gemergt); Nächster Schritt: Block 22; danach Deploy-Entscheidung (EU-Hoster/AVV).
+KMK-Rahmenlehrplan verifiziert. Block 22 abgeschlossen (freigegeben/gemergt); Block 23 (Karteikarten-Aufgaben) in Arbeit; danach Deploy-Entscheidung (EU-Hoster/AVV).
 
 
 ## Server-Laufzeitumgebung (seit 2026-12-28)

@@ -31,13 +31,15 @@
 - `status` (ContentStatus), `source` (`ai` | `human`)
 - `createdBy`, `reviewedBy`, `reviewedAt`, `reviewNote` (nullable, max. 500 – Begründung bei Ablehnung), `createdAt`, `updatedAt`
 - MC: `options` (OneToMany ExerciseOption: `text`, `isCorrect`, `sortOrder`)
-- Freitext: `sampleSolutionMarkdown` (Selbstvergleich, keine Auto-Bewertung in Phase 2)
+- Freitext: `sampleSolutionMarkdown` (Selbstvergleich; Musterlösung und Erklärung
+  werden erst nach Abgabe angezeigt, danach Selbstbewertung richtig/falsch =
+  100/0, keine automatische Bewertung in Phase 2)
 - Flashcard: `frontMarkdown` / `backMarkdown`
 
 ### ExerciseRevision (Historie & ausstehende Änderungen)
 - `id`, `exercise` (FK), `versionNumber` (eindeutig je Aufgabe), `slug`
 - Snapshot: `type`, `difficulty`, `questionMarkdown`, `explanationMarkdown`,
-  `options` (JSON), `source`
+  `sampleSolutionMarkdown` (bei Freitext), `options` (JSON), `source`
 - `status` (ContentStatus), `reviewedBy`, `reviewedAt`, `reviewNote`, `createdAt`
 - Die Live-`Exercise` bleibt bei Änderungen an veröffentlichten Aufgaben
   unverändert, bis die ausstehende Revision bestätigt wird; Ablehnungen und alte
@@ -45,7 +47,10 @@
   legt eine alte Version als neue ausstehende Revision vor).
 
 ### Attempt (Versuch / Fortschritt)
-- `id`, `user` (FK), `exercise` (FK), `answer` (JSON), `score` (0–100)
+- `id`, `user` (FK), `exercise` (FK), `answer` (JSON), `score` (0-100)
+- Freitext: `answer` JSON `{kind: "freetext", text, selfAssessed, correct}`;
+  nach Abgabe zunächst `score` 0, die Selbstbewertung setzt `selfAssessed` und
+  `score`/`passed` auf 100/true (richtig) bzw. 0/false (falsch)
 - `passed` (bool), `createdAt`
 - Fortschritt = Aggregation: bestanden, wenn mindestens ein Versuch `passed`
 - **`passed` = Score 100** (beschlossen 2026-11-20). Bestandene Aufgaben

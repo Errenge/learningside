@@ -9,6 +9,7 @@ use App\Entity\ExerciseOption;
 use App\Enum\ExerciseType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -25,6 +26,23 @@ final class ExerciseAnswerType extends AbstractType
     {
         /** @var Exercise $exercise */
         $exercise = $options['exercise'];
+
+        if (ExerciseType::Freetext === $exercise->getType()) {
+            $builder->add('answerText', TextareaType::class, [
+                'label' => 'exercise.answer.text_label',
+                'help' => 'exercise.answer.text_help',
+                'required' => true,
+                'empty_data' => '',
+                'attr' => ['rows' => 6],
+                'constraints' => [
+                    new Assert\NotBlank(message: 'exercise.answer.text_required'),
+                    new Assert\Length(max: 5000, maxMessage: 'exercise.answer.text_too_long'),
+                ],
+            ]);
+
+            return;
+        }
+
         $multiple = ExerciseType::McMultiple === $exercise->getType();
 
         $builder->add('selectedOptions', ChoiceType::class, [

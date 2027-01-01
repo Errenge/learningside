@@ -175,6 +175,14 @@ learn:
         passed: 'Correct! You passed this exercise.'
         not_passed: 'Not passed yet. Read the explanation and try again.'
         score: 'Score: %score% / 100'
+        freetext:
+            submit: 'Submit answer and show sample solution'
+            compare_title: 'Compare your answer with the sample solution'
+            compare_hint: 'Then assess yourself: did your answer cover the key points?'
+            your_answer: 'Your answer'
+            sample_solution: 'Sample solution'
+            assess_correct: 'My answer was essentially correct'
+            assess_incorrect: 'My answer was not correct yet'
         back: '← Back to %lesson%'
 
 daily_fact:
@@ -407,6 +415,8 @@ admin:
             difficulty: Difficulty
             question: Question
             explanation: Explanation
+            sample_solution: 'Sample solution'
+            sample_solution_help: 'Required for free-text exercises. Shown to learners after they submit their answer.'
             options: Options
             option_legend: 'Option %number%'
             option_text: 'Option text'
@@ -484,12 +494,15 @@ exercise:
     type:
         mc_single: 'Single choice'
         mc_multiple: 'Multiple choice'
+        freetext: 'Free text'
     difficulty:
         easy: Easy
         medium: Medium
         hard: Hard
     answer:
         label: 'Choose your answer(s)'
+        text_label: 'Your answer'
+        text_help: 'Write your answer in your own words. You will see the sample solution after submitting.'
 
 form:
     markdown_help: 'Simple formatting with text characters (Markdown), e.g. **bold**, *italic*, lists with "- " and `code`.'
