@@ -46,6 +46,7 @@ final class ExerciseEditType extends AbstractType
                     ? $lesson->getTitle()
                     : $lesson->getTopic()->getTitle().' – '.$lesson->getTitle(),
                 'label' => 'admin.form.exercise.lesson',
+                'help' => 'admin.form.exercise.lesson_help',
                 'required' => false,
                 'disabled' => $lockLesson,
                 'placeholder' => 'admin.form.exercise.lesson_none',

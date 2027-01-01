@@ -51,9 +51,6 @@
                     {% if app.user %}
                         <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_progress') }}">{{ 'nav.progress'|trans }}</a>
                         <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_upload_index') }}">{{ 'nav.uploads'|trans }}</a>
-                        {% if is_granted('ROLE_MODERATOR') or is_granted('ROLE_GROUP_MANAGER') %}
-                            <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_admin_upload_index') }}">{{ 'nav.upload_review'|trans }}</a>
-                        {% endif %}
                     {% endif %}
                     {% if app.user and is_granted('ROLE_GROUP_MANAGER') %}
                         <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_group_index') }}">{{ 'nav.groups'|trans }}</a>
@@ -61,6 +58,8 @@
                     {% if app.user %}
                         {% if is_granted('ROLE_MODERATOR') %}
                             <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_admin') }}">{{ 'nav.admin'|trans }}</a>
+                        {% elseif is_granted('ROLE_GROUP_MANAGER') %}
+                            <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_admin_upload_index') }}">{{ 'nav.admin'|trans }}</a>
                         {% endif %}
                         <span class="hidden text-slate-600 dark:text-slate-300 sm:inline">{{ app.user.displayName }}</span>
                         <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_home') }}">{{ 'nav.start'|trans }}</a>

@@ -99,7 +99,8 @@ erlaubt; Workflow einreichen/veröffentlichen/ablehnen (Begründung Pflicht);
 vorgemerkt (Live-Version bleibt sichtbar); ausstehende Änderungen können
 veröffentlicht oder abgelehnt werden; frühere veröffentlichte Versionen lassen
 sich als ausstehende Änderung wiederherstellen oder als neue Übung anlegen;
-Thema und Lektion veröffentlichter Übungen sind gesperrt; alle
+Thema veröffentlichter Übungen ist gesperrt, die Lektion kann geändert
+werden und wird sofort übernommen (ohne Revision); alle
 Workflow-Aktionen mit CSRF-Schutz. `app:demo:seed` legt (nur dev/test) für
 jedes Szenario ein Beispiel an. Noch ohne Dashboard-Zähler für Übungen.
 
@@ -187,3 +188,11 @@ Admin-Editor mit Pflicht-Musterlösung (Optionen nur für MC); YAML-Import
 `type: freetext` + `sampleSolution`; Quiz-UI mit Textantwort, Musterlösung und
 Erklärung erst nach Abgabe, Selbstbewertung richtig/falsch (100/0) mit
 CSRF-geschützter Route; Fortschritt/Historie analog MC; noch ohne Karteikarten.
+
+**Block 23 – Scope:** Karteikarten-Aufgaben: `ExerciseType::Flashcard` mit
+Vorderseite = `questionMarkdown` und Rückseite = `explanationMarkdown` (keine
+neuen Spalten); Admin-Editor und YAML-Import (`type: flashcard`, ohne Optionen/
+Musterlösung); Quiz-UI: Vorderseite, Rückseite erst per „Rückseite anzeigen“
+(`?reveal=1`), danach Selbstbewertung gewusst/nicht gewusst (100/0) über
+CSRF-geschützte Route; Fortschritt/Historie analog; alte Versuche nach
+Typwechsel werden ignoriert; noch ohne Spaced Repetition.

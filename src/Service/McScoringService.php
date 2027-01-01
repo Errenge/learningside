@@ -29,6 +29,10 @@ final class McScoringService
             throw new \InvalidArgumentException('Free text exercises are self-assessed and cannot be scored automatically.');
         }
 
+        if (ExerciseType::Flashcard === $type) {
+            throw new \InvalidArgumentException('Flashcard exercises are self-assessed and cannot be scored automatically.');
+        }
+
         /** @var array<string, ExerciseOption> $optionsById */
         $optionsById = [];
 

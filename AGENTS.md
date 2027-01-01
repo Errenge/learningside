@@ -117,9 +117,10 @@ Blöcken 1–22 gemergt (alter Stand im Branch `archive/phase-1`); Block 23
   Workflow einreichen/veröffentlichen/ablehnen (Begründung Pflicht),
   veröffentlichte Änderungen als ausstehende `ExerciseRevision` (Live-Version
   bleibt, bis freigegeben/abgelehnt; frühere veröffentlichte Versionen per
-  Revert wieder vorlegbar oder per Promote als neue Übung anlegbar), Thema und
-  Lektion veröffentlichter Übungen gesperrt, alle Aktionen mit CSRF-Schutz;
-  noch ohne Dashboard-Zähler für Übungen.
+  Revert wieder vorlegbar oder per Promote als neue Übung anlegbar), Thema
+  veröffentlichter Übungen gesperrt, Lektion veröffentlichter Übungen kann
+  geändert werden und wird sofort übernommen (ohne Revision), alle Aktionen
+  mit CSRF-Schutz; noch ohne Dashboard-Zähler für Übungen.
 - **Rechtliches & Live-Bereitschaft (Block 16):** Rechtsseiten `/imprint`,
   `/privacy`, `/terms` (DE/EN, Footer-Links; Betreiber-/Kontakt-/Hoster-/Mail-
   angaben als Platzhalter über `LEGAL_OPERATOR_NAME`, `LEGAL_OPERATOR_ADDRESS`,
@@ -247,7 +248,8 @@ Blöcken 1–22 gemergt (alter Stand im Branch `archive/phase-1`); Block 23
   Status an; nur eigene Daten, nur veröffentlichte Übungen in veröffentlichten
   Lektionen aktiver Berufe.
 - **Freitext-Aufgaben (Block 22):** `ExerciseType::Freetext`; `Exercise.sampleSolutionMarkdown` und `ExerciseRevision.sampleSolutionMarkdown` (Migration `Version20270101100000`). Admin-Editor: Musterlösungsfeld (Pflicht bei Freitext), Antwortoptionen nur für MC validiert/gespeichert; YAML-Import unterstützt `type: freetext` mit Pflichtfeld `sampleSolution` (inkl. Revision/Pending-Change); Quiz-UI: Textarea-Antwort, Musterlösung + Erklärung erst nach Abgabe sichtbar, danach Selbstbewertung „richtig/falsch“ über `POST /learn/.../exercises/{slug}/attempts/{id}/assess` (CSRF, nur eigener Versuch, 100/0 Punkte) und Fortschritt wie bei MC; Historie zeigt Musterlösung; **keine KI-Bewertung** (bewusst zurückgestellt: vorerst Selbstbewertung, ggf. Anpassung vor Livegang); noch ohne Karteikarten.
-- **Tests/CI:** `composer check` grün (425 Tests, 5783 Assertions); GitHub-Repo
+- **Karteikarten-Aufgaben (Block 23):** `ExerciseType::Flashcard`; Vorderseite = `questionMarkdown`, Rückseite = `explanationMarkdown` (keine eigenen Spalten/Migration); Admin-Editor (Bereiche passen sich per Stimulus dem gewählten Typ an: Optionen nur bei MC, Musterlösung nur bei Freitext, Flashcard-Hinweis nur bei Karteikarten) und YAML-Import (`type: flashcard`, ohne Optionen/Musterlösung); Quiz-UI: Vorderseite, „Rückseite anzeigen“ (`?reveal=1`), danach Selbstbewertung „Gewusst/Nicht gewusst“ über `POST /learn/.../exercises/{slug}/flashcard/assess` (CSRF, 100/0), Fortschritt wie bei MC/Freitext, alte Versuche nach Typwechsel werden ignoriert; noch ohne Spaced Repetition.
+- **Tests/CI:** `composer check` grün (436 Tests, 6027 Assertions); GitHub-Repo
   öffentlich (`Errenge/learningside`), CI aktiv, Arbeitsweise mit Branch + PR.
 
 ## Vor öffentlichem Livegang – WICHTIG
@@ -304,7 +306,7 @@ manuell), Account-Anlage pseudonym ODER per Arbeits-E-Mail (Einladung),
 IHK-Themenkatalog + Mastery ≥90% (Phase 3), Voting/Moderation + AP-Simulation
 (Phase 3), **App-Strategie: PWA** (Phase 3, API-ready).
 Inhaltskonzept: `docs/05-inhalte.md` – Pilot LF5; LF1–12 inkl. 10a–12a gegen
-KMK-Rahmenlehrplan verifiziert. Block 22 abgeschlossen (freigegeben/gemergt); Block 23 (Karteikarten-Aufgaben) in Arbeit; danach Deploy-Entscheidung (EU-Hoster/AVV).
+KMK-Rahmenlehrplan verifiziert. Block 22 abgeschlossen (freigegeben/gemergt); Block 23 (Karteikarten-Aufgaben) zur Freigabe; danach Deploy-Entscheidung (EU-Hoster/AVV).
 
 
 ## Server-Laufzeitumgebung (seit 2026-12-28)

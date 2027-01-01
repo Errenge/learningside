@@ -239,6 +239,28 @@ final class ExerciseModelTest extends TestCase
         $mcAttemptOnFreetext = new Attempt($user, $freetextExercise, ['selectedOptionIds' => []], 100);
         self::assertFalse($mcAttemptOnFreetext->matchesExerciseType());
 
+        $flashcardExercise = new Exercise(
+            $this->topic,
+            'flashcard',
+            ExerciseType::Flashcard,
+            Difficulty::Medium,
+            'Front?',
+            'Back.',
+            ContentStatus::Published,
+            ContentSource::Human,
+        );
+        $mcAttemptOnFlashcard = new Attempt($user, $flashcardExercise, ['selectedOptionIds' => []], 0);
+        self::assertFalse($mcAttemptOnFlashcard->matchesExerciseType());
+
+        $flashcardAttemptOnMc = new Attempt($user, $mcExercise, ['kind' => Attempt::KIND_FLASHCARD, 'known' => true], 100);
+        self::assertTrue($flashcardAttemptOnMc->isFlashcard());
+        self::assertFalse($flashcardAttemptOnMc->matchesExerciseType());
+
+        $flashcardAttempt = new Attempt($user, $flashcardExercise, ['kind' => Attempt::KIND_FLASHCARD, 'known' => true], 100);
+        self::assertTrue($flashcardAttempt->isFlashcard());
+        self::assertTrue($flashcardAttempt->matchesExerciseType());
+        self::assertTrue($flashcardAttempt->isPassed());
+
         $this->expectException(\LogicException::class);
         $mcAttemptOnFreetext->selfAssess(true);
     }
@@ -262,6 +284,7 @@ final class ExerciseModelTest extends TestCase
         self::assertSame('exercise.type.mc_single', ExerciseType::McSingle->labelKey());
         self::assertSame('exercise.type.mc_multiple', ExerciseType::McMultiple->labelKey());
         self::assertSame('exercise.type.freetext', ExerciseType::Freetext->labelKey());
+        self::assertSame('exercise.type.flashcard', ExerciseType::Flashcard->labelKey());
         self::assertSame('exercise.difficulty.hard', Difficulty::Hard->labelKey());
     }
 

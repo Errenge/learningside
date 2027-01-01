@@ -15,6 +15,7 @@ use Symfony\Component\Uid\Uuid;
 class Attempt
 {
     public const string KIND_FREETEXT = 'freetext';
+    public const string KIND_FLASHCARD = 'flashcard';
 
     #[ORM\Id]
     #[ORM\Column(type: 'uuid')]
@@ -116,15 +117,22 @@ class Attempt
         return self::KIND_FREETEXT === ($this->answer['kind'] ?? null);
     }
 
+    public function isFlashcard(): bool
+    {
+        return self::KIND_FLASHCARD === ($this->answer['kind'] ?? null);
+    }
+
     /**
      * Old attempts must not be treated as results of a different exercise type
-     * after an admin switched the exercise type (MC <-> free text).
+     * after an admin switched the exercise type (MC <-> free text <-> flashcard).
      */
     public function matchesExerciseType(): bool
     {
-        return ExerciseType::Freetext === $this->exercise->getType()
-            ? $this->isFreetext()
-            : !$this->isFreetext();
+        return match ($this->exercise->getType()) {
+            ExerciseType::Freetext => $this->isFreetext(),
+            ExerciseType::Flashcard => $this->isFlashcard(),
+            ExerciseType::McSingle, ExerciseType::McMultiple => !$this->isFreetext() && !$this->isFlashcard(),
+        };
     }
 
     /**

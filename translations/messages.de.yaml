@@ -11,7 +11,6 @@ nav:
     logout: Abmelden
     groups: Gruppen
     uploads: Uploads
-    upload_review: 'Uploads prüfen'
     register: Registrieren
     language: Sprache
     admin: Admin
@@ -183,6 +182,15 @@ learn:
             sample_solution: 'Musterlösung'
             assess_correct: 'Meine Antwort war im Wesentlichen richtig'
             assess_incorrect: 'Meine Antwort war noch nicht richtig'
+        flashcard:
+            front: Vorderseite
+            back: Rückseite
+            show_back: 'Rückseite anzeigen'
+            assess_known: Gewusst
+            assess_unknown: 'Nicht gewusst'
+            known_title: 'Gewusst!'
+            unknown_title: 'Noch nicht gewusst.'
+            hint: 'Überlege die Antwort und decke dann die Rückseite auf.'
         back: '← Zurück zu %lesson%'
 
 daily_fact:
@@ -329,7 +337,7 @@ admin:
         history_link: History
         history_title: 'Versionshistorie'
         history_empty: 'Noch keine Versionshistorie vorhanden.'
-        locked_hint: 'Thema und Lektion können nicht geändert werden, solange die Übung veröffentlicht ist.'
+        locked_hint: 'Das Thema kann nicht geändert werden, solange die Übung veröffentlicht ist. Eine geänderte Lektion wird sofort übernommen.'
     facts:
         title: Fakten
         new: 'Neuer Fakt'
@@ -408,6 +416,7 @@ admin:
         exercise:
             topic: Thema
             lesson: Lektion
+            lesson_help: 'Fürs Üben unter „Lernen“ erforderlich; ohne Lektion wird die Übung dort nicht angezeigt.'
             lesson_none: 'Keine Lektion'
             slug: Slug
             slug_help: 'Kleinbuchstaben (inkl. ä, ö, ü, ß), Ziffern und Bindestriche, z. B. oop-basics.'
@@ -417,6 +426,7 @@ admin:
             explanation: Erklärung
             sample_solution: Musterlösung
             sample_solution_help: 'Pflicht für Freitext-Übungen. Wird Lernenden nach dem Absenden ihrer Antwort angezeigt.'
+            flashcard_hint: 'Bei Karteikarten ist die Frage die Vorderseite und die Erklärung die Rückseite.'
             options: Antwortoptionen
             option_legend: 'Option %number%'
             option_text: 'Text der Option'
@@ -471,6 +481,7 @@ admin:
         exercise_change_rejected: 'Ausstehende Änderung abgelehnt.'
         exercise_revert_staged: 'Frühere Version als ausstehende Änderung vorgemerkt.'
         exercise_promoted: 'Neue Übung aus der ausstehenden Änderung angelegt.'
+        exercise_lesson_updated: 'Lektion aktualisiert.'
         fact_created: 'Fakt als Entwurf angelegt.'
         fact_updated: 'Fakt aktualisiert.'
         fact_submitted: 'Fakt zum Review eingereicht.'
@@ -495,6 +506,7 @@ exercise:
         mc_single: Einfachauswahl
         mc_multiple: Mehrfachauswahl
         freetext: Freitext
+        flashcard: Karteikarte
     difficulty:
         easy: Leicht
         medium: Mittel

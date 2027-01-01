@@ -93,6 +93,34 @@ final class ProgressServiceTest extends DatabaseKernelTestCase
         self::assertNotNull($em->find(Exercise::class, $hiddenExercise->getId()));
     }
 
+    public function testOverviewExcludesAttemptsOfMismatchedExerciseType(): void
+    {
+        $em = $this->service(EntityManagerInterface::class);
+        $provider = $this->createProvider($em);
+        $user = $this->createUser('azubi@example.com', 'SicheresPasswort1!');
+        $flashcard = new Exercise(
+            $provider['topic'],
+            'flashcard',
+            ExerciseType::Flashcard,
+            Difficulty::Easy,
+            'Front?',
+            'Back.',
+            ContentStatus::Published,
+            ContentSource::Ai,
+            $provider['lesson'],
+        );
+        $em->persist($flashcard);
+        $em->persist(new Attempt($user, $flashcard, ['selectedOptionIds' => []], 100));
+        $em->flush();
+
+        $items = $this->service(ProgressService::class)->forLesson($user, $provider['lesson']);
+        self::assertCount(1, $items);
+        self::assertSame('flashcard', $items[0]->exercise->getSlug());
+        self::assertSame(0, $items[0]->attempts);
+        self::assertSame(0, $items[0]->bestScore);
+        self::assertFalse($items[0]->passed);
+    }
+
     public function testOverviewExcludesInactiveProfessions(): void
     {
         $em = $this->service(EntityManagerInterface::class);

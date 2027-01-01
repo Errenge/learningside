@@ -341,3 +341,40 @@ Append-only: Einträge werden bei späteren Korrekturen ergänzt/markiert, nicht
 - **Entscheidung:** Gerde hat Block 22 (Freitext-Aufgaben mit Selbstbewertung, ohne KI-Bewertung) freigegeben und beauftragt, mit dem nächsten Block weiterzumachen. Block 23 sind Karteikarten-Aufgaben (nächster Phase-2-Aufgabentyp laut `docs/01-projektplan.md`). Merge Block 22 nach Branch/PR/CI.
 - **Kontext/Grund:** Freigabe nach Code-Review, zwei Inhalts-Reviews der Rechtstexte und Entscheidung, die KI-Bewertung vorerst zurückzustellen.
 - **Konsequenzen:** Block 22 wird gemergt; Block 23 folgt als eigener Branch/PR; Tests/CI bleiben grün.
+
+## 2027-01-01 – Block 23: Karteikarten-Aufgaben
+
+- **Entscheidung:** Neuer `ExerciseType::Flashcard`; zur Vereinfachung werden keine eigenen Spalten angelegt, sondern `questionMarkdown` als Vorderseite und `explanationMarkdown` als Rückseite genutzt (Admin-Formular zeigt einen Hinweis; `sampleSolutionMarkdown`/Optionen werden bei Karteikarten ignoriert/geleert). YAML-Import akzeptiert `type: flashcard` mit `question`/`explanation` und ignoriert Optionen/Musterlösung. Quiz-UI: Vorderseite wird gezeigt; „Rückseite anzeigen“ lädt `?reveal=1` und zeigt die Rückseite mit Selbstbewertung „Gewusst/Nicht gewusst“; `POST /learn/.../exercises/{slug}/flashcard/assess` legt mit CSRF einen `Attempt` (`answer.kind = flashcard`, `answer.known`, Score 100/0) an. `Attempt::isFlashcard()`/`matchesExerciseType()` verhindern, dass alte/fremde Versuche nach Typwechsel als Ergebnis erscheinen; `ExerciseController::findResultAttempt()` filtert generisch. Fortschritt/Übungsliste nutzen bestehende Score/Passed-Aggregation; noch ohne Spaced Repetition.
+- **Kontext/Grund:** Nächster Phase-2-Aufgabentyp laut `docs/01-projektplan.md` nach Freitext (Block 22); Gerde beauftragte im Anschluss an die Block-22-Freigabe den nächsten Block.
+- **Alternativen:** Eigene Spalten `frontMarkdown`/`backMarkdown` (zusätzliche Migration/Doppelfelder; verworfen zugunsten Wiederverwendung von Frage/Erklärung); sofortige Spaced-Repetition-Planung (Phase 3, nicht MVP).
+- **Konsequenzen:** `composer check` grün (432 Tests / 5926 Assertions); Karteikarten sind vollständig in Editor, Import, Quiz und Fortschritt integriert; Datenschutz-/Nutzungsbedingungen-Texte um Karteikarten-Selbstbewertung ergänzt (Inhalts-Reviews vor Freigabe).
+
+## 2027-01-01 – Block 23: Korrekturen nach Code-/Inhalts-Reviews + Fortschrittsfilter
+
+- **Entscheidung:** `ProgressService` und `GroupProgressService` ignorieren Versuche, deren `Attempt::matchesExerciseType()` nicht zum aktuellen Aufgabentyp passt (alte MC-/Freitext-/Karteikarten-Versuche nach einem Typwechsel zählen nicht mehr in Fortschritt/Übersicht); Tests in beiden Service-Tests ergänzt. Rechtstexte `privacy.data_learning` und `terms.scope_text` präzisiert: Karteikarten-Selbstbewertung ausdrücklich genannt, Manager/Admins sehen nur aggregierte Daten und weder einzelne Antworten noch Selbstbewertungen; beide unabhängigen Inhalts-Reviews nach Überarbeitung OK.
+- **Kontext/Grund:** Code-Review (FREIGABE-OK mit P3-Hinweis auf Fortschritt) und zwei Inhalts-Reviews zu den Rechtstexten.
+- **Konsequenzen:** `composer check` grün (434 Tests / 5947 Assertions); Fortschritt und Ergebnisanzeige sind nach Typwechsel konsistent; Karteikarten-Aufgaben bereit zur Freigabe.
+
+## 2027-01-01 – Navbar: „Uploads prüfen“ entfernt (Admin-Bereich bleibt Zugang)
+
+- **Entscheidung:** Der separate Navbar-Link „Uploads prüfen“/„Review uploads“ in `templates/base.html.twig` und die Übersetzung `nav.upload_review` wurden entfernt. Moderatoren/Admins erreichen die Upload-Übersicht weiter über „Admin“ → Admin-Navigation „Uploads“; Gruppen-Manager ohne Moderator-Rechte sehen „Admin“ und landen direkt auf `/admin/uploads` (einziger Admin-Bereich für sie).
+- **Kontext/Grund:** Gerde wies darauf hin, dass die Upload-Prüfung ohnehin im Admin-Bereich liegt und der zusätzliche Navbar-Reiter überflüssig ist.
+- **Konsequenzen:** Navbar für alle Rollen aufgeräumt; Zugriff für Gruppen-Manager bleibt erhalten; `composer check` grün (434 Tests / 5952 Assertions).
+
+## 2027-01-01 – Admin-Übungsformular: Bereiche passen sich dem Aufgabentyp an
+
+- **Entscheidung:** Neuer Stimulus-Controller `exercise_type_controller.js` steuert im Admin-Übungsformular die Sichtbarkeit der typabhängigen Bereiche: Antwortoptionen nur bei `mc_single`/`mc_multiple`, Musterlösung nur bei `freetext`, Flashcard-Hinweis nur bei `flashcard`. Die Initialwerte werden serverseitig in Twig gesetzt (hidden je nach aktuellem Typ), damit auch ohne JavaScript der korrekte Bereich sichtbar ist; serverseitige Validierung/Leeren unpassender Felder bleibt unverändert.
+- **Kontext/Grund:** Gerde wünschte, dass beim Anlegen/Bearbeiten nur die Felder ausgefüllt werden können/müssen, die für die gewählte Aufgabenart benötigt werden.
+- **Konsequenzen:** Weniger Verwirrung im Editor; Tests prüfen Data-Controller/Targets und Initial-Hidden-Zustände für MC, Freitext und Karteikarte; `composer check` grün (435 Tests / 5979 Assertions).
+
+## 2027-01-01 – Admin-Übungsformular: Korrektur nach Recheck (versteckte Pflichtfelder)
+
+- **Entscheidung:** `ExerciseOptionType` setzt das Textfeld nicht mehr auf HTML-`required` (Pflichtprüfung erfolgt weiterhin serverseitig im DTO bzw. per Callback). `exercise_type_controller.js` deaktiviert beim Ausblenden eines Bereichs alle enthaltenen Formular-Controls (`input`, `select`, `textarea`, `button`) und aktiviert sie beim Einblenden wieder, damit ausgeblendete Felder weder Browser-Validierung blockieren noch mitgesendet werden. Test prüft fehlendes `required` am Optionsfeld.
+- **Kontext/Grund:** Code-Recheck-Befund: Ausgeblendete Optionsfelder mit `required` blockierten das Absenden von Freitext-/Karteikarten-Formularen im Browser.
+- **Konsequenzen:** Formular lässt sich für alle Aufgabentypen im Browser absenden; serverseitige Validierung unverändert; `composer check` grün (435 Tests / 5980 Assertions).
+
+## 2027-01-01 – Veröffentlichte Übung: Lektion nachträglich änderbar
+
+- **Entscheidung:** Die Lektion einer veröffentlichten Übung ist im Admin-Editor nicht mehr gesperrt; eine Lektionsänderung wird sofort übernommen (ohne Pending Revision), da sie organisatorisch ist und die bestehende Fortschrittszuordnung über die Exercise-UUID erhalten bleibt. Das Thema bleibt weiterhin gesperrt. Neuer Flash `admin.flash.exercise_lesson_updated` („Lektion aktualisiert.“); Hinweistext `admin.exercises.locked_hint` angepasst; Lektionsfeld erhält Hilfetext, dass eine Lektion fürs Üben unter „Lernen“ nötig ist. Werden Lektion und Inhalt gleichzeitig geändert, wird die Lektion sofort gesetzt und der Inhalt als Pending Revision vorgemerkt.
+- **Kontext/Grund:** Gerde konnte bei der veröffentlichten Karteikarte `dadada` die Lektion nicht setzen (Select war gesperrt, Übung ohne Lektion daher nicht unter „Lernen“ sichtbar).
+- **Konsequenzen:** Bestehende und neue Übungen können einer Lektion zugeordnet bzw. zwischen Lektionen desselben Themas verschoben werden (auch von „Keine Lektion“ aus); Tests für reine Lektionsänderung, veröffentlichte Übung ohne Lektion und Kombination mit Pending Revision aktualisiert/ergänzt; `composer check` grün (436 Tests / 6027 Assertions).

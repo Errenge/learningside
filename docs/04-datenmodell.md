@@ -34,7 +34,10 @@
 - Freitext: `sampleSolutionMarkdown` (Selbstvergleich; Musterlösung und Erklärung
   werden erst nach Abgabe angezeigt, danach Selbstbewertung richtig/falsch =
   100/0, keine automatische Bewertung in Phase 2)
-- Flashcard: `frontMarkdown` / `backMarkdown`
+- Flashcard (Karteikarte): nutzt `questionMarkdown` als Vorderseite und
+  `explanationMarkdown` als Rückseite (keine eigenen Spalten; Vorderseite wird
+  gezeigt, Rückseite erst nach Aufdecken, danach Selbstbewertung gewusst/nicht
+  gewusst = 100/0)
 
 ### ExerciseRevision (Historie & ausstehende Änderungen)
 - `id`, `exercise` (FK), `versionNumber` (eindeutig je Aufgabe), `slug`
@@ -51,6 +54,9 @@
 - Freitext: `answer` JSON `{kind: "freetext", text, selfAssessed, correct}`;
   nach Abgabe zunächst `score` 0, die Selbstbewertung setzt `selfAssessed` und
   `score`/`passed` auf 100/true (richtig) bzw. 0/false (falsch)
+- Karteikarten: `answer` JSON `{kind: "flashcard", known}`; direkt bei der
+  Selbstbewertung gespeichert (`known` true = 100/bestanden, false = 0/nicht
+  bestanden)
 - `passed` (bool), `createdAt`
 - Fortschritt = Aggregation: bestanden, wenn mindestens ein Versuch `passed`
 - **`passed` = Score 100** (beschlossen 2026-11-20). Bestandene Aufgaben

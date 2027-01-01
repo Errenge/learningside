@@ -80,6 +80,34 @@ final class GroupProgressServiceTest extends DatabaseKernelTestCase
         self::assertNull($progress[2]->lastActivityAt);
     }
 
+    public function testIgnoresAttemptsOfMismatchedExerciseType(): void
+    {
+        $entityManager = $this->service(EntityManagerInterface::class);
+        $hasher = $this->service(UserPasswordHasherInterface::class);
+        $profession = new Profession('fachinformatiker-ae', 'FIAE');
+        $topic = new Topic($profession, TopicArea::School, 'lf-05', 'LF5');
+        $lesson = new Lesson($topic, 'einstieg', 'Einstieg', 'Inhalt', ContentStatus::Published, ContentSource::Human);
+        $flashcard = new Exercise($topic, 'flashcard', ExerciseType::Flashcard, Difficulty::Easy, 'Front?', 'Back.', ContentStatus::Published, ContentSource::Human, $lesson);
+        $member = new User('member@example.com', 'Member');
+        $member->setPasswordHash($hasher->hashPassword($member, 'SicheresPasswort1!'));
+        $entityManager->persist($profession);
+        $entityManager->persist($topic);
+        $entityManager->persist($lesson);
+        $entityManager->persist($flashcard);
+        $entityManager->persist($member);
+        $entityManager->flush();
+        $entityManager->persist(new Attempt($member, $flashcard, ['selectedOptionIds' => []], 100));
+        $entityManager->flush();
+
+        $progress = $this->service(GroupProgressService::class)->forMembers([$member]);
+
+        self::assertCount(1, $progress);
+        self::assertSame(0, $progress[0]->attempts);
+        self::assertSame(0, $progress[0]->attempted);
+        self::assertSame(0, $progress[0]->passed);
+        self::assertSame(1, $progress[0]->open);
+    }
+
     public function testReturnsEmptyListForNoMembers(): void
     {
         self::assertSame([], $this->service(GroupProgressService::class)->forMembers([]));

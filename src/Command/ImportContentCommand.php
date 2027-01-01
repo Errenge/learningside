@@ -356,6 +356,9 @@ final class ImportContentCommand extends Command
         if (ExerciseType::Freetext === $type) {
             $sampleSolution = $this->requireString($data, 'sampleSolution', $file, 'exercise');
             $options = [];
+        } elseif (ExerciseType::Flashcard === $type) {
+            $sampleSolution = null;
+            $options = [];
         } else {
             $sampleSolution = null;
             $options = $this->parseExerciseOptions($data, $file, $slug, $type);

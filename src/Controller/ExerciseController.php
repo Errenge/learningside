@@ -73,6 +73,18 @@ final class ExerciseController extends AbstractController
             $lessons,
         );
 
+        if (ExerciseType::Flashcard === $exercise->getType()) {
+            return $this->render('learn/exercise.html.twig', [
+                'profession' => $profession,
+                'topic' => $topic,
+                'lesson' => $lesson,
+                'exercise' => $exercise,
+                'form' => null,
+                'attempt' => $this->findResultAttempt($request, $user, $exercise),
+                'reveal' => '1' === $request->query->getString('reveal'),
+            ]);
+        }
+
         $form = $this->createForm(ExerciseAnswerType::class, null, ['exercise' => $exercise]);
         $form->handleRequest($request);
 
@@ -126,16 +138,7 @@ final class ExerciseController extends AbstractController
             ]);
         }
 
-        $resultAttempt = null;
-        $attemptId = $request->query->getString('attempt');
-
-        if ($request->isMethod('GET') && '' !== $attemptId) {
-            $resultAttempt = $this->attempts->findOneByIdForUserAndExercise($attemptId, $user, $exercise);
-
-            if ($resultAttempt instanceof Attempt && !$resultAttempt->matchesExerciseType()) {
-                $resultAttempt = null;
-            }
-        }
+        $resultAttempt = $this->findResultAttempt($request, $user, $exercise);
 
         return $this->render('learn/exercise.html.twig', [
             'profession' => $profession,
@@ -144,6 +147,7 @@ final class ExerciseController extends AbstractController
             'exercise' => $exercise,
             'form' => $form,
             'attempt' => $resultAttempt,
+            'reveal' => false,
         ]);
     }
 
@@ -219,6 +223,71 @@ final class ExerciseController extends AbstractController
         ]);
     }
 
+    #[Route(
+        '/learn/{professionSlug}/{topicSlug}/{lessonSlug}/exercises/{exerciseSlug}/flashcard/assess',
+        name: 'app_learn_exercise_flashcard_assess',
+        methods: ['POST'],
+        requirements: [
+            'professionSlug' => '[a-z0-9-]+',
+            'topicSlug' => '[a-z0-9-]+',
+            'lessonSlug' => '[a-z0-9-]+',
+            'exerciseSlug' => '[^/]+',
+        ],
+    )]
+    public function assessFlashcard(
+        string $professionSlug,
+        string $topicSlug,
+        string $lessonSlug,
+        string $exerciseSlug,
+        Request $request,
+        #[CurrentUser] User $user,
+        ProfessionRepository $professions,
+        TopicRepository $topics,
+        LessonRepository $lessons,
+    ): Response {
+        [$profession, $topic, $lesson, $exercise] = $this->resolveExercise(
+            $professionSlug,
+            $topicSlug,
+            $lessonSlug,
+            $exerciseSlug,
+            $professions,
+            $topics,
+            $lessons,
+        );
+
+        if (ExerciseType::Flashcard !== $exercise->getType()) {
+            throw $this->createNotFoundException('Exercise not found.');
+        }
+
+        if (!$this->isCsrfTokenValid('learn_flashcard_assess_'.$exercise->getId()->toRfc4122(), $request->request->getString('_token'))) {
+            throw new AccessDeniedHttpException('Invalid CSRF token.');
+        }
+
+        $known = $request->request->getString('known');
+
+        if (!\in_array($known, ['0', '1'], true)) {
+            throw new BadRequestHttpException('Invalid flashcard assessment.');
+        }
+
+        $isKnown = '1' === $known;
+        $attempt = new Attempt(
+            $user,
+            $exercise,
+            ['kind' => Attempt::KIND_FLASHCARD, 'known' => $isKnown],
+            $isKnown ? 100 : 0,
+        );
+        $this->entityManager->persist($attempt);
+        $this->entityManager->flush();
+
+        return $this->redirectToRoute('app_learn_exercise', [
+            'professionSlug' => $profession->getSlug(),
+            'topicSlug' => $topic->getSlug(),
+            'lessonSlug' => $lesson->getSlug(),
+            'exerciseSlug' => $exercise->getSlug(),
+            'attempt' => $attempt->getId()->toRfc4122(),
+        ]);
+    }
+
     /**
      * @return array{Profession, Topic, Lesson, Exercise}
      */
@@ -256,5 +325,22 @@ final class ExerciseController extends AbstractController
         }
 
         return [$profession, $topic, $lesson, $exercise];
+    }
+
+    private function findResultAttempt(Request $request, User $user, Exercise $exercise): ?Attempt
+    {
+        $attemptId = $request->query->getString('attempt');
+
+        if (!$request->isMethod('GET') || '' === $attemptId) {
+            return null;
+        }
+
+        $attempt = $this->attempts->findOneByIdForUserAndExercise($attemptId, $user, $exercise);
+
+        if ($attempt instanceof Attempt && $attempt->matchesExerciseType()) {
+            return $attempt;
+        }
+
+        return null;
     }
 }
