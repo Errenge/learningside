@@ -272,6 +272,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         ));
     }
 
+    public function hasRole(string $role): bool
+    {
+        return \in_array($role, $this->getRoles(), true);
+    }
+
+    /**
+     * Staff may review uploads and manage public content.
+     */
+    public function isStaff(): bool
+    {
+        return $this->hasRole(self::ROLE_ADMIN)
+            || $this->hasRole(self::ROLE_MODERATOR)
+            || $this->hasRole(self::ROLE_GROUP_MANAGER);
+    }
+
     public function getPassword(): string
     {
         return $this->passwordHash;

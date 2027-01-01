@@ -199,7 +199,7 @@ verifizierter Account (optional Gruppe zugeordnet). Kein Einmal-Passwort nötig.
 ### Upload-Workflow
 
 ```
-new ──► in_review ──► converted (Aufgabe erstellt, normaler Content-Workflow)
+new ──► in_review ──► converted (Aufgabe veröffentlicht, normaler Content-Workflow)
              │
              ├──► rejected (Begründung Pflicht, Uploader sieht Status)
              └──► archived

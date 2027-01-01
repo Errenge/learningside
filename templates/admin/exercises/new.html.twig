@@ -9,5 +9,12 @@
     <h1 class="mt-2 text-2xl font-bold tracking-tight">{{ 'admin.exercises.new'|trans }}</h1>
     <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ 'admin.exercises.new_hint'|trans }}</p>
 
+    {% if upload %}
+        <div class="mt-4 rounded-md border border-sky-300 bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-100" role="note">
+            {{ 'admin.exercises.upload_source'|trans }}:
+            <a class="font-medium underline" href="{{ path('app_admin_upload_show', {id: upload.id.toRfc4122()}) }}">{{ upload.originalName }}</a>
+        </div>
+    {% endif %}
+
     {% include 'admin/exercises/_form.html.twig' with {form: form, submitLabel: 'admin.common.create'} %}
 {% endblock %}

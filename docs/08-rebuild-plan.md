@@ -37,7 +37,7 @@
 | 18 | Einladungen per Arbeits-E-Mail (Phase 2b) | freigegeben (gemergt) |
 | 19 | Gruppen-Fortschrittsübersicht | freigegeben (gemergt) |
 | 20 | Upload-Eingang (privater Datei-Upload) | freigegeben (gemergt) |
-| 21 | Admin-Upload-Übersicht/Review & Aufgaben aus Uploads | in Arbeit |
+| 21 | Admin-Upload-Übersicht/Review & Aufgaben aus Uploads | freigegeben (gemergt) |
 
 Reihenfolge änderbar – auf Zuruf.
 
@@ -163,3 +163,18 @@ Admins); UI `/uploads` (eigene Uploads mit Status) und `/uploads/new`
 20/Std. pro Nutzer, Download nur als Attachment über `/uploads/{id}/file`;
 Datenschutzerklärung `data_uploads`; noch ohne Moderations-Queue/Sortierung und
 Aufgaben-Erstellung aus Uploads.
+
+**Block 21 – Scope:** Admin-Upload-Übersicht und Review: `/admin/uploads` (nur
+Moderatoren, Gruppen-Manager, Admins) mit Statusfilter und Detailseite
+`/admin/uploads/{id}`; Download weiter nur als Attachment; manuelle
+Kategorisierung nach Beruf/Thema und Zuweisung an aktive Mitarbeitende;
+Workflow `new → in_review → rejected/archived` (Ablehnungsgrund Pflicht,
+Uploader sieht Status/Grund unter `/uploads`), `converted` automatisch bei
+Veröffentlichung einer aus dem Upload erstellten Aufgabe (UI und CLI);
+„Aufgabe aus Upload erstellen“ öffnet `/admin/exercises/new?upload={id}` mit
+vorbefülltem Thema und Bezug `Exercise.createdFromUpload`; Herkunft in
+Übungsliste/Bearbeiten/History verlinkt; Inline-Vorschau
+`/uploads/{id}/preview` für JPG/PNG/WebP/PDF (Bilder per „Vorschau“-Button im
+Modal oder gestalteter Ansicht `/uploads/{id}/view` im neuen Tab, PDFs in
+neuem Tab, Download bleibt Attachment); alle Aktionen CSRF-geschützt; ohne
+Dashboard-Zähler und ohne KI-Verarbeitung.

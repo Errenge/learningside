@@ -35,7 +35,7 @@
     <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
         {% set currentRoute = app.request.attributes.get('_route') ?? '' %}
         {% set siteWidth = 'max-w-6xl' %}
-        {% set containerWidth = (currentRoute starts with 'app_admin' or currentRoute starts with 'app_group') ? 'max-w-6xl' : 'max-w-3xl' %}
+        {% set containerWidth = (currentRoute starts with 'app_admin' or currentRoute starts with 'app_group') ? 'max-w-6xl' : (currentRoute == 'app_upload_view' ? 'max-w-5xl' : 'max-w-3xl') %}
 
         <a
             href="#main"
@@ -51,6 +51,9 @@
                     {% if app.user %}
                         <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_progress') }}">{{ 'nav.progress'|trans }}</a>
                         <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_upload_index') }}">{{ 'nav.uploads'|trans }}</a>
+                        {% if is_granted('ROLE_MODERATOR') or is_granted('ROLE_GROUP_MANAGER') %}
+                            <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_admin_upload_index') }}">{{ 'nav.upload_review'|trans }}</a>
+                        {% endif %}
                     {% endif %}
                     {% if app.user and is_granted('ROLE_GROUP_MANAGER') %}
                         <a class="text-slate-700 hover:underline dark:text-slate-300" href="{{ path('app_group_index') }}">{{ 'nav.groups'|trans }}</a>

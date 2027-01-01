@@ -56,6 +56,12 @@
                                             <a class="underline" href="{{ path('app_admin_exercise_edit', {id: exercise.sourceExercise.id.toRfc4122()}) }}">{{ exercise.sourceExercise.slug }}</a>
                                         </span>
                                     {% endif %}
+                                    {% if exercise.createdFromUpload %}
+                                        <span class="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                                            {{ 'admin.exercises.origin_upload'|trans }}:
+                                            <a class="underline break-all" href="{{ path('app_admin_upload_show', {id: exercise.createdFromUpload.id.toRfc4122()}) }}">{{ exercise.createdFromUpload.originalName }}</a>
+                                        </span>
+                                    {% endif %}
                                 </td>
                                 <td class="px-4 py-4 align-top">
                                     {% if exercise.lesson %}

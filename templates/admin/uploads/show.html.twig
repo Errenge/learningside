@@ -1,0 +1,187 @@
+{% extends 'admin/layout.html.twig' %}
+{% import '_status_badge.html.twig' as statusBadge %}
+
+{% block title %}{{ upload.originalName }} – {{ 'admin.uploads.title'|trans }} – {{ 'app.name'|trans }}{% endblock %}
+
+{% block admin_width %}mx-auto max-w-4xl{% endblock %}
+
+{% block admin_body %}
+    {% set inputClass = 'mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-600' %}
+
+    <p class="text-sm"><a class="btn-secondary" href="{{ path('app_admin_upload_index') }}"><span aria-hidden="true">←</span> {{ 'admin.uploads.back'|trans }}</a></p>
+    <div class="mt-2 flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0">
+            <h1 class="text-2xl font-bold tracking-tight break-all">{{ upload.originalName }}</h1>
+            <p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                {{ statusBadge.badge(upload.status) }}
+                <span>{{ upload.createdAt|date(app.request.locale == 'de' ? 'd.m.Y H:i' : 'Y-m-d H:i') }}</span>
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            {% if upload.mimeType starts with 'image/' %}
+                <div data-controller="preview-modal">
+                    <button type="button" class="btn-secondary" data-action="preview-modal#open">{{ 'admin.uploads.preview_button'|trans }}</button>
+                    <dialog class="m-auto w-[calc(100vw-2rem)] max-w-4xl rounded-lg border border-slate-200 bg-white p-4 text-slate-900 shadow-xl backdrop:bg-slate-900/70 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" data-preview-modal-target="dialog" aria-labelledby="upload-preview-dialog-title" data-action="click->preview-modal#closeOnBackdrop">
+                        <div class="flex items-center justify-between gap-3">
+                            <h2 id="upload-preview-dialog-title" class="break-all text-base font-semibold">{{ upload.originalName }}</h2>
+                            <button type="button" class="btn-secondary" data-action="preview-modal#close">{{ 'admin.uploads.preview_close'|trans }}</button>
+                        </div>
+                        <div class="mt-3 flex justify-center overflow-auto rounded-md bg-slate-50 p-2 dark:bg-slate-950">
+                            <img class="max-h-[70vh] w-auto max-w-full" data-preview-modal-target="image" data-src="{{ path('app_upload_preview', {id: upload.id.toRfc4122()}) }}" alt="{{ 'admin.uploads.preview_alt'|trans({'%name%': upload.originalName}) }}">
+                        </div>
+                    </dialog>
+                </div>
+            {% endif %}
+            {% if upload.mimeType starts with 'image/' or upload.mimeType == 'application/pdf' %}
+                <a class="btn-secondary" href="{{ upload.mimeType starts with 'image/' ? path('app_upload_view', {id: upload.id.toRfc4122()}) : path('app_upload_preview', {id: upload.id.toRfc4122()}) }}" target="_blank" rel="noopener">{{ 'admin.uploads.preview_open'|trans }}</a>
+            {% endif %}
+            <a class="btn-secondary" href="{{ path('app_upload_download', {id: upload.id.toRfc4122()}) }}">{{ 'uploads.download'|trans }}</a>
+            {% if canCreateExercise and is_granted('ROLE_MODERATOR') %}
+                <a class="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white" href="{{ path('app_admin_exercise_new', {upload: upload.id.toRfc4122()}) }}">{{ 'admin.uploads.create_exercise'|trans }}</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <dl class="mt-4 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2">
+        <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ 'admin.uploads.uploader'|trans }}</dt>
+            <dd class="mt-0.5">{{ upload.uploadedBy.displayName }}</dd>
+        </div>
+        <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ 'admin.uploads.uploaded_at'|trans }}</dt>
+            <dd class="mt-0.5">{{ upload.createdAt|date(app.request.locale == 'de' ? 'd.m.Y H:i' : 'Y-m-d H:i') }}</dd>
+        </div>
+        <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ 'admin.uploads.file_type'|trans }}</dt>
+            <dd class="mt-0.5">{{ upload.mimeType }}</dd>
+        </div>
+        <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ 'admin.uploads.file_size'|trans }}</dt>
+            <dd class="mt-0.5">
+                {% if app.request.locale == 'de' %}{{ (upload.sizeBytes / 1024)|number_format(1, ',', '.') }} KB{% else %}{{ (upload.sizeBytes / 1024)|number_format(1, '.', ',') }} KB{% endif %}
+            </dd>
+        </div>
+        <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ 'admin.uploads.rights_confirmed'|trans }}</dt>
+            <dd class="mt-0.5">{{ upload.rightsConfirmedAt|date(app.request.locale == 'de' ? 'd.m.Y H:i' : 'Y-m-d H:i') }}</dd>
+        </div>
+        <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ 'admin.uploads.assigned_to'|trans }}</dt>
+            <dd class="mt-0.5">{{ upload.assignedTo ? upload.assignedTo.displayName : ('admin.uploads.unassigned'|trans) }}</dd>
+        </div>
+        <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ 'admin.uploads.profession'|trans }}</dt>
+            <dd class="mt-0.5">{{ upload.profession ? upload.profession.name : ('admin.uploads.unassigned'|trans) }}</dd>
+        </div>
+        <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ 'admin.uploads.topic'|trans }}</dt>
+            <dd class="mt-0.5">{{ upload.topic ? upload.topic.title : ('admin.uploads.unassigned'|trans) }}</dd>
+        </div>
+        {% if upload.note %}
+            <div class="sm:col-span-2">
+                <dt class="text-slate-500 dark:text-slate-400">{{ 'admin.uploads.note'|trans }}</dt>
+                <dd class="mt-0.5 whitespace-pre-line">{{ upload.note }}</dd>
+            </div>
+        {% endif %}
+    </dl>
+
+    {% if upload.reviewNote %}
+        <div class="mt-4 rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100" role="note">
+            <p class="font-semibold">{{ 'admin.review.note'|trans }}</p>
+            <p class="mt-1 whitespace-pre-line">{{ upload.reviewNote }}</p>
+        </div>
+    {% endif %}
+
+    <section class="mt-6 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900" aria-labelledby="upload-workflow-title">
+        <h2 id="upload-workflow-title" class="text-lg font-semibold">{{ 'admin.uploads.workflow_title'|trans }}</h2>
+
+        {% set uploadStatus = upload.status.value %}
+        {% if uploadStatus == 'new' %}
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ 'admin.uploads.workflow_hint_new'|trans }}</p>
+            <form method="post" action="{{ path('app_admin_upload_start_review', {id: upload.id.toRfc4122()}) }}" class="mt-3">
+                <input type="hidden" name="_token" value="{{ csrf_token('admin_upload_start_' ~ upload.id.toRfc4122()) }}">
+                <button type="submit" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white">{{ 'admin.uploads.start_review'|trans }}</button>
+            </form>
+        {% elseif uploadStatus == 'in_review' %}
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ 'admin.uploads.workflow_hint_in_review'|trans }}</p>
+        {% elseif uploadStatus == 'converted' %}
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ 'admin.uploads.workflow_hint_converted'|trans }}</p>
+        {% elseif uploadStatus == 'rejected' %}
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ 'admin.uploads.workflow_hint_rejected'|trans }}</p>
+        {% else %}
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ 'admin.uploads.workflow_hint_archived'|trans }}</p>
+        {% endif %}
+
+        {% if uploadStatus in ['new', 'in_review'] %}
+            <div class="mt-5 border-t border-slate-200 pt-4 dark:border-slate-800">
+                <h3 class="text-sm font-semibold">{{ 'admin.uploads.reject_title'|trans }}</h3>
+                <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ 'admin.uploads.reject_hint'|trans }}</p>
+                {{ form_start(rejectForm, {attr: {class: 'mt-3 space-y-3'}}) }}
+                    {{ form_errors(rejectForm) }}
+                    {{ form_row(rejectForm.reason, {attr: {class: inputClass}}) }}
+                    <button type="submit" class="rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-800 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-400 dark:border-red-800 dark:text-red-200 dark:hover:bg-red-950">{{ 'admin.common.reject'|trans }}</button>
+                {{ form_end(rejectForm) }}
+            </div>
+            <div class="mt-5 border-t border-slate-200 pt-4 dark:border-slate-800">
+                <h3 class="text-sm font-semibold">{{ 'admin.uploads.archive_title'|trans }}</h3>
+                <form
+                    method="post"
+                    action="{{ path('app_admin_upload_archive', {id: upload.id.toRfc4122()}) }}"
+                    class="mt-3"
+                    data-controller="confirm"
+                    data-action="submit->confirm#confirm"
+                    data-confirm-message-value="{{ 'admin.uploads.archive_confirm'|trans }}"
+                >
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_upload_archive_' ~ upload.id.toRfc4122()) }}">
+                    <button type="submit" class="btn-secondary">{{ 'admin.common.archive'|trans }}</button>
+                </form>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="mt-6" aria-labelledby="upload-categorize-title">
+        <h2 id="upload-categorize-title" class="text-lg font-semibold">{{ 'admin.uploads.categorize_title'|trans }}</h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ 'admin.uploads.categorize_hint'|trans }}</p>
+        {{ form_start(categorizeForm, {attr: {class: 'mt-4 space-y-4'}}) }}
+            {{ form_errors(categorizeForm) }}
+            <fieldset class="form-section form-section--meta">
+                <legend>{{ 'form.section.meta'|trans }}</legend>
+                <div class="space-y-4">
+                    {{ form_row(categorizeForm.profession, {attr: {class: inputClass}}) }}
+                    {{ form_row(categorizeForm.topic, {attr: {class: inputClass}}) }}
+                    {{ form_row(categorizeForm.assignedTo, {attr: {class: inputClass}}) }}
+                </div>
+            </fieldset>
+            <button type="submit" class="rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white">{{ 'admin.common.save'|trans }}</button>
+        {{ form_end(categorizeForm) }}
+    </section>
+
+    {% if is_granted('ROLE_MODERATOR') %}
+    <section class="mt-8" aria-labelledby="upload-exercises-title">
+        <h2 id="upload-exercises-title" class="text-lg font-semibold">{{ 'admin.uploads.linked_exercises'|trans }}</h2>
+        {% if linkedExercises is empty %}
+            <p class="mt-3 rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">{{ 'admin.uploads.linked_exercises_empty'|trans }}</p>
+        {% else %}
+            <ul class="mt-3 space-y-2">
+                {% for exercise in linkedExercises %}
+                    <li class="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="flex flex-wrap items-center gap-2">
+                                    <span class="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">{{ exercise.slug }}</span>
+                                    {{ statusBadge.badge(exercise.status) }}
+                                </p>
+                                <p class="mt-1.5 text-sm text-slate-700 dark:text-slate-200">{{ exercise.questionMarkdown|length > 120 ? exercise.questionMarkdown|slice(0, 120) ~ '…' : exercise.questionMarkdown }}</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <a class="btn-secondary" href="{{ path('app_admin_exercise_edit', {id: exercise.id.toRfc4122()}) }}">{{ 'admin.common.edit'|trans }}</a>
+                                <a class="btn-secondary" href="{{ path('app_admin_exercise_history', {id: exercise.id.toRfc4122()}) }}">{{ 'admin.exercises.history_link'|trans }}</a>
+                            </div>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+    {% endif %}
+{% endblock %}

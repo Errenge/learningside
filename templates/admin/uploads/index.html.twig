@@ -1,0 +1,100 @@
+{% extends 'admin/layout.html.twig' %}
+{% import '_status_badge.html.twig' as statusBadge %}
+
+{% block title %}{{ 'admin.uploads.title'|trans }} – {{ 'app.name'|trans }}{% endblock %}
+
+{% block admin_body %}
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight">{{ 'admin.uploads.title'|trans }}</h1>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ 'admin.uploads.intro'|trans }}</p>
+        </div>
+    </div>
+
+    <nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="{{ 'admin.common.status_filter'|trans }}">
+        <a
+            href="{{ path('app_admin_upload_index') }}"
+            class="whitespace-nowrap rounded-md border px-2.5 py-1 {{ status is null ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900' : 'border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800' }}"
+            {% if status is null %}aria-current="page"{% endif %}
+        >{{ 'admin.common.all_statuses'|trans }}</a>
+        {% for option in statuses %}
+            <a
+                href="{{ path('app_admin_upload_index', {status: option.value}) }}"
+                class="whitespace-nowrap rounded-md border px-2.5 py-1 {{ option == status ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900' : 'border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800' }}"
+                {% if option == status %}aria-current="page"{% endif %}
+            >{{ option.labelKey|trans }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if uploads is empty %}
+        <p class="mt-6 rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
+            {{ 'admin.uploads.empty'|trans }}
+        </p>
+    {% else %}
+        <div class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500" tabindex="0" role="region" aria-label="{{ 'admin.uploads.title'|trans }}">
+                <table class="w-full min-w-[64rem] text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+                        <tr>
+                            <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">{{ 'admin.uploads.file'|trans }}</th>
+                            <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">{{ 'admin.uploads.uploader'|trans }}</th>
+                            <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">{{ 'admin.uploads.category'|trans }}</th>
+                            <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">{{ 'admin.common.status'|trans }}</th>
+                            <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">{{ 'admin.uploads.assigned_to'|trans }}</th>
+                            <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">{{ 'admin.common.actions'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                        {% for upload in uploads %}
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-4 py-4 align-top">
+                                    <a class="font-semibold break-all underline" href="{{ path('app_admin_upload_show', {id: upload.id.toRfc4122()}) }}">{{ upload.originalName }}</a>
+                                    <span class="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                                        {{ upload.mimeType }} ·
+                                        {% if app.request.locale == 'de' %}{{ (upload.sizeBytes / 1024)|number_format(1, ',', '.') }} KB{% else %}{{ (upload.sizeBytes / 1024)|number_format(1, '.', ',') }} KB{% endif %}
+                                    </span>
+                                    {% if upload.note %}
+                                        <span class="mt-1.5 block max-w-md text-slate-700 dark:text-slate-300">{{ upload.note|length > 110 ? upload.note|slice(0, 110) ~ '…' : upload.note }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-4 align-top">
+                                    <span class="block font-medium">{{ upload.uploadedBy.displayName }}</span>
+                                    <span class="mt-1 block text-xs text-slate-500 dark:text-slate-400">{{ upload.createdAt|date(app.request.locale == 'de' ? 'd.m.Y H:i' : 'Y-m-d H:i') }}</span>
+                                </td>
+                                <td class="px-4 py-4 align-top">
+                                    {% if upload.profession or upload.topic %}
+                                        {% if upload.profession %}
+                                            <span class="block font-medium">{{ upload.profession.name }}</span>
+                                        {% endif %}
+                                        {% if upload.topic %}
+                                            <span class="mt-1 block text-xs text-slate-500 dark:text-slate-400">{{ upload.topic.title }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-slate-500 dark:text-slate-400">{{ 'admin.uploads.unassigned'|trans }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-4 align-top">
+                                    {{ statusBadge.badge(upload.status) }}
+                                </td>
+                                <td class="px-4 py-4 align-top">
+                                    {% if upload.assignedTo %}
+                                        <span>{{ upload.assignedTo.displayName }}</span>
+                                    {% else %}
+                                        <span class="text-slate-500 dark:text-slate-400">{{ 'admin.uploads.unassigned'|trans }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-4 align-top">
+                                    <div class="flex flex-nowrap items-center gap-2">
+                                        <a class="btn-secondary" href="{{ path('app_admin_upload_show', {id: upload.id.toRfc4122()}) }}">{{ 'admin.uploads.open'|trans }}</a>
+                                        <a class="btn-secondary" href="{{ upload.mimeType starts with 'image/' ? path('app_upload_view', {id: upload.id.toRfc4122()}) : path('app_upload_preview', {id: upload.id.toRfc4122()}) }}" target="_blank" rel="noopener">{{ 'uploads.preview'|trans }}</a>
+                                        <a class="btn-secondary" href="{{ path('app_upload_download', {id: upload.id.toRfc4122()}) }}">{{ 'uploads.download'|trans }}</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
